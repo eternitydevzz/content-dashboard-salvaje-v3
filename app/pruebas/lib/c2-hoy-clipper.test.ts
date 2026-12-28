@@ -26,7 +26,7 @@ const texto = (html: string) => html.replace(/<[^>]+>/g, "").replace(/&#x27;/g, 
 
 const DATOS: DatosHoyClipper = {
   metas: { clips: 3, trials: 4, meta_clips: 5, meta_trials: 10 },
-  mes: { mes: "2026-12-01", vistas: 98500, importe: 98.5, tarifa: 1, vistas_anterior: 73500 },
+  mes: { mes: "2026-12-01", vistas: 98500, importe: 98.5, bonus: 0, tarifa: 1, vistas_anterior: 73500 },
   estado: { en_prueba: true, onboarding_hecho: true, cuentas: 5, aprobados: 8 },
   clips: [
     { id: "PUB-1", version_id: "V1", titulo: "El error que te frena", cuenta: "mateo.ig", red: "instagram", estado: "trial", vistas: 4120, fecha: "2026-12-15T10:00:00Z" },

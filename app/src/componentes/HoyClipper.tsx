@@ -125,7 +125,7 @@ export function HoyClipperVista({ datos }: { datos: DatosHoyClipper }) {
           <h2 id="hoy-cobrar">{t("d7.inicio.cobrar")}</h2>
           <p className="cifra mt">{dinero(mes.importe, idioma)}</p>
           <p className="xs mt-3">
-            {t("d7.inicio.cobrar_vistas", { n: numero(mes.vistas, idioma) })} {t("v2.c2.tarifa", { dinero: dinero(mes.tarifa, idioma) })}.
+            {t("d7.inicio.cobrar_vistas", { n: numero(mes.vistas, idioma) })} {t("v2.c2.tarifa", { dinero: dinero(mes.tarifa, idioma) })}{mes.bonus > 0 && `, ${t("v2.f5b.mas_bonus", { dinero: dinero(mes.bonus, idioma) })}`}.
           </p>
           <p className="xs">{variacion === null ? t("v2.c2.sin_mes_pasado") : t("v2.c2.vs_mes_pasado", { signo: variacion > 0 ? "+" : variacion < 0 ? "−" : "", n: Math.abs(variacion) })}</p>
           <Link className="btn btn-texto btn-peq -ml-3 mt-2" href="/pagos">{t("d7.inicio.ver_pagos")}</Link>

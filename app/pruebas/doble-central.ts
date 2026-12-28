@@ -3,6 +3,7 @@
 // permisos se prueba en central/ (agente A); aquí solo lo que la app decide con lo que el central le devuelve.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { fijarFabricaCentral } from "@/lib/central/cliente";
+import type { Hito } from "@/lib/bonus";
 
 type Fila = Record<string, unknown>;
 
@@ -78,6 +79,65 @@ export class DobleCentral {
     this.poner("membresia", { id: `m-${persona_id}-${cliente_id}`, persona_id, cliente_id, rol, responsable_id: null, en_prueba: true });
   }
 
+  /**
+   * calcular_pagos de la migración 20261231001000_bonus_hitos.sql. Sin RLS (calcula a todos) y sin tarifa_mes: siempre
+   * los ajustes de ahora. El mes de pago de una lectura es `mes_pago` o, si no lo trae, el de `leida_en`.
+   */
+  private calcularPagos(m: string): void {
+    const aj = this.tabla("ajuste_global").get("global") as { tarifa_por_mil: number; trials_cuentan_pago?: boolean; hitos_bonus?: Hito[] };
+    const cerrado = (cliente: unknown, mes: unknown) => this.filas("pago_mes").some((p) => p.cliente_id === cliente && p.mes === mes && p.estado !== "abierto") || this.tabla("mes_cerrado").has(`${cliente}-${mes}`);
+    const fin = new Date(Date.UTC(Number(m.slice(0, 4)), Number(m.slice(5, 7)), 1)).toISOString();
+    const totales = new Map<string, Fila & { vistas: number; publicaciones: number; bonus: number }>();
+    const alcanzados = new Set<string>();
+    for (const p of this.filas("publicacion")) {
+      if (cerrado(p.cliente_id, m) || p.eliminado_en || p.estado !== "publicada" || !p.por_clipper) continue;
+      const porFeed = p.tipo === "trial" && !aj.trials_cuentan_pago;
+      if (p.tipo !== "feed" && (p.tipo !== "trial" || (porFeed && !p.al_feed_en))) continue;
+      const desde = (porFeed ? p.al_feed_en : p.publicada_en) as string | null;
+      if (desde && desde >= fin) continue;
+      const lecturas = (this.filas("metrica") as { publicacion_id: string; leida_en: string; mes_pago?: string; vistas: number; eliminado_en: string | null }[])
+        .filter((x) => x.publicacion_id === p.id && !x.eliminado_en)
+        .sort((a, b) => a.leida_en.localeCompare(b.leida_en))
+        .map((x) => ({ ...x, mes_pago: x.mes_pago ?? `${x.leida_en.slice(0, 7)}-01` }));
+      const hasta = lecturas.filter((x) => x.mes_pago <= m);
+      const antes = lecturas.filter((x) => x.mes_pago < m);
+      const comoTrial = porFeed ? (lecturas.filter((x) => x.leida_en <= desde!).at(-1)?.vistas ?? 0) : 0;
+      const clave = `${p.cliente_id}-${p.persona_id}-${m}`;
+      const t = totales.get(clave) ?? { cliente_id: p.cliente_id, clipper_id: p.persona_id, mes: m, vistas: 0, publicaciones: 0, bonus: 0 };
+      totales.set(clave, t);
+      t.vistas += Math.max(0, (hasta.at(-1)?.vistas ?? 0) - Math.max(antes.at(-1)?.vistas ?? 0, comoTrial));
+      if (desde && desde.slice(0, 7) === m.slice(0, 7)) t.publicaciones += 1;
+      // Hitos: los que cruza ESTE mes el máximo de vistas que cuentan.
+      const maximo = (l: typeof lecturas) => Math.max(0, ...l.map((x) => x.vistas)) - comoTrial;
+      for (const h of aj.hitos_bonus ?? []) {
+        if (maximo(hasta) < h.vistas || maximo(antes) >= h.vistas) continue;
+        const id = `${p.id}-${h.vistas}`;
+        const ya = this.tabla("bonus_hito").get(id);
+        if (ya && this.tabla("mes_cerrado").has(`${p.cliente_id}-${ya.mes}`)) continue;
+        this.poner("bonus_hito", { id, publicacion_id: p.id, vistas: h.vistas, importe: h.importe, mes: m });
+        alcanzados.add(id);
+        t.bonus += h.importe;
+      }
+    }
+    for (const b of this.filas("bonus_hito")) {
+      if (b.mes === m && !alcanzados.has(b.id as string) && !cerrado(this.tabla("publicacion").get(b.publicacion_id as string)?.cliente_id, m)) this.tabla("bonus_hito").delete(b.id as string);
+    }
+    for (const f of this.filas("pago_mes")) if (f.mes === m && f.estado === "abierto") Object.assign(f, { vistas: 0, publicaciones: 0, importe: 0, bonus: 0 });
+    const centimos = (n: number) => Math.round(n * 100) / 100;
+    for (const [clave, t] of totales) {
+      const ya = this.filas("pago_mes").find((f) => f.cliente_id === t.cliente_id && f.clipper_id === t.clipper_id && f.mes === m);
+      const importe = centimos(centimos((t.vistas * aj.tarifa_por_mil) / 1000) + centimos(t.bonus));
+      this.poner("pago_mes", { id: clave, estado: "abierto", ...ya, ...t, bonus: centimos(t.bonus), tarifa_por_mil: aj.tarifa_por_mil, importe });
+    }
+  }
+
+  /** cerrar_mes: recalcula, cierra las filas abiertas y apunta el cierre por cliente. */
+  private cerrarMes(m: string): void {
+    this.calcularPagos(m);
+    for (const f of this.filas("pago_mes")) if (f.mes === m && f.estado === "abierto") f.estado = "cerrado";
+    for (const c of this.filas("cliente")) this.poner("mes_cerrado", { id: `${c.id}-${m}`, cliente_id: c.id, mes: m });
+  }
+
   private sesion(personaId: string): Fila {
     this.contador += 1;
     const exp = Math.floor(Date.now() / 1000) + this.duracionS;
@@ -122,13 +182,18 @@ export class DobleCentral {
       },
     };
     const from = (nombre: string) => new Consulta(doble, nombre, uid);
-    const rpc = async (nombre: string) => {
+    const rpc = async (nombre: string, args?: Fila) => {
       doble.llamadas.rpc += 1;
       if (doble.caido) return { data: null, error: ERROR_RED };
       if (nombre === "tomar_encargos") {
         const tomados = doble.filas("encargo").filter((e) => e.ejecuta === uid && e.estado === "pendiente" && !e.eliminado_en);
         for (const e of tomados) e.estado = "en_curso";
         return { data: tomados.map((e) => ({ ...e })), error: null };
+      }
+      if (nombre === "calcular_pagos" || nombre === "cerrar_mes") {
+        if (nombre === "cerrar_mes") doble.cerrarMes(args!.mes as string);
+        else doble.calcularPagos(args!.mes as string);
+        return { data: null, error: null };
       }
       return { data: null, error: { message: `función desconocida ${nombre}`, code: "42883" } };
     };

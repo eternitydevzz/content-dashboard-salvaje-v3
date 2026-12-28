@@ -83,12 +83,13 @@ describe("AvisoMeta", () => {
 const DATOS: DatosPagos = {
   mes: "2026-11-01",
   filas: [
-    { id: "P1", clipper_id: "M", nombre: "Mateo R.", vistas: 3500, publicaciones: 4, tarifa_por_mil: 1, importe: 3.5, estado: "cerrado" },
-    { id: "P2", clipper_id: "L", nombre: "Lucía", vistas: 2000, publicaciones: 2, tarifa_por_mil: 1, importe: 2, estado: "pagado" },
+    { id: "P1", clipper_id: "M", nombre: "Mateo R.", vistas: 3500, publicaciones: 4, tarifa_por_mil: 1, importe: 23.5, bonus: 20, estado: "cerrado" },
+    { id: "P2", clipper_id: "L", nombre: "Lucía", vistas: 2000, publicaciones: 2, tarifa_por_mil: 1, importe: 2, bonus: 0, estado: "pagado" },
   ],
   tarifa: 1,
   total_vistas: 5500,
-  total_importe: 5.5,
+  total_importe: 25.5,
+  total_bonus: 20,
   trials_cuentan: true,
   cerrado: true,
   puede_cerrar: false,
@@ -100,11 +101,15 @@ describe("PagMes", () => {
 
   it("como la maqueta (D.7): el total en grande con su cuenta y la tabla Persona / Vídeos / Vistas / A cobrar / Estado", () => {
     const html = pintar(createElement(PagMesVista, { ...base, datos: DATOS }));
-    for (const t of ["$5,50</p>", "a pagar en Noviembre 2026: 5.500 vistas, a $1,00 cada 1.000", "Cuentan los reels normales y los Trial Reels.", "la tarifa ya no cambia"]) expect(html).toContain(t);
-    for (const t of ["Persona", "Vídeos", "Vistas", "A cobrar", "Estado", "Mateo R.", "3.500", "$3,50"]) expect(html).toContain(t);
+    for (const t of ["$25,50</p>", "más $20,00 de bonus", "a pagar en Noviembre 2026: 5.500 vistas, a $1,00 cada 1.000", "Cuentan los reels normales y los Trial Reels.", "la tarifa ya no cambia"]) expect(html).toContain(t);
+    for (const t of ["Persona", "Vídeos", "Vistas", "A cobrar", "Estado", "Mateo R.", "3.500", "Por vistas", "$3,50", "Bonus", "$20,00", "$23,50"]) expect(html).toContain(t);
     expect(html).toContain("Noviembre 2026");
     expect(html).toMatch(/chip aviso[^>]*>Pendiente/);
     expect(html).toMatch(/chip ok[^>]*>Pagado/);
+  });
+
+  it("sin bonus en el mes, la frase del total no lo nombra", () => {
+    expect(pintar(createElement(PagMesVista, { ...base, datos: { ...DATOS, total_bonus: 0 } }))).not.toContain("de bonus");
   });
 
   it("superadmin o admin: «Marcar pagado» solo en las filas cerradas", () => {
@@ -140,6 +145,14 @@ describe("Ajustes globales", () => {
     for (const t of ["Ajustes globales", "Pago por 1.000 vistas", "«Pegando» desde", "Meta de clips al día", "Meta de Trial Reels al día", "Ubicación de los vídeos", "Por cada cuenta social", "La misma para todas", "Las vistas de Trial Reels cuentan para el pago", "Guardar"]) {
       expect(html).toContain(t);
     }
+  });
+
+  it("V2 · los hitos con bonus: una fila por hito, quitar y añadir; con 10 ya no se añaden más", () => {
+    const con = (hitos_bonus: { vistas: number; importe: number }[]) => pintar(createElement(AjustesGlobalesVista, { ajustes: { ...ajustes, hitos_bonus }, puedeEditar: true, alGuardar: async () => null }));
+    const html = con([{ vistas: 100_000, importe: 20 }, { vistas: 1_000_000, importe: 200 }]);
+    for (const t of ["Bonus por hitos de vistas", 'value="100.000"', 'value="1.000.000"', 'aria-label="Vistas del hito 1"', 'aria-label="Bonus del hito 2 ($)"', 'aria-label="Quitar el hito 2"', "Añadir hito"]) expect(html).toContain(t);
+    expect(con([])).toContain("Sin hitos: no hay bonus.");
+    expect(con(Array.from({ length: 10 }, (_, i) => ({ vistas: i + 1, importe: 1 })))).not.toContain("Añadir hito");
   });
 
   const MIAMI = { id: "UG1", ciudad: "Miami", estado: "Florida", pais: "Estados Unidos", codigo: "US", latitud: 25.76, longitud: -80.19 };

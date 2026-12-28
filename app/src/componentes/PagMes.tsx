@@ -1,5 +1,5 @@
 "use client";
-// F5b · Pagos por clipper y mes (V2-FR-043, V.pagos de la maqueta). Vistas ganadas en el mes × tarifa del mes. El clipper
+// F5b · Pagos por clipper y mes (V2-FR-043, V.pagos de la maqueta). Vistas ganadas en el mes × tarifa del mes + bonus por hitos. El clipper
 // ve solo su fila (lo decide la RLS del central); superadmin y admin cierran un mes acabado y marcan lo pagado.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Lock } from "lucide-react";
@@ -49,7 +49,7 @@ export function PagMesVista({ datos, meses, alCambiarMes, alCerrar, alMarcar, oc
         <div className="fila e">
           <div>
             <p className="cifra">{dinero(datos.total_importe, idioma)}</p>
-            <p className="s mt-2">{t(soloMia ? "d7.publicar.pag_a_cobrar" : "d7.publicar.pag_a_pagar", { mes: titulo, vistas: numero(datos.total_vistas, idioma), tarifa: dinero(datos.tarifa, idioma) })}</p>
+            <p className="s mt-2">{t(soloMia ? "d7.publicar.pag_a_cobrar" : "d7.publicar.pag_a_pagar", { mes: titulo, vistas: numero(datos.total_vistas, idioma), tarifa: dinero(datos.tarifa, idioma) })}{datos.total_bonus > 0 && `, ${t("v2.f5b.mas_bonus", { dinero: dinero(datos.total_bonus, idioma) })}`}</p>
           </div>
           <select className="campo !w-auto" aria-label={t("v2.f5b.mes")} value={datos.mes} onChange={(e) => alCambiarMes(e.target.value)}>
             {meses.map((m) => (
@@ -70,6 +70,8 @@ export function PagMesVista({ datos, meses, alCambiarMes, alCerrar, alMarcar, oc
                   <th scope="col">{t("d7.publicar.pag_persona")}</th>
                   <th scope="col" className="num">{t("d7.publicar.pag_videos")}</th>
                   <th scope="col" className="num">{t("v2.f5b.col_vistas")}</th>
+                  <th scope="col" className="num">{t("v2.f5b.col_por_vistas")}</th>
+                  <th scope="col" className="num">{t("v2.f5b.col_bonus")}</th>
                   <th scope="col" className="num">{t("v2.f5b.col_cobrar")}</th>
                   <th scope="col">{t("v2.f5b.col_estado")}</th>
                   {datos.puede_marcar && <th scope="col"><span className="sr-only">{t("d7.publicar.pag_accion")}</span></th>}
@@ -81,6 +83,8 @@ export function PagMesVista({ datos, meses, alCambiarMes, alCerrar, alMarcar, oc
                     <td><b className="[overflow-wrap:anywhere]">{f.nombre}</b></td>
                     <td className="num" data-t={t("d7.publicar.pag_videos")}>{numero(f.publicaciones, idioma)}</td>
                     <td className="num" data-t={t("v2.f5b.col_vistas")}>{numero(f.vistas, idioma)}</td>
+                    <td className="num" data-t={t("v2.f5b.col_por_vistas")}>{dinero(f.importe - f.bonus, idioma)}</td>
+                    <td className="num" data-t={t("v2.f5b.col_bonus")}>{dinero(f.bonus, idioma)}</td>
                     <td className="num" data-t={t("v2.f5b.col_cobrar")}><b>{dinero(f.importe, idioma)}</b></td>
                     <td data-t={t("v2.f5b.col_estado")}><span className={`chip ${CHIP[f.estado]}`}>{t(`v2.f5b.estado_${f.estado}`)}</span></td>
                     {datos.puede_marcar && (

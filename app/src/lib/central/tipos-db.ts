@@ -34,17 +34,37 @@ isOneToOne: false
                   ]
                 },"ajuste_global": {
                   Row: {
-                    "creado_en": string,"eliminado_en": string | null,"id": string,"meta_clips_dia": number,"meta_trials_dia": number,"tarifa_por_mil": number,"trials_cuentan_pago": boolean,"ubicacion_global": Json | null,"ubicacion_modo": string,"umbral_pegando": number
+                    "creado_en": string,"eliminado_en": string | null,"hitos_bonus": Json,"id": string,"meta_clips_dia": number,"meta_trials_dia": number,"tarifa_por_mil": number,"trials_cuentan_pago": boolean,"ubicacion_global": Json | null,"ubicacion_modo": string,"umbral_pegando": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "creado_en"?: string,"eliminado_en"?: string | null,"id"?: string,"meta_clips_dia"?: number,"meta_trials_dia"?: number,"tarifa_por_mil"?: number,"trials_cuentan_pago"?: boolean,"ubicacion_global"?: Json | null,"ubicacion_modo"?: string,"umbral_pegando"?: number
+                    "creado_en"?: string,"eliminado_en"?: string | null,"hitos_bonus"?: Json,"id"?: string,"meta_clips_dia"?: number,"meta_trials_dia"?: number,"tarifa_por_mil"?: number,"trials_cuentan_pago"?: boolean,"ubicacion_global"?: Json | null,"ubicacion_modo"?: string,"umbral_pegando"?: number
                   }
                   Update: {
-                    "creado_en"?: string,"eliminado_en"?: string | null,"id"?: string,"meta_clips_dia"?: number,"meta_trials_dia"?: number,"tarifa_por_mil"?: number,"trials_cuentan_pago"?: boolean,"ubicacion_global"?: Json | null,"ubicacion_modo"?: string,"umbral_pegando"?: number
+                    "creado_en"?: string,"eliminado_en"?: string | null,"hitos_bonus"?: Json,"id"?: string,"meta_clips_dia"?: number,"meta_trials_dia"?: number,"tarifa_por_mil"?: number,"trials_cuentan_pago"?: boolean,"ubicacion_global"?: Json | null,"ubicacion_modo"?: string,"umbral_pegando"?: number
                   }
                   Relationships: [
                     
+                  ]
+                },"bonus_hito": {
+                  Row: {
+                    "creado_en": string,"importe": number,"mes": string,"publicacion_id": string,"vistas": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "creado_en"?: string,"importe": number,"mes": string,"publicacion_id": string,"vistas": number
+                  }
+                  Update: {
+                    "creado_en"?: string,"importe"?: number,"mes"?: string,"publicacion_id"?: string,"vistas"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "bonus_hito_publicacion_id_fkey"
+      columns: ["publicacion_id"]
+isOneToOne: false
+      referencedRelation: "publicacion"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"bruto_enlace": {
                   Row: {
@@ -576,14 +596,14 @@ isOneToOne: true
                   ]
                 },"pago_mes": {
                   Row: {
-                    "cerrado_en": string | null,"cliente_id": string,"clipper_id": string,"creado_en": string,"eliminado_en": string | null,"estado": string,"id": string,"importe": number,"mes": string,"pagado_en": string | null,"publicaciones": number,"tarifa_por_mil": number,"vistas": number
+                    "bonus": number,"cerrado_en": string | null,"cliente_id": string,"clipper_id": string,"creado_en": string,"eliminado_en": string | null,"estado": string,"id": string,"importe": number,"mes": string,"pagado_en": string | null,"publicaciones": number,"tarifa_por_mil": number,"vistas": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "cerrado_en"?: string | null,"cliente_id": string,"clipper_id": string,"creado_en"?: string,"eliminado_en"?: string | null,"estado"?: string,"id"?: string,"importe"?: number,"mes": string,"pagado_en"?: string | null,"publicaciones"?: number,"tarifa_por_mil": number,"vistas"?: number
+                    "bonus"?: number,"cerrado_en"?: string | null,"cliente_id": string,"clipper_id": string,"creado_en"?: string,"eliminado_en"?: string | null,"estado"?: string,"id"?: string,"importe"?: number,"mes": string,"pagado_en"?: string | null,"publicaciones"?: number,"tarifa_por_mil": number,"vistas"?: number
                   }
                   Update: {
-                    "cerrado_en"?: string | null,"cliente_id"?: string,"clipper_id"?: string,"creado_en"?: string,"eliminado_en"?: string | null,"estado"?: string,"id"?: string,"importe"?: number,"mes"?: string,"pagado_en"?: string | null,"publicaciones"?: number,"tarifa_por_mil"?: number,"vistas"?: number
+                    "bonus"?: number,"cerrado_en"?: string | null,"cliente_id"?: string,"clipper_id"?: string,"creado_en"?: string,"eliminado_en"?: string | null,"estado"?: string,"id"?: string,"importe"?: number,"mes"?: string,"pagado_en"?: string | null,"publicaciones"?: number,"tarifa_por_mil"?: number,"vistas"?: number
                   }
                   Relationships: [
                     {
@@ -680,14 +700,14 @@ isOneToOne: false
                   ]
                 },"tarifa_mes": {
                   Row: {
-                    "creado_en": string,"mes": string,"tarifa_por_mil": number,"trials_cuentan_pago": boolean
+                    "creado_en": string,"hitos_bonus": Json,"mes": string,"tarifa_por_mil": number,"trials_cuentan_pago": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "creado_en"?: string,"mes": string,"tarifa_por_mil": number,"trials_cuentan_pago": boolean
+                    "creado_en"?: string,"hitos_bonus"?: Json,"mes": string,"tarifa_por_mil": number,"trials_cuentan_pago": boolean
                   }
                   Update: {
-                    "creado_en"?: string,"mes"?: string,"tarifa_por_mil"?: number,"trials_cuentan_pago"?: boolean
+                    "creado_en"?: string,"hitos_bonus"?: Json,"mes"?: string,"tarifa_por_mil"?: number,"trials_cuentan_pago"?: boolean
                   }
                   Relationships: [
                     
@@ -892,8 +912,19 @@ isOneToOne: false
 "pedir_cambios":
 { Args: { "comentario": string,"envio": string }; Returns: undefined
                            },
+"hitos_del_mes":
+{ Args: { "mes": string }; Returns: Json
+                           },
+"hitos_validos":
+{ Args: { "hitos": Json }; Returns: boolean
+                           },
 "primer_dia":
 { Args: { "mes": string }; Returns: string
+                           },
+"publicaciones_de_clipper":
+{ Args: { "cliente": string,"clipper": string }; Returns: {
+              "gancho": string,"hitos": Json,"id": string,"publicada_en": string,"red": string,"tipo": string,"usuario": string,"vistas": number
+            }[]
                            },
 "publicaciones_de_cuenta":
 { Args: { "cuenta": string,"desde": string }; Returns: {

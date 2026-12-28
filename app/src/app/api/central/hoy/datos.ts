@@ -29,7 +29,7 @@ export interface ClipHoy {
 
 export interface DatosHoyClipper {
   metas: Metas;
-  mes: { mes: string; vistas: number; importe: number; tarifa: number; vistas_anterior: number };
+  mes: { mes: string; vistas: number; importe: number; bonus: number; tarifa: number; vistas_anterior: number };
   estado: { en_prueba: boolean | null; onboarding_hecho: boolean; cuentas: number; aprobados: number };
   clips: ClipHoy[];
 }
@@ -110,7 +110,7 @@ export async function leerHoyClipper(
 
   return {
     metas: { clips: metas.clips, trials: metas.trials, meta_clips: metas.meta_clips, meta_trials: metas.meta_trials },
-    mes: { mes, vistas: mia?.vistas ?? 0, importe: mia?.importe ?? 0, tarifa: pagos.tarifa, vistas_anterior: miaAnt?.vistas ?? 0 },
+    mes: { mes, vistas: mia?.vistas ?? 0, importe: mia?.importe ?? 0, bonus: mia?.bonus ?? 0, tarifa: pagos.tarifa, vistas_anterior: miaAnt?.vistas ?? 0 },
     estado: {
       en_prueba: (mem.data as { en_prueba?: boolean } | null)?.en_prueba ?? null,
       onboarding_hecho: onboarding.progreso.hechos.length === onboarding.pasos.length,

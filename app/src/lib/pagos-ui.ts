@@ -1,5 +1,6 @@
 // F5b (v2): ayudas puras de metas diarias, pagos por mes y Ajustes globales. Las usan la interfaz y las rutas
 // /api/central/{pagos,metas,ajustes-globales}. Sin dependencias de servidor.
+import { validarHitos, type Hito } from "./bonus";
 
 export interface Metas {
   clips: number;
@@ -79,6 +80,8 @@ export interface AjustesGlobales {
   meta_trials_dia: number;
   ubicacion_modo: Ubicacion;
   trials_cuentan_pago: boolean;
+  /** V2: los hitos de vistas con bonus. Si no vienen en el cuerpo, no se tocan. */
+  hitos_bonus?: Hito[];
 }
 
 export type CampoAjuste = keyof AjustesGlobales;
@@ -101,6 +104,7 @@ export interface UbicacionGlobal {
 /** Lo que devuelve GET /api/central/ajustes-globales: los ajustes y la ubicación global (null = sin elegir). */
 export interface AjustesLeidos extends AjustesGlobales {
   ubicacion_global: UbicacionGlobal | null;
+  hitos_bonus: Hito[];
 }
 
 /**
@@ -119,6 +123,18 @@ function aNumero(v: unknown): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+/** Los hitos tal como se escriben → números (NaN si no se entiende, y validarHitos lo rechaza). «100.000» son cien mil. */
+export function hitosDeFormulario(filas: { vistas: string; importe: string }[]): Hito[] {
+  return filas.map((h) => {
+    const vistas = h.vistas.trim();
+    const importe = h.importe.trim();
+    return {
+      vistas: /^(\d+|\d{1,3}([.,\s]\d{3})+)$/.test(vistas) ? Number(vistas.replace(/\D/g, "")) : NaN,
+      importe: /^\d+([.,]\d{1,2})?$/.test(importe) ? Number(importe.replace(",", ".")) : NaN,
+    };
+  });
+}
+
 /** Valida el cuerpo de PUT /api/central/ajustes-globales (y el formulario). Tarifa con decimales; el resto, enteros ≥ 0. */
 export function validarAjustesGlobales(c: Record<string, unknown>): { ok: true; valores: AjustesGlobales } | { ok: false; campo: CampoAjuste } {
   const tarifa = aNumero(c.tarifa_por_mil);
@@ -131,6 +147,8 @@ export function validarAjustesGlobales(c: Record<string, unknown>): { ok: true; 
   }
   if (!UBICACIONES.includes(c.ubicacion_modo as Ubicacion)) return { ok: false, campo: "ubicacion_modo" };
   if (typeof c.trials_cuentan_pago !== "boolean") return { ok: false, campo: "trials_cuentan_pago" };
+  const hitos = "hitos_bonus" in c ? validarHitos(c.hitos_bonus) : undefined;
+  if (hitos === null) return { ok: false, campo: "hitos_bonus" };
   return {
     ok: true,
     valores: {
@@ -140,6 +158,7 @@ export function validarAjustesGlobales(c: Record<string, unknown>): { ok: true; 
       meta_trials_dia: enteros.meta_trials_dia!,
       ubicacion_modo: c.ubicacion_modo as Ubicacion,
       trials_cuentan_pago: c.trials_cuentan_pago,
+      ...(hitos && { hitos_bonus: hitos }),
     },
   };
 }

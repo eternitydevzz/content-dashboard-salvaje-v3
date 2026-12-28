@@ -76,7 +76,7 @@ describe("GET /api/central/hoy", () => {
     const d = await r.json();
     expect(d.metas).toEqual({ clips: 3, trials: 4, meta_clips: 5, meta_trials: 10 });
     expect(rpcs.find((x) => x.nombre === "metas_hoy")?.args).toEqual({ persona: MATEO.id, zona: "Europe/Madrid" });
-    expect(d.mes).toEqual({ mes: MES, vistas: 98500, importe: 98.5, tarifa: 1, vistas_anterior: 73500 });
+    expect(d.mes).toEqual({ mes: MES, vistas: 98500, importe: 98.5, bonus: 0, tarifa: 1, vistas_anterior: 73500 });
     expect(d.estado).toEqual({ en_prueba: true, onboarding_hecho: true, cuentas: 2, aprobados: 2 });
     // Publicados y envíos aún sin aprobar, del más nuevo al más viejo; los aprobados ya son (o serán) publicaciones.
     expect(d.clips.map((c: { id: string; estado: string }) => [c.id, c.estado])).toEqual([

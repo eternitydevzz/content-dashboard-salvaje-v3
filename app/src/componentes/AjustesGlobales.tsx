@@ -3,11 +3,12 @@
 // los Trial Reels; en modo «la misma para todas», cuál es esa ubicación (C4). Solo para el superadmin en modo central (puede(rol, "ajustes_globales")); la RLS del central lo repite.
 // En modo local o con otro rol no pinta nada: GAjustes sigue como en la v1.
 import { useEffect, useState } from "react";
-import { ChevronDown, Save, Users } from "lucide-react";
+import { ChevronDown, Plus, Save, Users, X } from "lucide-react";
 import { llamar } from "@/lib/llamar";
 import { puede } from "@/lib/permisos";
 import { ROLES, type Rol } from "@/lib/central/tipos";
-import { cuerpoAjustesGlobales, validarAjustesGlobales, type AjustesGlobales as Ajustes, type AjustesLeidos, type CampoAjuste, type UbicacionGlobal } from "@/lib/pagos-ui";
+import { MAX_HITOS } from "@/lib/bonus";
+import { cuerpoAjustesGlobales, hitosDeFormulario, numero, validarAjustesGlobales, type AjustesGlobales as Ajustes, type AjustesLeidos, type CampoAjuste, type UbicacionGlobal } from "@/lib/pagos-ui";
 import { textoUbicacion } from "@/lib/cuentas-ui";
 import type { ClaveTexto } from "@/i18n/textos";
 import { useIdioma } from "./Idioma";
@@ -22,6 +23,7 @@ const ETIQUETA: Record<CampoAjuste, ClaveTexto> = {
   meta_trials_dia: "v2.f5b.ag_meta_trials",
   ubicacion_modo: "v2.f5b.ag_ubicacion",
   trials_cuentan_pago: "v2.f5b.ag_trials",
+  hitos_bonus: "v2.f5b.ag_hitos",
 };
 
 /**
@@ -48,6 +50,7 @@ export function AjustesGlobalesVista({
     ubicacion_modo: ajustes.ubicacion_modo as string,
     trials_cuentan_pago: ajustes.trials_cuentan_pago ? "si" : "no",
   }));
+  const [hitos, setHitos] = useState(() => (ajustes.hitos_bonus ?? []).map((h) => ({ vistas: numero(h.vistas, idioma), importe: String(h.importe) })));
   const [inicialUbi, setInicialUbi] = useState<string | null>(ajustes.ubicacion_global?.id ?? null);
   const [ubi, setUbi] = useState(ajustes.ubicacion_global?.id ?? "");
   const [guardando, setGuardando] = useState(false);
@@ -59,8 +62,8 @@ export function AjustesGlobalesVista({
   async function guardar(e: React.FormEvent) {
     e.preventDefault();
     setAviso(null);
-    const v = validarAjustesGlobales({ ...f, trials_cuentan_pago: f.trials_cuentan_pago === "si" });
-    if (!v.ok) return setAviso({ ok: false, texto: t("v2.f5b.ag_mal", { campo: t(ETIQUETA[v.campo]) }) });
+    const v = validarAjustesGlobales({ ...f, trials_cuentan_pago: f.trials_cuentan_pago === "si", hitos_bonus: hitosDeFormulario(hitos) });
+    if (!v.ok) return setAviso({ ok: false, texto: v.campo === "hitos_bonus" ? t("v2.f5b.ag_hitos_mal") : t("v2.f5b.ag_mal", { campo: t(ETIQUETA[v.campo]) }) });
     setGuardando(true);
     const fallo = await alGuardar(cuerpoAjustesGlobales(v.valores, inicialUbi, ubi));
     setGuardando(false);
@@ -74,6 +77,8 @@ export function AjustesGlobalesVista({
       <input value={f[k]} onChange={poner(k)} inputMode={modo} autoComplete="off" maxLength={12} />
     </label>
   );
+
+  const ponerHito = (i: number, k: "vistas" | "importe") => (e: React.ChangeEvent<HTMLInputElement>) => setHitos((x) => x.map((h, j) => (j === i ? { ...h, [k]: e.target.value } : h)));
 
   return (
     <details className="mas" data-ajustes-globales>
@@ -119,6 +124,21 @@ export function AjustesGlobalesVista({
             <option value="no">{t("v2.f5b.ag_no")}</option>
           </select>
         </label>
+        <fieldset className="flex flex-col gap-2">
+          <legend className={`${ET} pb-1.5`}>{t("v2.f5b.ag_hitos")}</legend>
+          <p className="sub">{t(hitos.length ? "v2.f5b.ag_hitos_ayuda" : "v2.f5b.ag_hitos_sin")}</p>
+          {hitos.map((h, i) => (
+            <div key={i} className="flex items-center gap-2">
+              <input className="min-w-0 flex-1" value={h.vistas} onChange={ponerHito(i, "vistas")} inputMode="numeric" autoComplete="off" maxLength={13} aria-label={t("v2.f5b.ag_hito_vistas", { n: i + 1 })} />
+              <span className="sub" aria-hidden="true">{t("v2.f5b.ag_hito_en")} $</span>
+              <input className="min-w-0 flex-1" value={h.importe} onChange={ponerHito(i, "importe")} inputMode="decimal" autoComplete="off" maxLength={10} aria-label={t("v2.f5b.ag_hito_importe", { n: i + 1 })} />
+              <button type="button" className="redondo" aria-label={t("v2.f5b.ag_hito_quitar", { n: i + 1 })} onClick={() => setHitos((x) => x.filter((_, j) => j !== i))}><X aria-hidden="true" /></button>
+            </div>
+          ))}
+          {hitos.length < MAX_HITOS && (
+            <button type="button" className="btn btn-texto btn-peq self-start" onClick={() => setHitos((x) => [...x, { vistas: "", importe: "" }])}><Plus aria-hidden="true" />{t("v2.f5b.ag_hito_anadir")}</button>
+          )}
+        </fieldset>
         <div className="fila">
           <span className="sp" />
           <button type="submit" className="btn btn-borde" disabled={guardando}><Save />{guardando ? t("v2.f5b.ag_guardando") : t("v2.f5b.ag_guardar")}</button>

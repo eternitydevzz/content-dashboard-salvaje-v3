@@ -9,6 +9,7 @@ import type { SesionRuta } from "./ruta";
 import type { Rol } from "./tipos";
 import type Database from "better-sqlite3";
 import { existeUbicacion } from "../ubicaciones";
+import { HITOS_POR_DEFECTO, validarHitos } from "../bonus";
 import { ubicacionLocal, type UbicacionCentral } from "./cuentas-central";
 import { avisoMeta, mesValido, mesAcabado, validarAjustesGlobales, type AjustesLeidos, type Falta, type Metas } from "../pagos-ui";
 
@@ -49,7 +50,10 @@ export interface FilaPago {
   vistas: number;
   publicaciones: number;
   tarifa_por_mil: number;
+  /** El total: lo de las vistas más el bonus. */
   importe: number;
+  /** Lo que suman los hitos alcanzados este mes (ya va dentro de `importe`). */
+  bonus: number;
   estado: "abierto" | "cerrado" | "pagado";
 }
 
@@ -60,6 +64,7 @@ export interface DatosPagos {
   tarifa: number;
   total_vistas: number;
   total_importe: number;
+  total_bonus: number;
   trials_cuentan: boolean;
   cerrado: boolean;
   puede_cerrar: boolean;
@@ -69,7 +74,7 @@ export interface DatosPagos {
 async function leerAjustes(token: string): Promise<AjustesLeidos> {
   const r = await crearClienteCentral(token)
     .from("ajuste_global")
-    .select("tarifa_por_mil, umbral_pegando, meta_clips_dia, meta_trials_dia, ubicacion_modo, trials_cuentan_pago, ubicacion_global")
+    .select("tarifa_por_mil, umbral_pegando, meta_clips_dia, meta_trials_dia, ubicacion_modo, trials_cuentan_pago, ubicacion_global, hitos_bonus")
     .eq("id", "global")
     .maybeSingle();
   if (r.error) throw traducir(r.error);
@@ -83,6 +88,7 @@ async function leerAjustes(token: string): Promise<AjustesLeidos> {
     ubicacion_modo: a.ubicacion_modo as AjustesLeidos["ubicacion_modo"],
     trials_cuentan_pago: !!a.trials_cuentan_pago,
     ubicacion_global: ubicacionLocal((a.ubicacion_global ?? null) as UbicacionCentral | null, "global"),
+    hitos_bonus: validarHitos(a.hitos_bonus) ?? HITOS_POR_DEFECTO,
   };
 }
 
@@ -93,7 +99,7 @@ export async function leerPagos(token: string, cliente: string, mes: string, rol
   if (calc.error) throw traducir(calc.error);
   const r = await c
     .from("pago_mes")
-    .select("id, clipper_id, vistas, publicaciones, tarifa_por_mil, importe, estado")
+    .select("id, clipper_id, vistas, publicaciones, tarifa_por_mil, importe, bonus, estado")
     .eq("cliente_id", cliente)
     .eq("mes", mes)
     .is("eliminado_en", null);
@@ -114,6 +120,7 @@ export async function leerPagos(token: string, cliente: string, mes: string, rol
       publicaciones: Number(f.publicaciones ?? 0),
       tarifa_por_mil: Number(f.tarifa_por_mil),
       importe: Number(f.importe),
+      bonus: Number(f.bonus ?? 0),
       estado: f.estado,
     }))
     .sort((a, b) => b.importe - a.importe || a.nombre.localeCompare(b.nombre, "es"));
@@ -125,6 +132,7 @@ export async function leerPagos(token: string, cliente: string, mes: string, rol
     tarifa: cerrado ? lista[0].tarifa_por_mil : ajustes.tarifa_por_mil,
     total_vistas: lista.reduce((a, f) => a + f.vistas, 0),
     total_importe: Math.round(lista.reduce((a, f) => a + f.importe, 0) * 100) / 100,
+    total_bonus: Math.round(lista.reduce((a, f) => a + f.bonus, 0) * 100) / 100,
     trials_cuentan: ajustes.trials_cuentan_pago,
     cerrado,
     puede_cerrar: configura && !cerrado && mesAcabado(mes),
@@ -207,6 +215,11 @@ export { leerAjustes as leerAjustesGlobales };
 export async function guardarAjustesGlobales(token: string, rol: Rol | null, cuerpo: Record<string, unknown>, db?: Database.Database): Promise<AjustesLeidos> {
   if (!puede(rol, "ajustes_globales")) throw traducir({ code: "42501" });
   const v = validarAjustesGlobales(cuerpo);
+  if (!v.ok && v.campo === "hitos_bonus") {
+    throw new ErrorApiLocal("datos_invalidos", "Revisa los hitos: hasta 10, con vistas enteras, mayores que cero y distintas, y un importe de 0 o más.", 400, {
+      mensaje_en: "Check the milestones: up to 10, with whole views, above zero and all different, and an amount of 0 or more.", campo: v.campo,
+    });
+  }
   if (!v.ok) {
     throw new ErrorApiLocal("datos_invalidos", "Revisa ese ajuste: el valor no es válido.", 400, { mensaje_en: "Check that setting: the value is not valid.", campo: v.campo });
   }
