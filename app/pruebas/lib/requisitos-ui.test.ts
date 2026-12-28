@@ -62,7 +62,7 @@ describe("VistaRequisitos", () => {
 describe("AyudaConectar", () => {
   it("Claude: la orden de Terminal para entrar con la cuenta", () => {
     const html = pintar(createElement(AyudaConectar, { servicio: "claude" }));
-    expect(html).toContain(traducir("es", "n1.con_terminal"));
+    expect(html).toContain(traducir("es", "n1.con_terminal", { consola: "Terminal" }));
     expect(html).toContain("<code");
     expect(html).toContain("claude auth login --claudeai");
   });

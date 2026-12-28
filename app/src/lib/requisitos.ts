@@ -215,7 +215,7 @@ export async function comprobarRequisitos(o: OpcionesRequisitos = {}): Promise<R
       "navegador",
       "No hay navegador para las capturas de las páginas oficiales (ni Google Chrome ni el Chromium de HyperFrames).",
       "There is no browser for the official page screenshots (neither Google Chrome nor the HyperFrames Chromium).",
-      "Instala Google Chrome (google.com/chrome) o, en Terminal: npx hyperframes browser ensure",
+      `Instala Google Chrome (google.com/chrome) o, en ${windows ? "PowerShell" : "Terminal"}: npx hyperframes browser ensure`,
     );
   }
 

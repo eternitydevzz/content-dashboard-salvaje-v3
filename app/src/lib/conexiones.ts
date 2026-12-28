@@ -16,6 +16,7 @@ import { crearClientePexels } from "@/integraciones/pexels/cliente";
 import { crearClientePixabay } from "@/integraciones/pixabay/cliente";
 import { asegurarServidorMcp, hayBlender, rutaBlender } from "./blender";
 import { ErrorIntegracion, type Fetch } from "@/integraciones/comun/http";
+import { esWindows } from "@/integraciones/comun/plataforma";
 import type { Ejecutor } from "@/integraciones/comun/ejecutor";
 
 export const SERVICIOS: Servicio[] = ["claude", "codex", "zernio", "scrapecreators", "elevenlabs", "heygen", "voicestudio", "pexels", "blender", "pixabay"];
@@ -162,7 +163,8 @@ export async function probarConexion(db: Database.Database, ids: { marca_id: str
     const e = servicio === "claude" ? await comprobarClaude(opciones) : await comprobarCodex(opciones);
     if (e.conectado) return anotarPrueba(db, ids, servicio, "probada");
     const base = e.mensaje.replace(/ Conéctalo con: .*$/, "");
-    const mensaje = e.instalado ? `${base} Abre Terminal y escribe: ${e.como_conectar}` : `${base} Después, abre Terminal y escribe: ${e.como_conectar}`;
+    const consola = esWindows() ? "PowerShell" : "Terminal";
+    const mensaje = `${base} ${e.instalado ? "Abre" : "Después, abre"} ${consola} y escribe: ${e.como_conectar}`;
     return fallar(`${servicio}_no_conectado`, mensaje, 409, mensaje, true);
   }
 

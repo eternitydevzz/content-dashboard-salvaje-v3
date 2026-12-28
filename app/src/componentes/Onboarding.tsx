@@ -17,6 +17,7 @@ import { useIdioma } from "./Idioma";
 import { BotonReintentar, useFalloRed } from "./Conexion";
 import { anotarEntradaSinRed, avisarSesion, LogoMaestria, LogoPropio } from "./Cabecera";
 import { useCarga } from "./useCarga";
+import { consolaDe, useWindows } from "./useWindows";
 import { AvisoFallo, Cargando } from "./Estados";
 import { EnlacePideAcceso, guardarCodigoAcceso } from "./EqPedirAcceso";
 import { FormContrasenaInvitacion, FormUnirme, invitacionEnLaUrl, type TokensInvitacion } from "./Unirme";
@@ -310,17 +311,18 @@ function FormRecuperar({ alVolver, alRecuperar }: { alVolver: () => void; alRecu
   );
 }
 
-/** Orden de Terminal para entrar con la cuenta propia (la misma que da `comprobarClaude`/`comprobarCodex`, regla 34). */
+/** Orden de Terminal (o PowerShell) para entrar con la cuenta propia (la misma que da `comprobarClaude`/`comprobarCodex`, regla 34). */
 const COMO_CONECTAR: Partial<Record<Servicio, string>> = { claude: "claude auth login --claudeai", codex: "codex login" };
 
-/** Cuando la prueba de Claude o Codex falla: la orden que hay que escribir en Terminal (también con la interfaz en inglés). */
+/** Cuando la prueba de Claude o Codex falla: la orden que hay que escribir en Terminal o PowerShell (también con la interfaz en inglés). */
 export function AyudaConectar({ servicio }: { servicio: Servicio }) {
   const { t } = useIdioma();
+  const consola = consolaDe(useWindows());
   const orden = COMO_CONECTAR[servicio];
   if (!orden) return null;
   return (
     <div className="aviso-caja info mt-2 flex flex-col gap-2">
-      <span>{t("n1.con_terminal")}</span>
+      <span>{t("n1.con_terminal", { consola })}</span>
       <code className="w-fit max-w-full rounded-lg bg-[var(--solido)] px-2 py-1 text-[13px] text-[var(--texto)] [overflow-wrap:anywhere]">{orden}</code>
       <span>{t("n1.con_luego")}</span>
     </div>
@@ -341,6 +343,7 @@ export const COMO_FUNCIONA: Partial<Record<Servicio, { para: ClaveTexto; aviso?:
 /** El contenido del panel: para qué sirve, el aviso si lo hay, «Paso 1», «Paso 2»… y el botón que abre la página. */
 export function PasosComoFunciona({ servicio }: { servicio: Servicio }) {
   const { t } = useIdioma();
+  const consola = consolaDe(useWindows());
   const guia = COMO_FUNCIONA[servicio];
   if (!guia) return null;
   const nombre = NOMBRES[servicio];
@@ -352,7 +355,7 @@ export function PasosComoFunciona({ servicio }: { servicio: Servicio }) {
         {guia.pasos.map((paso, i) => (
           <li key={paso} className="rounded-[14px] border border-[var(--borde)] p-3">
             <b className="block text-[13px] text-[var(--enfasis)]">{t("onb.como_paso", { n: i + 1 })}</b>
-            <span className="[overflow-wrap:anywhere]">{t(paso, { servicio: nombre })}</span>
+            <span className="[overflow-wrap:anywhere]">{t(paso, { servicio: nombre, consola })}</span>
           </li>
         ))}
       </ol>
@@ -389,6 +392,7 @@ function PanelComoFunciona({ servicio, alCerrar }: { servicio: Servicio; alCerra
 // Exportada para Ajustes (A4): la misma fila de conexión fuera del onboarding.
 export function FilaConexion({ c, alCambiar }: { c: ConexionPublica; alCambiar: (c: ConexionPublica) => void }) {
   const { t } = useIdioma();
+  const consola = consolaDe(useWindows());
   const [clave, setClave] = useState("");
   const [ocupado, setOcupado] = useState<"guardar" | "probar" | null>(null);
   const [quitar, setQuitar] = useState(false);
@@ -420,7 +424,7 @@ export function FilaConexion({ c, alCambiar }: { c: ConexionPublica; alCambiar: 
       const noConectado = r.error.codigo === `${c.servicio}_no_conectado` && !!COMO_CONECTAR[c.servicio];
       setSinSesion(noConectado);
       // La orden va aparte (AyudaConectar): se quita del mensaje para no repetirla.
-      setError(noConectado ? f.texto.replace(/ (Después, a|A)bre Terminal y escribe: .*$/, "") : f.texto);
+      setError(noConectado ? f.texto.replace(/ (Después, a|A)bre (Terminal|PowerShell) y escribe: .*$/, "") : f.texto);
       if (r.estado === 409 || r.estado === 502) alCambiar({ ...c, estado: "error" });
       return;
     }
@@ -464,7 +468,7 @@ export function FilaConexion({ c, alCambiar }: { c: ConexionPublica; alCambiar: 
       {c.estado === "ilegible" && <p role="alert" className="aviso-caja mt-2">{t("onb.con_ilegible_ayuda")}</p>}
       {sinClave ? (
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <p className="sub flex-1">{c.servicio === "blender" ? t("onb.con_blender_ayuda") : t("onb.con_claude_ayuda", { servicio: NOMBRES[c.servicio] })}</p>
+          <p className="sub flex-1">{c.servicio === "blender" ? t("onb.con_blender_ayuda") : t("onb.con_claude_ayuda", { servicio: NOMBRES[c.servicio], consola })}</p>
           <button type="button" className="btn btn-borde" onClick={probar} disabled={ocupado !== null}>
             {ocupado === "probar" ? t("onb.con_probando") : t("onb.con_probar")}
           </button>
@@ -520,21 +524,37 @@ const ARREGLO_EN: Record<string, ClaveTexto> = {
   navegador: "n1.req_arreglo_navegador",
   hyperframes: "n1.req_arreglo_hyperframes",
 };
+/** En Windows se instala de otra forma: sin brew, con winget, PowerShell y el instalador .cmd (los textos de lib/requisitos.ts). */
+const ARREGLO_EN_WINDOWS: Record<string, ClaveTexto> = {
+  ffmpeg: "n1.req_arreglo_ffmpeg_win",
+  ffprobe: "n1.req_arreglo_ffmpeg_win",
+  python: "n1.req_arreglo_python_win",
+  whisper: "n1.req_arreglo_whisper_win",
+  yt_dlp: "n1.req_arreglo_yt_dlp_win",
+  claude: "n1.req_arreglo_claude_win",
+  navegador: "n1.req_arreglo_navegador_win",
+  hyperframes: "n1.req_arreglo_hyperframes_win",
+};
+function arregloDe(idioma: IdiomaInterfaz, r: Pick<RequisitoVista, "id" | "como_arreglar">, windows: boolean): string {
+  const clave = (windows ? ARREGLO_EN_WINDOWS : ARREGLO_EN)[r.id];
+  return (idioma === "en" && clave ? traducir(idioma, clave) : r.como_arreglar) ?? "";
+}
 /** FR-043: los nombres que no son de un programa se traducen. */
 const NOMBRE_TRADUCIDO: Record<string, ClaveTexto> = { navegador: "n1.req_nombre_navegador" };
 
 /** El prompt que se copia a Claude para que instale un programa que falta: qué falta, qué propone la app y los pasos. */
-export function promptInstalar(idioma: IdiomaInterfaz, r: Pick<RequisitoVista, "id" | "detalle" | "detalle_en" | "como_arreglar">): string {
+export function promptInstalar(idioma: IdiomaInterfaz, r: Pick<RequisitoVista, "id" | "detalle" | "detalle_en" | "como_arreglar">, windows = false): string {
   return traducir(idioma, "n1.req_claude_prompt", {
     nombre: NOMBRE_TRADUCIDO[r.id] ? traducir(idioma, NOMBRE_TRADUCIDO[r.id]) : (NOMBRE_REQUISITO[r.id] ?? r.id),
     detalle: enIdioma(r.detalle, r.detalle_en, idioma),
-    arreglo: (idioma === "en" && ARREGLO_EN[r.id] ? traducir(idioma, ARREGLO_EN[r.id]) : r.como_arreglar) ?? "",
+    arreglo: arregloDe(idioma, r, windows),
   });
 }
 
 /** Requisitos del equipo (regla 35): lo que falta, en aviso y con cómo arreglarlo; lo que está, con su versión. No bloquea. */
 export function VistaRequisitos({ requisitos, alRecargar }: { requisitos: RequisitoVista[]; alRecargar: () => void }) {
   const { t, idioma } = useIdioma();
+  const windows = useWindows();
   // «Instalar con Claude»: el prompt de la fila pulsada, ya copiado si el navegador deja.
   const [prompt, setPrompt] = useState<string | null>(null);
   const [copiado, setCopiado] = useState(false);
@@ -558,13 +578,13 @@ export function VistaRequisitos({ requisitos, alRecargar }: { requisitos: Requis
               <span className={`chip ${r.ok ? "ok" : "aviso"}`}>{t(r.ok ? "n1.req_bien" : "n1.req_falta")}</span>
               <span className="sub min-w-0 flex-1 basis-[180px] [overflow-wrap:anywhere]">{enIdioma(r.detalle, r.detalle_en, idioma)}</span>
               {!r.ok && (
-                <button type="button" className="btn btn-borde btn-peq" onClick={() => { const p = promptInstalar(idioma, r); setPrompt(p); void copiar(p); }}>
+                <button type="button" className="btn btn-borde btn-peq" onClick={() => { const p = promptInstalar(idioma, r, windows); setPrompt(p); void copiar(p); }}>
                   <Sparkles aria-hidden="true" />{t("n1.req_claude_boton")}
                 </button>
               )}
             </div>
             {!r.ok && r.como_arreglar && (
-              <p className="mt-1 text-[13.5px] [overflow-wrap:anywhere]">{idioma === "en" && ARREGLO_EN[r.id] ? t(ARREGLO_EN[r.id]) : r.como_arreglar}</p>
+              <p className="mt-1 text-[13.5px] [overflow-wrap:anywhere]">{arregloDe(idioma, r, windows)}</p>
             )}
           </li>
         ))}
@@ -604,6 +624,7 @@ export function ListaRequisitos({ nivel = "h3" }: { nivel?: "h2" | "h3" }) {
 
 export function PasoConexiones({ alTerminar }: { alTerminar: () => void }) {
   const { t } = useIdioma();
+  const consola = consolaDe(useWindows());
   const [lista, setLista] = useState<ConexionPublica[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -641,7 +662,7 @@ export function PasoConexiones({ alTerminar }: { alTerminar: () => void }) {
       <div className="mt-4 border-t border-[var(--borde)] pt-4">
         <ListaRequisitos />
       </div>
-      {!listoClaude && <Aviso tipo="info" texto={t("onb.con_falta_claude")} />}
+      {!listoClaude && <Aviso tipo="info" texto={t("onb.con_falta_claude", { consola })} />}
       <button className={PRIMARIO_ANCHO} disabled={!listoClaude} onClick={alTerminar}>
         {t("onb.continuar")}
         <ArrowRight aria-hidden="true" />

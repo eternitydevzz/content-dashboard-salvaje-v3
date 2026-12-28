@@ -68,6 +68,14 @@ describe("regla 34 · Claude y Codex", () => {
     expect(actividad()).toEqual([{ tipo: "conexion.probar", resultado: "error 409" }]);
   });
 
+  it("F7-59: en Windows la orden es para PowerShell", async () => {
+    const real = process.platform;
+    Object.defineProperty(process, "platform", { value: "win32", configurable: true });
+    fijarDependenciasPrueba({ ejecutor: ejecutor("sin_sesion") });
+    const r = await probarServicio("claude").finally(() => Object.defineProperty(process, "platform", { value: real, configurable: true }));
+    expect((await r.json()).error.mensaje).toContain("Abre PowerShell y escribe: claude auth login");
+  });
+
   it("Claude no instalado → 409 con que no está instalado y cómo conectarlo después", async () => {
     fijarDependenciasPrueba({ ejecutor: ejecutor("no_instalado") });
     const r = await probarServicio("claude");

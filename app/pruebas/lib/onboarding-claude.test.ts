@@ -31,7 +31,7 @@ afterEach(async () => {
 });
 
 const CONTINUAR = traducir("es", "onb.continuar");
-const FALTA = traducir("es", "onb.con_falta_claude");
+const FALTA = traducir("es", "onb.con_falta_claude", { consola: "Terminal" });
 const continuar = () => [...caja.querySelectorAll("button")].find((b) => b.textContent?.trim() === CONTINUAR) ?? null;
 
 async function pintar(claude: Estado, otros: Estado) {

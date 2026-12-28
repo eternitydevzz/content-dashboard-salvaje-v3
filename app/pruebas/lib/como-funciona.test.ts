@@ -22,7 +22,7 @@ describe("«Cómo funciona» en las conexiones", () => {
     expect(guia.pasos.length).toBeGreaterThanOrEqual(3);
     for (const idioma of ["es", "en"] as const) {
       for (const paso of guia.pasos) {
-        const texto = traducir(idioma, paso, { servicio: "X" });
+        const texto = traducir(idioma, paso, { servicio: "X", consola: "Terminal" });
         expect(texto).not.toBe(paso);
         expect(texto).not.toMatch(/\{\w+\}/);
       }
