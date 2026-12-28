@@ -33,6 +33,8 @@ export const es = {
   "v2.f5b.cerrado_ok": "Mes cerrado. La tarifa queda fijada.",
   "v2.f5b.marcar_pagado": "Marcar pagado",
   "v2.f5b.marcar_pagado_de": "Marcar pagado a {nombre}",
+  "v2.f5b.marcar_confirmar": "¿Marcar como pagados {dinero} a {nombre} ({mes})? La app no manda el dinero y esto no se puede deshacer aquí.",
+  "v2.f5b.marcar_si": "Sí, marcar pagado",
   "v2.f5b.pagado_ok": "Anotado como pagado.",
   "v2.f5b.solo_central": "Los pagos necesitan el servidor central de tu agencia.",
   // Aviso de la meta (avisoMeta() de la maqueta)
@@ -113,6 +115,8 @@ export const en: typeof es = {
   "v2.f5b.cerrado_ok": "Month closed. The rate is now fixed.",
   "v2.f5b.marcar_pagado": "Mark as paid",
   "v2.f5b.marcar_pagado_de": "Mark {nombre} as paid",
+  "v2.f5b.marcar_confirmar": "Mark {dinero} to {nombre} as paid ({mes})? The app does not send the money and this can't be undone here.",
+  "v2.f5b.marcar_si": "Yes, mark as paid",
   "v2.f5b.pagado_ok": "Recorded as paid.",
   "v2.f5b.solo_central": "Payments need your agency's central server.",
   "v2.f5b.meta_titulo": "You're short of today's goal",

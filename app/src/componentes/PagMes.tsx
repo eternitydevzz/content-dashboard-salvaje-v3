@@ -27,6 +27,8 @@ export interface PropsPagMes {
 export function PagMesVista({ datos, meses, alCambiarMes, alCerrar, alMarcar, ocupado, aviso }: PropsPagMes) {
   const { t, idioma } = useIdioma();
   const [confirmar, setConfirmar] = useState(false);
+  // F7-40: marcar un pago no se puede deshacer desde la app; se pregunta antes.
+  const [porMarcar, setPorMarcar] = useState<FilaPago | null>(null);
   const titulo = nombreMes(datos.mes, idioma);
   const soloMia = !datos.puede_marcar && datos.filas.length <= 1;
   return (
@@ -42,6 +44,15 @@ export function PagMesVista({ datos, meses, alCambiarMes, alCerrar, alMarcar, oc
           <div className="flex flex-wrap gap-2">
             <button type="button" className="btn btn-primario btn-peq" disabled={ocupado} onClick={() => { setConfirmar(false); alCerrar(); }}>{t("v2.f5b.cerrar_si")}</button>
             <button type="button" className="btn btn-borde btn-peq" onClick={() => setConfirmar(false)}>{t("v2.f5b.cancelar")}</button>
+          </div>
+        </div>
+      )}
+      {porMarcar && (
+        <div role="alertdialog" aria-labelledby="pag-marcar-txt" className="aviso-caja flex flex-col gap-2">
+          <p id="pag-marcar-txt">{t("v2.f5b.marcar_confirmar", { dinero: dinero(porMarcar.importe, idioma), nombre: porMarcar.nombre, mes: titulo })}</p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className="btn btn-primario btn-peq" disabled={ocupado} onClick={() => { setPorMarcar(null); alMarcar(porMarcar); }}>{t("v2.f5b.marcar_si")}</button>
+            <button type="button" autoFocus className="btn btn-borde btn-peq" onClick={() => setPorMarcar(null)}>{t("v2.f5b.cancelar")}</button>
           </div>
         </div>
       )}
@@ -90,7 +101,7 @@ export function PagMesVista({ datos, meses, alCambiarMes, alCerrar, alMarcar, oc
                     {datos.puede_marcar && (
                       <td>
                         {f.estado === "cerrado" && (
-                          <button type="button" className="btn btn-borde btn-peq" disabled={ocupado} aria-label={t("v2.f5b.marcar_pagado_de", { nombre: f.nombre })} onClick={() => alMarcar(f)}>{t("v2.f5b.marcar_pagado")}</button>
+                          <button type="button" className="btn btn-borde btn-peq" disabled={ocupado} aria-label={t("v2.f5b.marcar_pagado_de", { nombre: f.nombre })} onClick={() => setPorMarcar(f)}>{t("v2.f5b.marcar_pagado")}</button>
                         )}
                       </td>
                     )}
