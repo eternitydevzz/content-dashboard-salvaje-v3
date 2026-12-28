@@ -121,7 +121,7 @@ export function FormEnvio({
         ) : (
           <>
             <label className="et" htmlFor="rev-clip">{t("v2.f4a.clip")}</label>
-            <select id="rev-clip" value={clip} onChange={(e) => { setClip(e.target.value); setVersiones(null); }} aria-label={t("v2.f4a.elige_clip")}>
+            <select id="rev-clip" value={clip} onChange={(e) => { setClip(e.target.value); setVersiones(null); setMarcadas([]); }} aria-label={t("v2.f4a.elige_clip")}>
               {clips.map((c) => <option key={c.id} value={c.id}>{c.titulo}</option>)}
             </select>
             <fieldset className="mt-3">
