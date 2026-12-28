@@ -90,13 +90,15 @@ export async function cargarDatosBuscador(rol: Rol, hrefs: ReadonlySet<string>):
       ),
     );
   }
-  // Los clips publicados: GET /api/central/publicado responde a todos los roles (la RLS pone el alcance) y su pantalla es de solo lectura.
+  // Los clips publicados: GET /api/central/publicado responde a todos los roles (la RLS pone el alcance). F7-35: su pantalla solo la
+  // abre quien la tiene en su menú (el usuario); a los demás les saldría cortada, así que van a Métricas.
+  const publicado = hrefs.has("/publicado") ? "/publicado" : "/metricas";
   fuentes.push(
     llamar<{ publicaciones?: { nombre?: unknown; red?: unknown }[] }>("/api/central/publicado").then((r) =>
       r.error || !Array.isArray(r.datos.publicaciones)
         ? []
         : r.datos.publicaciones.flatMap((p) =>
-            typeof p.nombre === "string" && p.nombre.trim() ? [{ tipo: "clip" as const, texto: p.nombre.trim(), detalle: NOMBRE_RED[String(p.red)] ?? undefined, href: "/publicado" }] : [],
+            typeof p.nombre === "string" && p.nombre.trim() ? [{ tipo: "clip" as const, texto: p.nombre.trim(), detalle: NOMBRE_RED[String(p.red)] ?? undefined, href: publicado }] : [],
           ),
     ),
   );

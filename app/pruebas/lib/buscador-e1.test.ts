@@ -14,7 +14,9 @@ vi.mock("next/navigation", () => {
 
 const { ProveedorIdioma } = await import("@/componentes/Idioma");
 const { CabeceraVista } = await import("@/componentes/Cabecera");
-const { filtrarResultados, normalizarBusqueda } = await import("@/componentes/Buscador");
+const { cargarDatosBuscador, filtrarResultados, normalizarBusqueda } = await import("@/componentes/Buscador");
+const { fueraDelRol, pantallasDe } = await import("@/componentes/navegacion-v2");
+const ROLES = ["superadmin", "admin", "director", "admin_clippers", "clipper", "usuario"] as const;
 type Estado = Parameters<typeof CabeceraVista>[0]["estado"];
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -197,7 +199,7 @@ describe("paleta de órdenes", () => {
       ["rodriguez", "Mateo Rodríguez", "/clippers"],
       ["saul", "Saúl Pérez", "/equipo"],
       ["johnclips", "@johnclips", "/cuentas"],
-      ["venta", "Cómo cerrar una venta", "/publicado"],
+      ["venta", "Cómo cerrar una venta", "/metricas"],
     ] as const) {
       await escribir(q);
       expect(opciones()[0]?.textContent).toContain(texto);
@@ -207,6 +209,14 @@ describe("paleta de órdenes", () => {
       await esperar();
     }
     expect(pedidas).toEqual(expect.arrayContaining(["/api/central/clippers", "/api/central/equipo", "/api/cuentas", "/api/central/publicado"]));
+  });
+
+  it("F7-35: un clip lleva a una pantalla que el rol puede abrir: «Lo publicado» el usuario, Métricas los demás", async () => {
+    for (const rol of ROLES) {
+      const clip = (await cargarDatosBuscador(rol, new Set(pantallasDe(rol).map((e) => e.href)))).find((r) => r.tipo === "clip")!;
+      expect(clip.href, rol).toBe(rol === "usuario" ? "/publicado" : "/metricas");
+      expect(fueraDelRol(rol, clip.href), rol).toBe(false);
+    }
   });
 
   it("el clipper no pide el equipo (no puede invitar) ni la tabla de clippers (no está en su menú)", async () => {
