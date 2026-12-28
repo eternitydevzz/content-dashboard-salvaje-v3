@@ -59,6 +59,8 @@ const BASE: EncargoVisto = {
   pedido_por: { id: "P2", nombre: "Pacheco", soy_yo: true },
   estado: "pendiente",
   motivo: null,
+  avisos: [],
+  avisos_en: [],
   creado_en: "2026-12-15T09:00:00Z",
   actualizado_en: "2026-12-15T09:00:00Z",
 };
@@ -88,6 +90,10 @@ describe("ListaEncargos (V2-FR-052)", () => {
     expect(html).toContain(es["v2.f4a.encargo_estado_fallido"]);
     expect(html).toContain("Motivo: Esta versión no está en este equipo.");
     expect(lista([BASE])).not.toContain("Motivo:");
+  });
+
+  it("F7-4: enseña los avisos con los que se publicó", () => {
+    expect(lista([{ ...BASE, estado: "hecho", avisos: ["El texto tiene 2300 caracteres."], avisos_en: ["The text has 2300 characters."] }])).toContain("Aviso: El texto tiene 2300 caracteres.");
   });
 
   it("si es para mí dice «para ti»; sin nombre, «alguien del equipo»", () => {

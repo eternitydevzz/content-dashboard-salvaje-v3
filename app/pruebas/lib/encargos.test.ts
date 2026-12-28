@@ -106,6 +106,17 @@ describe("atenderEncargos · publicar", () => {
     expect(local).toEqual({ persona_id: MATEO.id, marca_id: ID_JOHN, zernio_post_id: r.zernio_post_id, version_id: version });
   });
 
+  it("F7-4: si el texto pasa del límite de la red, publica recortado y lo dice en el resultado (es y en)", async () => {
+    const { version } = crearVersion(db, datos, ids);
+    const id = encargo("publicar", { version_id: version, cuenta_social_id: cuenta, tipo: "trial", texto: "x".repeat(2300) });
+    await atenderEncargos(db, token);
+    const r = enCentral(id).resultado as { avisos: string[]; avisos_en: string[] };
+    expect(enCentral(id).estado).toBe("hecho");
+    expect(r.avisos.join("\n")).toMatch(/El texto tiene 2300 caracteres e Instagram admite 2200: se publicará recortado/);
+    expect(r.avisos_en.join("\n")).toMatch(/2300 characters and Instagram allows 2200/);
+    expect(r.avisos).toHaveLength(r.avisos_en.length);
+  });
+
   it("uno que rompe la regla de 4 días queda fallido con el texto de la regla", async () => {
     const { version } = crearVersion(db, datos, ids);
     const hace1dia = new Date(Date.now() - 24 * 3600_000).toISOString();

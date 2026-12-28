@@ -44,6 +44,7 @@ export const es = {
   "v2.f4a.encargo_estado_fallido": "Fallido",
   "v2.f4a.encargo_esperando": "lleva {t} esperando",
   "v2.f4a.encargo_motivo": "Motivo: {texto}",
+  "v2.f4a.encargo_aviso": "Aviso: {texto}",
   // Enviar a revisión (galería)
   "v2.f4a.enviar": "Enviar a revisión",
   "v2.f4a.enviar_titulo": "Enviar a revisión",
@@ -126,6 +127,7 @@ export const en: typeof es = {
   "v2.f4a.encargo_estado_fallido": "Failed",
   "v2.f4a.encargo_esperando": "waiting for {t}",
   "v2.f4a.encargo_motivo": "Reason: {texto}",
+  "v2.f4a.encargo_aviso": "Heads up: {texto}",
   "v2.f4a.enviar": "Send for review",
   "v2.f4a.enviar_titulo": "Send for review",
   "v2.f4a.enviar_sub": "Upload the versions to your Drive folder first: the director watches them there.",

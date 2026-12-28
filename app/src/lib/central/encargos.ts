@@ -118,11 +118,15 @@ async function publicarEncargo(db: Database.Database, e: EncargoCentral): Promis
   // Paso 1 (vista previa): reglas, archivo, clave, y los 200 seguidores de un Trial Reel.
   const previa = prepararPublicacion(db, e.cliente_id, pedido, new Date(), { externas });
   await exigirSeguidoresTrial(db, e.cliente_id, previa);
-  await avisosLimites(previa);
+  const limites = await avisosLimites(previa);
   // Paso 2 (confirmar): se vuelve a preparar, como POST /api/publicaciones, y se publica.
   const preparada = prepararPublicacion(db, e.cliente_id, previa.pedido as unknown as Record<string, unknown>, new Date(), { externas });
   const hecha = await publicar(db, { marca_id: e.cliente_id, persona_id: e.ejecuta }, preparada);
-  const resultado: Record<string, unknown> = { publicacion_id: hecha.id, estado: hecha.estado, zernio_post_id: hecha.zernio_post_id, url: hecha.url, avisos: hecha.avisos };
+  const resultado: Record<string, unknown> = { publicacion_id: hecha.id, estado: hecha.estado, zernio_post_id: hecha.zernio_post_id, url: hecha.url,
+    // F7-4: aquí nadie ve la vista previa, así que sus avisos van en el resultado y se enseñan en la lista de encargos.
+    avisos: [...previa.avisos, ...limites.avisos, ...hecha.avisos],
+    avisos_en: [...previa.avisos_en, ...limites.avisos_en, ...hecha.avisos_en],
+  };
   if (reprogramada) resultado.reprogramada = reprogramada;
   if (traida) resultado.traida_de_drive = traida;
   return { estado: "hecho", resultado };

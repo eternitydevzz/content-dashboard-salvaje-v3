@@ -16,6 +16,9 @@ export interface EncargoVisto {
   estado: EstadoEncargo;
   /** Solo si falló: el motivo que dejó la app que lo ejecutó. */
   motivo: string | null;
+  /** F7-4: lo que avisó la app que lo hizo (límites de texto, de vídeo…), y lo mismo en inglés. */
+  avisos: string[];
+  avisos_en: string[];
   creado_en: string;
   actualizado_en: string;
 }
@@ -33,6 +36,8 @@ interface FilaEncargo {
   creado_en: string;
   actualizado_en: string | null;
 }
+
+const textos = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && !!x.trim()) : []);
 
 /** Los encargos del cliente que la persona puede ver, del más nuevo al más antiguo. */
 export async function encargosDelCliente(token: string, persona_id: string, cliente_id: string): Promise<EncargoVisto[]> {
@@ -69,6 +74,8 @@ export async function encargosDelCliente(token: string, persona_id: string, clie
       pedido_por: quien(f.pedido_por),
       estado: f.estado,
       motivo,
+      avisos: textos(f.resultado?.avisos),
+      avisos_en: textos(f.resultado?.avisos_en),
       creado_en: f.creado_en,
       actualizado_en: f.actualizado_en ?? f.creado_en,
     };

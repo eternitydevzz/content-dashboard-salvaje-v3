@@ -26,7 +26,7 @@ import { crearClienteCentral } from "./central/cliente";
 import { tokenCentralDeAlguna } from "./central/sesion-central";
 import { puede } from "./permisos";
 import { huella as huellaSesion } from "./sesion";
-import { descripcionPorRed, type RedSocial } from "./descripciones";
+import { descripcionPorRed, LIMITES_RED, type RedSocial } from "./descripciones";
 import { textoDelJugoParaVersion } from "./jugo";
 import type { Rol } from "./central/tipos";
 import { traducir } from "@/i18n/textos";
@@ -417,9 +417,11 @@ export function prepararPublicacion(
   // Al confirmar, el pedido del token trae ese mismo texto y `usar_jugo`: sigue valiendo (y en YouTube, su título).
   const jugo = cuerpo.usar_jugo === true || cuerpo.usar_jugo === "1" ? textoDelJugoParaVersion(db, marca_id, v.id, cuenta.red) : null;
   const delJugo = jugo && (!texto(cuerpo.texto) || texto(cuerpo.texto) === jugo.texto.trim()) ? jugo : null;
+  const escrito = texto(cuerpo.texto) ?? v.descripcion ?? "";
   const { texto: textoFinal, titulo } = delJugo
     ? { texto: delJugo.texto, titulo: cuenta.red === "youtube" ? delJugo.titulo : null }
-    : descripcionPorRed(cuenta.red, { gancho: v.gancho, descripcion: texto(cuerpo.texto) ?? v.descripcion ?? "" });
+    : descripcionPorRed(cuenta.red, { gancho: v.gancho, descripcion: escrito });
+  if (!delJugo) avisarLimitesTexto(cuenta.red, { texto: escrito, titulo: v.gancho?.trim() || escrito.split("\n")[0].trim(), recorta: true }, avisos, avisos_en);
   if (!textoFinal.trim()) {
     // Se deja publicar (decisión del dueño), pero que no pille por sorpresa.
     avisos.push("Esta versión no tiene descripción: se publicará sin texto. Escríbela en Editar («Escribir descripciones») o pon un texto arriba.");
@@ -455,6 +457,7 @@ function prepararCarrusel(
   exigirClaveZernio(db, marca_id, simulando());
   const { avisos, avisos_en } = comprobarReglas(db, { cuenta: a.cuenta, version: null, tipo: a.tipo, momento: a.programada ?? a.ahora, excluir: a.reintentar_id, externas: a.externas });
   const textoFinal = a.textoPedido ?? c.descripcion ?? "";
+  avisarLimitesTexto(a.cuenta.red, { texto: textoFinal, recorta: false }, avisos, avisos_en);
   if (!textoFinal.trim()) {
     avisos.push("Este carrusel no tiene descripción: se publicará sin texto. Escríbela en Carruseles o pon un texto arriba.");
     avisos_en.push("This carousel has no description: it will be published without text. Write it in Carousels or enter a text above.");
@@ -636,6 +639,19 @@ function esDudosa(p: { estado: string; zernio_post_id: string | null; error: str
 /** 6.3: la clave contra duplicados no vale de una versión de la API a otra: lo dudoso solo se reenvía con la suya. */
 export function puedeReenviarse(fila: { zernio_api: string | null; dudosa: boolean }, api: "v1" | "v2"): boolean {
   return !fila.dudosa || fila.zernio_api === api;
+}
+
+const NOMBRE_RED: Record<RedSocial, string> = { instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube", facebook: "Facebook" };
+
+/** F7-4: avisa si el texto (o el título de YouTube) pasa del límite de su red: se publicaría recortado sin decirlo o, en un carrusel, lo rechazaría. */
+function avisarLimitesTexto(red: RedSocial, a: { texto: string; titulo?: string | null; recorta: boolean }, avisos: string[], avisos_en: string[]): void {
+  const mirar = (largo: number, limite: number, que: string, que_en: string) => {
+    if (largo <= limite) return;
+    avisos.push(`${que} tiene ${largo} caracteres ${red === "instagram" ? "e" : "y"} ${NOMBRE_RED[red]} admite ${limite}: ${a.recorta ? "se publicará recortado" : "es probable que lo rechace"}. Acórtalo antes de publicar.`);
+    avisos_en.push(`${que_en} has ${largo} characters and ${NOMBRE_RED[red]} allows ${limite}: it will ${a.recorta ? "be published cut short" : "probably be rejected"}. Shorten it before publishing.`);
+  };
+  mirar(a.texto.length, LIMITES_RED[red], "El texto", "The text");
+  if (red === "youtube" && a.titulo) mirar(a.titulo.length, LIMITES_RED.youtube_titulo, "El título", "The title");
 }
 
 /** Reglas FR-031 contra lo ya publicado o pendiente en esa cuenta. Devuelve avisos (y en inglés, regla 36); si se incumple, lanza. */

@@ -124,6 +124,20 @@ describe("publicar() en una cuenta de TikTok, YouTube o Facebook", () => {
     }
   });
 
+  it("F7-4: la vista previa avisa del texto y del título de YouTube que pasan del límite de su red; justo en el límite, no", () => {
+    const { version } = crearVersion(db, datos, ids);
+    db.prepare("UPDATE version SET gancho = ? WHERE id = ?").run("t".repeat(101), version);
+    const cuentas = { tiktok: cuentaDe("tiktok"), youtube: cuentaDe("youtube"), facebook: cuentaDe("facebook") };
+    const avisos = (red: keyof typeof cuentas, largo: number) => prepararPublicacion(db, ids.marca_id, { version_id: version, cuenta_social_id: cuentas[red], texto: "x".repeat(largo) });
+    expect(avisos("tiktok", 2201).avisos.join()).toMatch(/2201 caracteres y TikTok admite 2200: se publicará recortado/);
+    expect(avisos("tiktok", 2201).avisos_en.join()).toMatch(/2201 characters and TikTok allows 2200/);
+    expect(avisos("tiktok", 2200).avisos).toEqual([]);
+    expect(avisos("facebook", 5001).avisos).toEqual([]);
+    const yt = avisos("youtube", 5001).avisos;
+    expect(yt).toHaveLength(2);
+    expect(yt[1]).toMatch(/El título tiene 101 caracteres y YouTube admite 100/);
+  });
+
   for (const red of ["tiktok", "youtube", "facebook"] as const) {
     it(`${red}: envía a Zernio con su plataforma, sin trialParams y con el texto adaptado`, async () => {
       guardarClave(db, ids, "zernio", "zk_clave_de_prueba_0000");

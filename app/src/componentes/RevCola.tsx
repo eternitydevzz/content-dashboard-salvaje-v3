@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BadgeCheck, Check, ChevronDown, Clock, ExternalLink, FolderOpen, PartyPopper, Pencil, Send } from "lucide-react";
 import { llamar } from "@/lib/llamar";
+import { enIdioma } from "@/lib/errores-ui";
 import type { EnvioVisto, EstadoRevision } from "@/lib/central/revision";
 import type { EncargoVisto } from "@/lib/central/encargos-lista";
 import type { BrutoGaleria } from "@/lib/galeria-vista";
@@ -135,7 +136,7 @@ export function ListaMisEnvios({ envios, ahora }: { envios: EnvioVisto[]; ahora:
 const CHIP_ENCARGO = { pendiente: "aviso", en_curso: "morado", hecho: "ok", fallido: "mal" } as const;
 
 export function ListaEncargos({ encargos, ahora }: { encargos: EncargoVisto[]; ahora: number }) {
-  const { t } = useIdioma();
+  const { t, idioma } = useIdioma();
   if (!encargos.length) return <p className="sub">{t("v2.f4a.encargos_vacio")}</p>;
   return (
     <ul className="lista">
@@ -147,6 +148,7 @@ export function ListaEncargos({ encargos, ahora }: { encargos: EncargoVisto[]; a
             <div className="crece [overflow-wrap:anywhere]">
               <b>{t(e.tipo === "crear_versiones" ? "v2.f4a.encargo_crear_versiones" : "v2.f4a.encargo_publicar")}</b> <span>{para}</span>
               {e.estado === "fallido" && e.motivo && <p className="s">{t("v2.f4a.encargo_motivo", { texto: e.motivo })}</p>}
+              {e.avisos.map((a, i) => <p key={a} className="s">{t("v2.f4a.encargo_aviso", { texto: enIdioma(a, e.avisos_en[i], idioma) })}</p>)}
               <p className="xs">{esperando ? t("v2.f4a.encargo_esperando", { t: haceCuanto(e.creado_en, ahora) }) : t("v2.f4a.hace", { t: haceCuanto(e.actualizado_en, ahora) })}</p>
             </div>
             <span className={`chip ${CHIP_ENCARGO[e.estado]}`}>{t(`v2.f4a.encargo_estado_${e.estado}`)}</span>
