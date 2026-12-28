@@ -1,8 +1,9 @@
-// GET /api/central/clippers/:id (F3b): la ficha de un clipper (verClipper de la maqueta): su fila y sus cuentas.
+// GET /api/central/clippers/:id (F3b): la ficha de un clipper (verClipper de la maqueta): su fila, sus cuentas,
+// lo que ha subido (vistas y hitos) y sus meses de pago.
 // Si resumen_clippers no se lo enseña a quien pregunta, 404: la ficha no abre puertas que la lista cierra.
 import { ok, ErrorApiLocal } from "@/lib/api";
 import { conSesionCentral } from "@/lib/central/ruta";
-import { clienteDe, cuentasDeClipper, resumenClippers } from "../datos";
+import { clienteDe, cuentasDeClipper, mesesDeClipper, publicacionesDeClipper, resumenClippers } from "../datos";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -13,6 +14,11 @@ export async function GET(req: Request, extra: { params: Promise<{ id: string }>
     const cliente = clienteDe(s);
     const clipper = (await resumenClippers(s.access, cliente)).clippers.find((c) => c.persona_id === id);
     if (!clipper) throw new ErrorApiLocal("no_encontrado", "Ese clipper no existe o no lo puedes ver.", 404, { mensaje_en: "That clipper doesn't exist or you can't see it." });
-    return ok({ clipper, cuentas: await cuentasDeClipper(s.access, cliente.id, id) });
+    const [cuentas, meses, publicaciones] = await Promise.all([
+      cuentasDeClipper(s.access, cliente.id, id),
+      mesesDeClipper(s.access, cliente.id, id),
+      publicacionesDeClipper(s.access, cliente.id, id),
+    ]);
+    return ok({ clipper, cuentas, publicaciones, meses });
   })(req);
 }

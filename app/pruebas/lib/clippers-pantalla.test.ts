@@ -145,6 +145,42 @@ describe("ClipFichaCuerpo (verClipper)", () => {
     expect(pinta(false)).not.toContain(t("v2.f3b.quitar_check"));
   });
 
+  const base = { clipper: mateo, cliente: "John", metas: datos.metas, tarifa: 1, cuentas: [] };
+  const pintaFicha = (extra: Partial<Parameters<typeof ClipFichaCuerpo>[0]>) => renderToStaticMarkup(createElement(ClipFichaCuerpo, { ...base, ...extra })).replace(/<!-- -->/g, "");
+
+  it("V2: lo que ha subido, con cuenta, fecha, vistas y el hito que alcanzó; sin lectura de vistas, lo dice", () => {
+    const h = pintaFicha({
+      publicaciones: [
+        { id: "P1", tipo: "feed", publicada_en: "2026-11-05T12:00:00Z", red: "instagram", usuario: "john.clips.mateo", gancho: "Nadie te lo cuenta", vistas: 520000, hitos: [{ vistas: 100000, importe: 20, mes: "2026-10-01" }, { vistas: 500000, importe: 75, mes: "2026-11-01" }] },
+        { id: "P2", tipo: "trial", publicada_en: null, red: "tiktok", usuario: "mateo.tt", gancho: null, vistas: null, hitos: [] },
+      ],
+    });
+    for (const x of ["Nadie te lo cuenta", "john.clips.mateo", "5 nov 2026", "520.000 vistas", "100.000 vistas: +$20,00", "500.000 vistas: +$75,00", "Trial Reel", "mateo.tt", t("v2.f3b.ficha_sin_vistas")]) expect(h).toContain(x);
+    expect(h).not.toContain(t("v2.f3b.ficha_tope", { n: 200 }));
+  });
+
+  it("V2: lo ganado por vistas, por bonus, lo cobrado y lo pendiente, y cada mes con su estado", () => {
+    const h = pintaFicha({
+      meses: [
+        { mes: "2026-12-01", vistas: 5000, importe: 5, bonus: 0, estado: "abierto" },
+        { mes: "2026-11-01", vistas: 120000, importe: 140, bonus: 20, estado: "cerrado" },
+        { mes: "2026-10-01", vistas: 30000, importe: 30, bonus: 0, estado: "pagado" },
+      ],
+    });
+    // Por vistas 5 + 120 + 30; bonus 20; cobrado 30; pendiente 140 (cerrado sin pagar). El mes en curso va aparte.
+    for (const [k, v] of [["ficha_por_vistas", "$155,00"], ["ficha_bonus", "$20,00"], ["ficha_cobrado", "$30,00"], ["ficha_pendiente", "$140,00"]]) {
+      expect(h).toMatch(new RegExp(`<dt[^>]*>${t(`v2.f3b.${k}` as ClaveTexto)}</dt><dd[^>]*>\\${v}</dd>`));
+    }
+    for (const x of ["Noviembre 2026", "Pendiente", "Pagado", "En curso"]) expect(h).toContain(x);
+  });
+
+  it("V2: sin publicaciones ni meses, lo dice; mientras cargan, no", () => {
+    const vacia = pintaFicha({ publicaciones: [], meses: [] });
+    expect(vacia).toContain(t("v2.f3b.ficha_sin_subidas"));
+    expect(vacia).toContain(t("v2.f3b.ficha_sin_pagos"));
+    expect(pintaFicha({ publicaciones: null, meses: null })).not.toContain(t("v2.f3b.ficha_sin_subidas"));
+  });
+
   it("sin cuentas, lo dice", () => {
     const h = renderToStaticMarkup(createElement(ClipFichaCuerpo, { clipper: mateo, cliente: "John", metas: datos.metas, tarifa: 1, cuentas: [] }));
     expect(h).toContain(t("v2.f3b.sin_cuentas"));

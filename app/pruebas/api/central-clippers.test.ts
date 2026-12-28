@@ -16,6 +16,7 @@ const LUCIA_ID = "6b1d2a3c-0000-4000-8000-00000000000d";
 
 let doble: DobleCentral;
 let llamadas: { nombre: string; args: Record<string, unknown> }[];
+let subidas: unknown[];
 let respuestas: { hoy: unknown[]; mes: unknown[] } | null;
 
 beforeEach(() => {
@@ -29,6 +30,7 @@ beforeEach(() => {
   doble.membresia(MATEO.id, ID_JOHN, "director");
   doble.poner("ajuste_global", { id: "global", tarifa_por_mil: 1.5, meta_clips_dia: 5, meta_trials_dia: 10 });
   llamadas = [];
+  subidas = [];
   respuestas = {
     hoy: [
       { persona_id: LUCIA_ID, nombre: "Lucía", cuentas: 2, clips: 7, trials: 12, vistas: 50, en_prueba: false },
@@ -47,6 +49,10 @@ beforeEach(() => {
       if (nombre === "quitar_check") {
         llamadas.push({ nombre, args });
         return { data: null, error: null };
+      }
+      if (nombre === "publicaciones_de_clipper") {
+        llamadas.push({ nombre, args });
+        return { data: subidas, error: null };
       }
       if (nombre !== "resumen_clippers") return c.rpc(nombre, args);
       llamadas.push({ nombre, args });
@@ -145,6 +151,26 @@ describe("GET /api/central/clippers/:id (ficha)", () => {
     expect(cuerpo.cuentas).toEqual([
       { id: "c1", red: "instagram", usuario: "john.clips.lucia", compartida: false },
       { id: "c2", red: "tiktok", usuario: "lucia.tt", compartida: true },
+    ]);
+  });
+
+  it("V2: trae lo que ha subido (vistas y hitos) y sus meses de pago, el último primero, solo de este cliente", async () => {
+    subidas = [
+      { id: "P1", tipo: "feed", publicada_en: "2026-11-05T12:00:00Z", red: "instagram", usuario: "john.clips.lucia", gancho: "Nadie te lo cuenta", vistas: 120000, hitos: [{ vistas: 100000, importe: 20, mes: "2026-11-01" }] },
+      { id: "P2", tipo: "trial", publicada_en: "2026-11-04T12:00:00Z", red: "tiktok", usuario: "lucia.tt", gancho: null, vistas: null, hitos: [] },
+    ];
+    const pago = (id: string, extra: object) => doble.poner("pago_mes", { id, cliente_id: ID_JOHN, clipper_id: LUCIA_ID, vistas: 1000, publicaciones: 1, tarifa_por_mil: 1, importe: 1, bonus: 0, estado: "pagado", ...extra });
+    pago("a", { mes: "2026-10-01" });
+    pago("b", { mes: "2026-11-01", vistas: 120000, importe: 140, bonus: 20, estado: "cerrado" });
+    pago("c", { mes: "2026-11-01", cliente_id: ID_CRIS });
+    pago("d", { mes: "2026-11-01", clipper_id: MATEO.id });
+    const cookie = await entrar(MATEO);
+    const cuerpo = await (await ficha.GET(peticion("GET", `/api/central/clippers/${LUCIA_ID}`, { cookie }), params({ id: LUCIA_ID }))).json();
+    expect(cuerpo.publicaciones).toEqual(subidas);
+    expect(llamadas.at(-1)).toEqual({ nombre: "publicaciones_de_clipper", args: { cliente: ID_JOHN, clipper: LUCIA_ID } });
+    expect(cuerpo.meses).toEqual([
+      { mes: "2026-11-01", vistas: 120000, importe: 140, bonus: 20, estado: "cerrado" },
+      { mes: "2026-10-01", vistas: 1000, importe: 1, bonus: 0, estado: "pagado" },
     ]);
   });
 

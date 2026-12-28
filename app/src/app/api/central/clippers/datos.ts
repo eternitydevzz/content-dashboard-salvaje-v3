@@ -29,6 +29,28 @@ export interface CuentaFicha {
   compartida: boolean;
 }
 
+/** Una publicación del clipper (publicaciones_de_clipper en el central). `vistas` null: aún sin leer. */
+export interface PublicacionFicha {
+  id: string;
+  tipo: "trial" | "feed" | "carrusel" | "fijado";
+  publicada_en: string | null;
+  red: CuentaFicha["red"];
+  usuario: string;
+  gancho: string | null;
+  vistas: number | null;
+  /** Los hitos con bonus que ya alcanzó y el mes en que se pagan. */
+  hitos: { vistas: number; importe: number; mes: string }[];
+}
+
+/** Un mes de pago del clipper en el cliente. `importe` es el total, con el bonus dentro. */
+export interface MesFicha {
+  mes: string;
+  vistas: number;
+  importe: number;
+  bonus: number;
+  estado: "abierto" | "cerrado" | "pagado";
+}
+
 export interface ResumenClippers {
   cliente: { id: string; nombre: string };
   rol: Rol | null;
@@ -117,4 +139,25 @@ export async function cuentasDeClipper(access: string, cliente: string, persona:
     .order("usuario");
   if (r.error) throw sinConexion(r.error);
   return ((r.data ?? []) as CuentaFicha[]).map((x) => ({ id: x.id, red: x.red, usuario: x.usuario, compartida: !!x.compartida }));
+}
+
+/** Lo que ha subido el clipper en el cliente, lo más reciente primero (el central decide si se puede ver). */
+export async function publicacionesDeClipper(access: string, cliente: string, clipper: string): Promise<PublicacionFicha[]> {
+  const r = await crearClienteCentral(access).rpc("publicaciones_de_clipper", { cliente, clipper });
+  if (r.error) throw sinConexion(r.error);
+  return (r.data ?? []) as unknown as PublicacionFicha[];
+}
+
+/** Sus meses de pago en el cliente, el último primero (RLS de pago_mes). */
+export async function mesesDeClipper(access: string, cliente: string, clipper: string): Promise<MesFicha[]> {
+  const r = await crearClienteCentral(access)
+    .from("pago_mes")
+    .select("mes, vistas, importe, bonus, estado")
+    .eq("cliente_id", cliente)
+    .eq("clipper_id", clipper)
+    .is("eliminado_en", null);
+  if (r.error) throw sinConexion(r.error);
+  return ((r.data ?? []) as MesFicha[])
+    .map((m) => ({ mes: m.mes, vistas: Number(m.vistas), importe: Number(m.importe), bonus: Number(m.bonus), estado: m.estado }))
+    .sort((a, b) => b.mes.localeCompare(a.mes));
 }

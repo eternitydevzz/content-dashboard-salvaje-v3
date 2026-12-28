@@ -1,5 +1,6 @@
 "use client";
 // F3b · ficha de un clipper (verClipper de la maqueta v2): estado, metas de hoy, a cobrar y sus cuentas.
+// V2 (sistema de clipping): lo que ha ganado, mes a mes, y lo que ha subido con sus vistas y sus hitos.
 // Las cuentas vienen de GET /api/central/clippers/:id (la RLS de cuenta_social decide qué se ve).
 // «Dar el check» es de Revisión (F4a). Aquí solo «Quitar el check» (auditoría 18-dic), para quien puede revisar.
 import { useEffect, useRef, useState } from "react";
@@ -8,13 +9,80 @@ import { Scissors, X } from "lucide-react";
 import { llamar } from "@/lib/llamar";
 import { puede } from "@/lib/permisos";
 import type { ErrorApi } from "@/lib/errores-ui";
-import type { CuentaFicha, FilaClipper, ResumenClippers } from "@/app/api/central/clippers/datos";
-import { aCobrar, dinero } from "./ClipLista";
+import { dinero, nombreMes, numero } from "@/lib/pagos-ui";
+import type { CuentaFicha, FilaClipper, MesFicha, PublicacionFicha, ResumenClippers } from "@/app/api/central/clippers/datos";
+import { aCobrar } from "./ClipLista";
+import { CHIP_PAGO } from "./PagMes";
 import { Esqueleto } from "./Logs";
 import { useIdioma } from "./Idioma";
 import { useVentanaModal } from "./useVentanaModal";
 
 const RED: Record<CuentaFicha["red"], [string, string]> = { instagram: ["ig", "IG"], tiktok: ["tt", "TT"], youtube: ["yt", "YT"], facebook: ["fb", "FB"] };
+
+/** Las publicaciones que trae como mucho el central (publicaciones_de_clipper). */
+const TOPE = 200;
+
+function Dinero({ meses }: { meses: MesFicha[] }) {
+  const { t, idioma } = useIdioma();
+  const suma = (f: (m: MesFicha) => number) => dinero(meses.reduce((s, m) => s + f(m), 0), idioma);
+  const totales = [
+    [t("v2.f3b.ficha_por_vistas"), suma((m) => m.importe - m.bonus)],
+    [t("v2.f3b.ficha_bonus"), suma((m) => m.bonus)],
+    [t("v2.f3b.ficha_cobrado"), suma((m) => (m.estado === "pagado" ? m.importe : 0))],
+    [t("v2.f3b.ficha_pendiente"), suma((m) => (m.estado === "cerrado" ? m.importe : 0))],
+  ];
+  if (!meses.length) return <p className="sub">{t("v2.f3b.ficha_sin_pagos")}</p>;
+  return (
+    <>
+      <dl className="my-3 grid grid-cols-2 gap-3">
+        {totales.map(([rotulo, valor]) => (
+          <div key={rotulo}><dt className="xs">{rotulo}</dt><dd className="font-semibold">{valor}</dd></div>
+        ))}
+      </dl>
+      <ul className="lista">
+        {meses.map((m) => (
+          <li key={m.mes}>
+            <span className="crece">
+              {nombreMes(m.mes, idioma)}
+              <span className="xs block">{t("v2.f3b.ficha_mes", { vistas: numero(m.vistas, idioma), dinero: dinero(m.bonus, idioma) })}</span>
+            </span>
+            <b>{dinero(m.importe, idioma)}</b>
+            <span className={`chip ${CHIP_PAGO[m.estado]}`}>{t(`v2.f5b.estado_${m.estado}`)}</span>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+function Subidas({ publicaciones }: { publicaciones: PublicacionFicha[] }) {
+  const { t, idioma } = useIdioma();
+  if (!publicaciones.length) return <p className="sub">{t("v2.f3b.ficha_sin_subidas")}</p>;
+  const fecha = (iso: string) => new Date(iso).toLocaleDateString(idioma === "en" ? "en-GB" : "es-ES", { day: "numeric", month: "short", year: "numeric" });
+  return (
+    <>
+      <ul className="lista">
+        {publicaciones.map((p) => (
+          <li key={p.id}>
+            <span className={`red ${RED[p.red][0]}`} aria-hidden="true">{RED[p.red][1]}</span>
+            <span className="sr-only">{p.red}</span>
+            <span className="crece [overflow-wrap:anywhere]">
+              {p.gancho ?? t("v2.f3b.ficha_sin_gancho")}
+              <span className="xs block">{[p.usuario, t(`v2.f3b.tipo_${p.tipo}`), p.publicada_en && fecha(p.publicada_en)].filter(Boolean).join(" · ")}</span>
+              <span className="mt-1 flex flex-wrap items-center gap-2">
+                <b>{p.vistas === null ? t("v2.f3b.ficha_sin_vistas") : t("v2.f3b.ficha_vistas", { n: numero(p.vistas, idioma) })}</b>
+                {p.hitos.map((h) => (
+                  <span key={h.vistas} className="chip ok">{t("v2.f3b.ficha_hito", { n: numero(h.vistas, idioma), dinero: dinero(h.importe, idioma) })}</span>
+                ))}
+              </span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      {publicaciones.length >= TOPE && <p className="ay">{t("v2.f3b.ficha_tope", { n: TOPE })}</p>}
+    </>
+  );
+}
 
 export function ClipFichaCuerpo({
   clipper,
@@ -22,6 +90,8 @@ export function ClipFichaCuerpo({
   metas,
   tarifa,
   cuentas,
+  publicaciones,
+  meses,
   alQuitarCheck,
 }: {
   clipper: FilaClipper;
@@ -29,6 +99,9 @@ export function ClipFichaCuerpo({
   metas: ResumenClippers["metas"];
   tarifa: number;
   cuentas: CuentaFicha[] | null;
+  /** null: cargando. Sin ellos (no se pudieron leer), la sección no sale. */
+  publicaciones?: PublicacionFicha[] | null;
+  meses?: MesFicha[] | null;
   /** Solo si quien mira puede revisar: con él sale «Quitar el check» al clipper que lo tiene. */
   alQuitarCheck?: () => void;
 }) {
@@ -68,6 +141,18 @@ export function ClipFichaCuerpo({
           ))}
         </ul>
       )}
+      {meses !== undefined && (
+        <>
+          <h3 className="mt2">{t("v2.f3b.ficha_dinero")}</h3>
+          {meses ? <Dinero meses={meses} /> : <Esqueleto filas={2} />}
+        </>
+      )}
+      {publicaciones !== undefined && (
+        <>
+          <h3 className="mt2">{t("v2.f3b.ficha_subidas")}</h3>
+          {publicaciones ? <Subidas publicaciones={publicaciones} /> : <Esqueleto filas={3} />}
+        </>
+      )}
       {alQuitarCheck && !clipper.en_prueba && (
         <button type="button" className="btn btn-borde mt2 w-full" onClick={alQuitarCheck}>{t("v2.f3b.quitar_check")}</button>
       )}
@@ -75,11 +160,14 @@ export function ClipFichaCuerpo({
   );
 }
 
+type DatosFicha = { cuentas: CuentaFicha[]; publicaciones: PublicacionFicha[]; meses: MesFicha[] };
+
 export function ClipFicha({ clipper, datos, alCerrar }: { clipper: FilaClipper; datos: ResumenClippers; alCerrar: () => void }) {
   const { t } = useIdioma();
   const modal = useVentanaModal<HTMLDivElement>(alCerrar);
   const cerrarRef = useRef<HTMLButtonElement>(null);
-  const [cuentas, setCuentas] = useState<CuentaFicha[] | null>(null);
+  const [ficha, setFicha] = useState<DatosFicha | null>(null);
+  const [falloFicha, setFalloFicha] = useState(false);
   const [error, setError] = useState<ErrorApi | null>(null);
   const [enPrueba, setEnPrueba] = useState(clipper.en_prueba);
   const [quitado, setQuitado] = useState(false);
@@ -95,10 +183,12 @@ export function ClipFicha({ clipper, datos, alCerrar }: { clipper: FilaClipper; 
   useEffect(() => cerrarRef.current?.focus(), []);
   useEffect(() => {
     let vigente = true;
-    void llamar<{ cuentas: CuentaFicha[] }>(`/api/central/clippers/${encodeURIComponent(clipper.persona_id)}`).then((r) => {
+    void llamar<DatosFicha>(`/api/central/clippers/${encodeURIComponent(clipper.persona_id)}`).then((r) => {
       if (!vigente) return;
-      if (r.error) setError(r.error);
-      else setCuentas(r.datos.cuentas);
+      if (r.error) {
+        setFalloFicha(true);
+        setError(r.error);
+      } else setFicha(r.datos);
     });
     return () => {
       vigente = false;
@@ -121,7 +211,9 @@ export function ClipFicha({ clipper, datos, alCerrar }: { clipper: FilaClipper; 
           cliente={datos.cliente.nombre}
           metas={datos.metas}
           tarifa={datos.tarifa_por_mil}
-          cuentas={error ? [] : cuentas}
+          cuentas={falloFicha ? [] : (ficha?.cuentas ?? null)}
+          publicaciones={falloFicha ? undefined : (ficha?.publicaciones ?? null)}
+          meses={falloFicha ? undefined : (ficha?.meses ?? null)}
           alQuitarCheck={puede(datos.rol, "revisar") ? () => void quitarCheck() : undefined}
         />
         {quitado && <p role="status" className="sub mt-2">{t("v2.f3b.check_quitado")}</p>}

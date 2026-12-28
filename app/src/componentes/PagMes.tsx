@@ -11,7 +11,7 @@ import { AvisoFallo } from "./Estados";
 import { Esqueleto } from "./Logs";
 import { useIdioma } from "./Idioma";
 
-const CHIP: Record<FilaPago["estado"], string> = { abierto: "gris", cerrado: "aviso", pagado: "ok" };
+export const CHIP_PAGO: Record<FilaPago["estado"], string> = { abierto: "gris", cerrado: "aviso", pagado: "ok" };
 
 export interface PropsPagMes {
   datos: DatosPagos;
@@ -86,7 +86,7 @@ export function PagMesVista({ datos, meses, alCambiarMes, alCerrar, alMarcar, oc
                     <td className="num" data-t={t("v2.f5b.col_por_vistas")}>{dinero(f.importe - f.bonus, idioma)}</td>
                     <td className="num" data-t={t("v2.f5b.col_bonus")}>{dinero(f.bonus, idioma)}</td>
                     <td className="num" data-t={t("v2.f5b.col_cobrar")}><b>{dinero(f.importe, idioma)}</b></td>
-                    <td data-t={t("v2.f5b.col_estado")}><span className={`chip ${CHIP[f.estado]}`}>{t(`v2.f5b.estado_${f.estado}`)}</span></td>
+                    <td data-t={t("v2.f5b.col_estado")}><span className={`chip ${CHIP_PAGO[f.estado]}`}>{t(`v2.f5b.estado_${f.estado}`)}</span></td>
                     {datos.puede_marcar && (
                       <td>
                         {f.estado === "cerrado" && (
