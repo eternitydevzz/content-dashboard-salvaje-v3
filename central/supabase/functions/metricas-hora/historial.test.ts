@@ -30,7 +30,7 @@ const pub = (id: string, persona: string, post: string, red = 'instagram', publi
 function centralDoble(
   pubs: PublicacionViva[],
   claves: Record<string, string>,
-  avisos: Record<string, { persona_id: string | null; creado_en: string }[]> = {},
+  avisos: Record<string, { persona_id: string | null; creado_en: string; texto?: string }[]> = {},
   tope: string | null = null,
 ) {
   const guardados: FilaMetrica[][] = [];
@@ -215,6 +215,23 @@ Deno.test('por PostgREST: ultimoTope pide el último tope_tiempo SIN persona (na
   igual(await vacio.ultimoTope!('a', 'b'), null);
 });
 
+Deno.test('F7-54: la publicación que Zernio no mide se apunta en Errores (una vez al día); la recién publicada no', async () => {
+  const pubs = [pub('PUB-OK', MATEO, 'z-ok'), pub('PUB-MAL', MATEO, 'z-mal'), pub('PUB-YA', MATEO, 'z-ya'), pub('PUB-HOY', MATEO, 'z-hoy', 'instagram', '2026-12-16T08:00:00Z')];
+  const d = centralDoble(pubs, { [MATEO]: 'm' }, { sin_medir: [{ persona_id: MATEO, creado_en: '2026-12-16T03:00:00Z', texto: '1 publicación(es) sin medir: PUB-YA.' }] });
+  const z = zernio({ 'm/instagram': [['z-ok']] });
+  await leerMetricasHora({ central: d.central, fetch: z.f, ahora: AHORA });
+  igual(d.ids(), ['PUB-OK']);
+  igual(d.errores.map((e) => [e.persona_id, e.cliente_id, e.codigo]), [[MATEO, JOHN, 'sin_medir']]);
+  igual(['PUB-MAL', 'PUB-YA', 'PUB-HOY', 'PUB-OK'].map((id) => d.errores[0].texto.includes(id)), [true, false, false, false]);
+});
+
+Deno.test('F7-54: si la lectura de esa red no llegó al final, no se culpa a las publicaciones', async () => {
+  const d = centralDoble([pub('PUB-MAL', MATEO, 'z-mal')], { [MATEO]: 'm' });
+  const z = zernio({ 'm/instagram': [['z-1'], ['z-1']] });
+  await leerMetricasHora({ central: d.central, fetch: z.f, ahora: AHORA });
+  igual(d.errores.map((e) => e.codigo), ['tope_paginas']);
+});
+
 Deno.test('por PostgREST: avisosDesde pide los avisos de metricas-hora de ese código desde esa hora, el último primero', async () => {
   const pedidas: URL[] = [];
   const f = (async (entrada: string | URL | Request) => {
@@ -226,6 +243,6 @@ Deno.test('por PostgREST: avisosDesde pide los avisos de metricas-hora de ese c�
   const u = pedidas[0];
   igual(
     [u.pathname, u.searchParams.get('sitio'), u.searchParams.get('codigo'), u.searchParams.get('creado_en'), u.searchParams.get('order'), u.searchParams.get('select')],
-    ['/rest/v1/error_app', 'eq.metricas-hora', 'eq.tope_tiempo', 'gte.2026-12-16T08:30:00.000Z', 'creado_en.desc', 'persona_id,creado_en'],
+    ['/rest/v1/error_app', 'eq.metricas-hora', 'eq.tope_tiempo', 'gte.2026-12-16T08:30:00.000Z', 'creado_en.desc', 'persona_id,creado_en,texto'],
   );
 });

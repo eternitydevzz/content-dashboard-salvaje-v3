@@ -68,8 +68,8 @@ export interface Central {
   claveZernio(persona_id: string): Promise<string | null>;
   guardarMetricas(filas: FilaMetrica[]): Promise<void>;
   anotarError(e: ErrorCentral): Promise<void>;
-  /** Arreglos tanda 1: avisos de metricas-hora con ese código desde esa hora, el último primero (sin_clave). */
-  avisosDesde?(codigo: string, desde: string): Promise<{ persona_id: string | null; creado_en: string }[]>;
+  /** Arreglos tanda 1: avisos de metricas-hora con ese código desde esa hora, el último primero (sin_clave, sin_medir). */
+  avisosDesde?(codigo: string, desde: string): Promise<{ persona_id: string | null; creado_en: string; texto?: string }[]>;
   /** Revisión: el texto del último tope_tiempo SIN persona entre `desde` y `hasta` (la rotación), o null. */
   ultimoTope?(desde: string, hasta: string): Promise<string | null>;
 }
@@ -292,6 +292,8 @@ export async function leerMetricasHora(o: { central: Central; fetch: typeof fetc
   const orden = corte > 0 ? [...personas.slice(corte), ...personas.slice(0, corte)] : personas;
   // sin_clave: una vez al día por persona.
   const yaSinClave = new Set((await avisos('sin_clave', DIA_MS)).map((a) => a.persona_id));
+  // F7-54: sin_medir lleva los ids en el texto: cada publicación se apunta una vez al día, no cada hora.
+  const yaSinMedir = (await avisos('sin_medir', DIA_MS)).map((a) => a.texto ?? '').join(' ');
   const avisarTope = async (desde: number, aMedias: boolean) => {
     const quedan = orden.slice(desde);
 
@@ -363,6 +365,7 @@ export async function leerMetricasHora(o: { central: Central; fetch: typeof fetc
       continue;
     }
     let sinTiempo = false;
+    const sinMedir = new Map<string, string[]>(); // por cliente
     for (const [red, deRed] of porRed) {
       let desde = hoy;
       for (const p of deRed) if (p.publicada_en && p.publicada_en.slice(0, 10) < desde) desde = p.publicada_en.slice(0, 10);
@@ -383,7 +386,12 @@ export async function leerMetricasHora(o: { central: Central; fetch: typeof fetc
       for (const p of deRed) {
         const a = leidas.porId.get(p.zernio_post_id);
         // Sin vistas no hay lectura: un 0 falsearía lo ganado (queda la lectura anterior).
-        if (!a || a.vistas === null) continue;
+        if (!a || a.vistas === null) {
+          // F7-54: se apunta si Zernio dio la lista entera y ya ha tenido un día para medirla (recién publicada es normal).
+          const reciente = p.publicada_en !== null && ahora.getTime() - Date.parse(p.publicada_en) < DIA_MS;
+          if (leidas.fin === 'ok' && !reciente && !yaSinMedir.includes(p.id)) sinMedir.set(p.cliente_id, [...(sinMedir.get(p.cliente_id) ?? []), p.id]);
+          continue;
+        }
         filas.push({
           id: nuevoUlid(ahora.getTime()),
           publicacion_id: p.id,
@@ -401,6 +409,9 @@ export async function leerMetricasHora(o: { central: Central; fetch: typeof fetc
         sinTiempo = true;
         break;
       }
+    }
+    for (const [suCliente, ids] of sinMedir) {
+      await anotar(persona, suCliente, 'sin_medir', `${ids.length} publicación(es) sin medir: Zernio no da sus vistas. Puede que se borraran en la red o que la cuenta esté desconectada en Zernio. Se quedan con su última lectura: ${ids.join(', ')}.`);
     }
     if (sinTiempo) {
       await avisarTope(k + 1, true);

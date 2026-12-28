@@ -67,8 +67,8 @@ export function centralPorRest(o: { url: string; clave: string; fetch: typeof fe
       await insertar('metrica', filas);
     },
     async avisosDesde(codigo, desde) {
-      const q = new URLSearchParams({ select: 'persona_id,creado_en', sitio: 'eq.metricas-hora', codigo: `eq.${codigo}`, creado_en: `gte.${desde}`, order: 'creado_en.desc' });
-      return (await (await pedir(`error_app?${q}`)).json()) as { persona_id: string | null; creado_en: string }[];
+      const q = new URLSearchParams({ select: 'persona_id,creado_en,texto', sitio: 'eq.metricas-hora', codigo: `eq.${codigo}`, creado_en: `gte.${desde}`, order: 'creado_en.desc' });
+      return (await (await pedir(`error_app?${q}`)).json()) as { persona_id: string | null; creado_en: string; texto: string }[];
     },
     async ultimoTope(desde, hasta) {
       // persona_id null: la política error_app_crear obliga persona_id = auth.uid(), así que solo service_role lo escribe.
