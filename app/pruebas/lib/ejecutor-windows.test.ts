@@ -3,11 +3,12 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const llamadas: { archivo: string; args: string[]; opciones: Record<string, unknown> }[] = [];
+const entradas: (string | undefined)[] = [];
 vi.mock("node:child_process", () => ({
   execFile: (archivo: string, args: string[], opciones: Record<string, unknown>, cb: (e: null, o: string, s: string) => void) => {
     llamadas.push({ archivo, args, opciones });
     cb(null, "1.0.0", "");
-    return { stdin: { end: () => undefined } };
+    return { stdin: { on: () => undefined, end: (x?: string) => entradas.push(x) } };
   },
 }));
 
@@ -18,6 +19,7 @@ const existe = (r: string) => r === "C:\\npm\\codex.cmd" || r === "C:\\ffmpeg\\b
 
 beforeEach(() => {
   llamadas.length = 0;
+  entradas.length = 0;
 });
 
 describe("crearEjecutorReal en Windows", () => {
@@ -28,6 +30,13 @@ describe("crearEjecutorReal en Windows", () => {
     expect(llamadas[0].args.slice(0, 3)).toEqual(["/d", "/s", "/c"]);
     expect(llamadas[0].args[3]).toContain("C:\\npm\\codex.cmd");
     expect(llamadas[0].opciones).toMatchObject({ shell: false, windowsHide: true, windowsVerbatimArguments: true });
+  });
+
+  it("F7-21: un texto largo con saltos de línea va entero por stdin, no en la línea de cmd.exe", async () => {
+    const texto = "Primera línea\n«segunda» & 100 %\n".repeat(2000);
+    await crearEjecutorReal({ plataforma: "win32", entorno, existe })("codex", ["-p"], { entrada: texto });
+    expect(entradas).toEqual([texto]);
+    expect(llamadas[0].args.join(" ")).not.toContain("Primera");
   });
 
   it("ffmpeg.exe va directo, con su ruta completa", async () => {

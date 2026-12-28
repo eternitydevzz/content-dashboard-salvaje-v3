@@ -12,7 +12,7 @@ import * as chatRuta from "@/app/api/ediciones/[id]/chat/route";
 import * as cambiosRuta from "@/app/api/ediciones/[id]/cambios/route";
 import { colaDeLaApp } from "@/lib/trabajos";
 import { crearEdicion } from "@/lib/ediciones";
-import { fijarEjecutorIA } from "@/lib/ia";
+import { fijarEjecutorIA } from "../ejecutor-ia";
 import { chatEnVuelo } from "@/lib/chat-edicion";
 import { nuevoId } from "@/lib/ulid";
 import type { Ejecutor } from "@/integraciones/comun/ejecutor";

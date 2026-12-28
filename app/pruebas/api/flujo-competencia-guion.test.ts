@@ -18,7 +18,7 @@ import * as estructuras from "@/app/api/estructuras/route";
 import * as guiones from "@/app/api/guiones/route";
 import * as rehacer from "@/app/api/guiones/[id]/rehacer/route";
 import { olvidarTokens } from "@/lib/confirmacion";
-import { fijarEjecutorIA } from "@/lib/ia";
+import { fijarEjecutorIA } from "../ejecutor-ia";
 import { gancho } from "@/lib/pipeline";
 import { colaDeLaApp } from "@/lib/trabajos";
 import { nuevoId } from "@/lib/ulid";

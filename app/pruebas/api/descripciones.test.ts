@@ -8,7 +8,7 @@ import * as sesion from "@/app/api/sesion/route";
 import * as marcaRuta from "@/app/api/marca/route";
 import * as descripciones from "@/app/api/clips/[id]/descripciones/route";
 import * as errores from "@/app/api/errores/route";
-import { fijarEjecutorIA } from "@/lib/ia";
+import { fijarEjecutorIA } from "../ejecutor-ia";
 import type { Ejecutor, ResultadoEjecucion } from "@/integraciones/comun/ejecutor";
 import { nuevoId } from "@/lib/ulid";
 import type Database from "better-sqlite3";

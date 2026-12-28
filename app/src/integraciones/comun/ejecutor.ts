@@ -18,11 +18,12 @@ export interface ResultadoEjecucion {
 }
 
 /** `maxBuffer`: bytes de salida como máximo (1 MB si no se dice); el DOM de una página web puede pasar de eso.
+ *  `entrada`: texto que recibe por stdin; en Windows un argumento largo o con saltos de línea llega cortado (F7-21).
  *  `alStdout`: cada trozo de stdout según llega (chat en vivo); el resultado final sigue trayendo la salida entera. */
 export type Ejecutor = (
   programa: string,
   args: string[],
-  opciones?: { timeoutMs?: number; maxBuffer?: number; alStdout?: (trozo: string) => void },
+  opciones?: { timeoutMs?: number; maxBuffer?: number; entrada?: string; alStdout?: (trozo: string) => void },
 ) => Promise<ResultadoEjecucion>;
 
 const esArchivo = (ruta: string) => {
@@ -37,7 +38,7 @@ const esArchivo = (ruta: string) => {
 export const crearEjecutorReal = (o: OpcionesPlataforma & { existe?: (ruta: string) => boolean } = {}): Ejecutor => (programa, args, opciones = {}) =>
   new Promise((resolve) => {
     const l = comoLanzar(programa, args, { ...o, existe: o.existe ?? esArchivo });
-    // stdin se cierra al momento: sin eso, `claude -p` espera 3 s a una entrada que nunca llega («no stdin data received in 3s»).
+    // stdin se cierra siempre (con `entrada` o vacío): sin eso, `claude -p` espera 3 s a una entrada que nunca llega («no stdin data received in 3s»).
     const hijo = execFile(
       l.archivo,
       l.args,
@@ -62,7 +63,9 @@ export const crearEjecutorReal = (o: OpcionesPlataforma & { existe?: (ruta: stri
       },
     );
     if (opciones.alStdout) hijo.stdout?.on('data', (d) => opciones.alStdout?.(String(d)));
-    hijo.stdin?.end();
+    // Si el programa acaba sin leer su entrada (EPIPE), el fallo que cuenta es el suyo, no el de la tubería.
+    hijo.stdin?.on('error', () => undefined);
+    hijo.stdin?.end(opciones.entrada);
   });
 
 export const ejecutorReal: Ejecutor = crearEjecutorReal();

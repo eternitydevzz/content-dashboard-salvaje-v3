@@ -12,7 +12,7 @@ import * as jugoRuta from "@/app/api/jugo/route";
 import * as jugoId from "@/app/api/jugo/[id]/route";
 import * as reintentar from "@/app/api/jugo/[id]/reintentar/route";
 import * as guardar from "@/app/api/jugo/[id]/guiones/[n]/guardar/route";
-import { fijarEjecutorIA } from "@/lib/ia";
+import { fijarEjecutorIA } from "../ejecutor-ia";
 import { pedirGanchos, llamadasClaudeHoy } from "@/lib/ganchos-aprenden";
 import { colaDeLaApp } from "@/lib/trabajos";
 import { crearJugo, exigirSinJugoEnMarcha, listarJugos, prepararJugo, textoDelJugoParaVersion } from "@/lib/jugo";

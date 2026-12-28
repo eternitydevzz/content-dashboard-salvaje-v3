@@ -8,7 +8,7 @@ import * as previa from "@/app/api/videos-competencia/[id]/contenido/vista-previ
 import * as contenido from "@/app/api/videos-competencia/[id]/contenido/route";
 import * as estructuras from "@/app/api/estructuras/route";
 import { olvidarTokens } from "@/lib/confirmacion";
-import { fijarEjecutorIA } from "@/lib/ia";
+import { fijarEjecutorIA } from "../ejecutor-ia";
 import { colaDeLaApp, leerTrabajo } from "@/lib/trabajos";
 import { motivoGanchoInvalido } from "@/lib/competencia-contenido";
 import { nuevoId } from "@/lib/ulid";

@@ -410,9 +410,10 @@ async function pedirJson(
   // En vivo (alTexto): stream-json con mensajes parciales; con --print, la CLI exige --verbose para stream-json (2.1.353).
   const alTexto = opciones.alTexto;
   const enVivo = alTexto ? ["--output-format", "stream-json", "--verbose", "--include-partial-messages"] : [];
-  const args = ["-p", prompt, "--tools", herramientas, ...(herramientas ? ["--allowedTools", herramientas] : []), ...carpetas, "--no-session-persistence", ...enVivo];
+  // F7-21: el prompt va por stdin (`claude -p` lo lee de ahí): en Windows, como argumento, se corta.
+  const args = ["-p", "--tools", herramientas, ...(herramientas ? ["--allowedTools", herramientas] : []), ...carpetas, "--no-session-persistence", ...enVivo];
   const lector = alTexto ? lectorStreamJson(alTexto) : null;
-  const r = await ejecutor("claude", args, { timeoutMs: opciones.timeoutMs ?? TIEMPO_MAXIMO_MS, ...(lector ? { maxBuffer: 16 * 1024 * 1024, alStdout: lector } : {}) });
+  const r = await ejecutor("claude", args, { timeoutMs: opciones.timeoutMs ?? TIEMPO_MAXIMO_MS, entrada: prompt, ...(lector ? { maxBuffer: 16 * 1024 * 1024, alStdout: lector } : {}) });
   // `causa`: la cuota y el tiempo agotado siguen siendo `respuesta_invalida` para las pantallas, pero el jugo no los reintenta.
   const invalida = (mensaje: string, detalle: string, causa?: "cuota_claude" | "tiempo_agotado"): never => {
     registrarError(db, { ...ids, sitio, texto: `respuesta_invalida: ${detalle}`.slice(0, 2000) });

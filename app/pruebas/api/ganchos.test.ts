@@ -8,7 +8,7 @@ import * as sesion from "@/app/api/sesion/route";
 import * as ganchos from "@/app/api/ganchos/route";
 import * as etiquetar from "@/app/api/ganchos/etiquetar/route";
 import * as videosCompetencia from "@/app/api/videos-competencia/route";
-import { fijarEjecutorIA } from "@/lib/ia";
+import { fijarEjecutorIA } from "../ejecutor-ia";
 import { colaDeLaApp } from "@/lib/trabajos";
 import { TOPE_GANCHOS_POR_VEZ, TOPE_TEXTO_GANCHO } from "@/lib/ganchos";
 import type { Ejecutor, ResultadoEjecucion } from "@/integraciones/comun/ejecutor";

@@ -10,7 +10,7 @@ import { prepararApp, peticion, cookieDe } from "../ayuda";
 import * as sesion from "@/app/api/sesion/route";
 import * as previa from "@/app/api/estilos/enlace/vista-previa/route";
 import * as enlace from "@/app/api/estilos/enlace/route";
-import { fijarEjecutorIA } from "@/lib/ia";
+import { fijarEjecutorIA } from "../ejecutor-ia";
 import { leerTrabajo, colaDeLaApp } from "@/lib/trabajos";
 import { elegirTiempos, urlReelInstagram } from "@/lib/estilo-enlace";
 import { validarSpecCopiado } from "@/lib/spec-reelkit";

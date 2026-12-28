@@ -13,7 +13,7 @@ import * as archivos from "@/app/api/marca/archivos/route";
 import * as guiones from "@/app/api/guiones/route";
 import * as rehacer from "@/app/api/guiones/[id]/rehacer/route";
 import * as descripciones from "@/app/api/clips/[id]/descripciones/route";
-import { fijarEjecutorIA } from "@/lib/ia";
+import { fijarEjecutorIA } from "../ejecutor-ia";
 import type { Ejecutor } from "@/integraciones/comun/ejecutor";
 import { nuevoId } from "@/lib/ulid";
 import type Database from "better-sqlite3";

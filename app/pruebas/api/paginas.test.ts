@@ -9,7 +9,7 @@ import * as sesion from "@/app/api/sesion/route";
 import * as marcaRuta from "@/app/api/marca/route";
 import * as paginas from "@/app/api/clips/[id]/paginas/route";
 import * as captura from "@/app/api/clips/[id]/paginas/[pid]/captura/route";
-import { fijarEjecutorIA } from "@/lib/ia";
+import { fijarEjecutorIA } from "../ejecutor-ia";
 import { fijarNavegadorPaginas } from "@/lib/paginas";
 import { colaDeLaApp } from "@/lib/trabajos";
 import type { Ejecutor } from "@/integraciones/comun/ejecutor";

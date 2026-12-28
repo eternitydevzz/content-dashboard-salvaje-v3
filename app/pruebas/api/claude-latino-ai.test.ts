@@ -10,7 +10,7 @@ import * as rehacer from "@/app/api/guiones/[id]/rehacer/route";
 import * as descripciones from "@/app/api/clips/[id]/descripciones/route";
 import * as estructuras from "@/app/api/estructuras/route";
 import { normalizarAI } from "@/lib/guiones";
-import { fijarEjecutorIA } from "@/lib/ia";
+import { fijarEjecutorIA } from "../ejecutor-ia";
 import type { Ejecutor } from "@/integraciones/comun/ejecutor";
 import { nuevoId } from "@/lib/ulid";
 import type Database from "better-sqlite3";

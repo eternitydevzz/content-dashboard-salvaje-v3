@@ -9,7 +9,7 @@ import { prepararApp, peticion, cookieDe, params } from "../ayuda";
 import * as sesion from "@/app/api/sesion/route";
 import * as editar from "@/app/api/clips/[id]/editar/route";
 import { colaDeLaApp } from "@/lib/trabajos";
-import { fijarEjecutorIA } from "@/lib/ia";
+import { fijarEjecutorIA } from "../ejecutor-ia";
 import type { Ejecutor } from "@/integraciones/comun/ejecutor";
 import { nuevoId } from "@/lib/ulid";
 import type Database from "better-sqlite3";

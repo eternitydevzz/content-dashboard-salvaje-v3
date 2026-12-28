@@ -4,7 +4,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { prepararApp, peticion, cookieDe } from "../ayuda";
 import * as sesion from "@/app/api/sesion/route";
 import * as maestro from "@/app/api/maestro/route";
-import { fijarEjecutorIA } from "@/lib/ia";
+import { fijarEjecutorIA } from "../ejecutor-ia";
 import { MAX_PREGUNTA } from "@/lib/maestro";
 import type { Ejecutor } from "@/integraciones/comun/ejecutor";
 

@@ -5,7 +5,7 @@ import * as marcaRuta from "@/app/api/marca/route";
 import * as estructuras from "@/app/api/estructuras/route";
 import * as guiones from "@/app/api/guiones/route";
 import * as errores from "@/app/api/errores/route";
-import { fijarEjecutorIA } from "@/lib/ia";
+import { fijarEjecutorIA } from "../ejecutor-ia";
 import type { Ejecutor, ResultadoEjecucion } from "@/integraciones/comun/ejecutor";
 import { nuevoId } from "@/lib/ulid";
 import type Database from "better-sqlite3";
