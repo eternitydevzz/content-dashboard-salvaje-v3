@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Check, Link2, UserCog, UserPlus, X } from "lucide-react";
 import { llamar } from "@/lib/llamar";
 import { puede, quienPuedeInvitar } from "@/lib/permisos";
+import type { ErrorApi } from "@/lib/errores-ui";
 import type { InvitacionVigente, PersonaEquipo, SolicitudPendiente } from "@/lib/central/equipo";
 import type { MetaPersona } from "@/lib/central/pagos";
 import type { ClienteMio } from "@/lib/central/clientes";
@@ -350,6 +351,7 @@ interface DatosEquipo {
 }
 
 export function PantallaEquipo() {
+  const { t } = useIdioma();
   const [datos, setDatos] = useState<DatosEquipo | null>(null);
   const [solicitudes, setSolicitudes] = useState<SolicitudPendiente[]>([]);
   const [invitaciones, setInvitaciones] = useState<InvitacionVigente[]>([]);
@@ -367,21 +369,25 @@ export function PantallaEquipo() {
       llamar<{ solicitudes: SolicitudPendiente[]; invitaciones?: InvitacionVigente[] }>("/api/central/solicitudes"),
       llamar<{ clientes: ClienteMio[] }>("/api/central/clientes"),
     ]);
+    const texto = (x: ErrorApi) => (x.codigo === "error_red" ? t("app.error_red") : x.mensaje);
     if (e.error) {
       if (e.estado === 401 || e.estado === 0) return setFallo(e.estado === 401 ? "sin_sesion" : "red");
-      return setError(e.error.mensaje);
+      return setError(texto(e.error));
     }
     setDatos(e.datos);
+    // F7-45: una lista que no se pudo leer no es una lista vacía. Las solicitudes son solo de quien puede invitar.
+    const mal = (puede(e.datos.rol, "invitar") ? s.error : undefined) ?? c.error;
+    if (mal) setError(texto(mal));
     setSolicitudes(s.error ? [] : s.datos.solicitudes);
     setInvitaciones(s.error ? [] : (s.datos.invitaciones ?? []));
     setClientes(c.error ? [] : c.datos.clientes);
-  }, []);
+  }, [t]);
   useEffect(() => {
     void cargar();
   }, [cargar]);
   async function accion(ruta: string, cuerpo?: Record<string, unknown>) {
     const r = await llamar(ruta, { metodo: "POST", cuerpo });
-    if (r.error) return setError(r.error.mensaje);
+    if (r.error) return setError(r.error.codigo === "error_red" ? t("app.error_red") : r.error.mensaje);
     void cargar();
   }
   if (fallo || !datos)

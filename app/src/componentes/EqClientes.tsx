@@ -7,6 +7,8 @@ import { usePathname } from "next/navigation";
 import { ArrowUpRight, Building2, Plus } from "lucide-react";
 import { llamar } from "@/lib/llamar";
 import { DESTINO_TODOS, conTodosEnUrl } from "@/lib/todos-clientes";
+import { idiomaGuardado } from "@/lib/errores-ui";
+import { traducir } from "@/i18n/textos";
 import type { ResumenCliente } from "@/lib/central/equipo";
 import type { ClienteMio } from "@/lib/central/clientes";
 import type { Rol } from "@/lib/central/tipos";
@@ -99,7 +101,8 @@ function VentanaNuevoCliente({ alHecho, alCerrar }: { alHecho: () => void; alCer
 /** Deja el cliente como activo (PUT /api/central/clientes) y recarga en `destino`: ninguna pantalla se queda con el anterior. */
 export async function elegirCliente(id: string, destino: string): Promise<string | null> {
   const r = await llamar("/api/central/clientes", { metodo: "PUT", cuerpo: { cliente_id: id } });
-  if (r.error) return r.error.mensaje;
+  // Sin red el mensaje llega vacío: se pone el común, o quien llama creería que no ha pasado nada (F7-45).
+  if (r.error) return r.error.codigo === "error_red" ? traducir(idiomaGuardado(), "app.error_red") : r.error.mensaje;
   window.location.assign(destino);
   return null;
 }
@@ -113,6 +116,7 @@ export function PantallaClientes() {
   const [aviso, setAviso] = useState<string | null>(null);
   const cargar = useCallback(async () => {
     setFallo(null);
+    setError(null);
     const r = await llamar<{ rol: Rol; clientes: ResumenCliente[] }>("/api/central/clientes-admin");
     if (r.error) {
       if (r.estado === 401 || r.estado === 0) return setFallo(r.estado === 401 ? "sin_sesion" : "red");
@@ -123,7 +127,7 @@ export function PantallaClientes() {
   useEffect(() => {
     void cargar();
   }, [cargar]);
-  if (fallo || error || !datos)
+  if (fallo || !datos)
     return (
       <Pantalla titulo="v2.nav.clientes">
         {fallo ? <AvisoFallo tipo={fallo} reintentar={() => void cargar()} /> : error ? <p role="alert" className="aviso-caja">{error}</p> : <Cargando />}
@@ -131,15 +135,13 @@ export function PantallaClientes() {
     );
   return (
     <>
+      {error && <p role="alert" className="aviso-caja">{error}</p>}
       {aviso && <p role="status" className="aviso-caja info">{aviso}</p>}
       <ClientesVista
         rol={datos.rol}
         clientes={datos.clientes}
         alNuevo={() => setNuevo(true)}
-        alAbrir={async (id, destino) => {
-          const e = await elegirCliente(id, destino);
-          if (e) setError(e);
-        }}
+        alAbrir={async (id, destino) => setError(await elegirCliente(id, destino))}
       />
       {nuevo && (
         <VentanaNuevoCliente
@@ -208,6 +210,7 @@ export function SelectorCliente({ rol }: { rol: Rol | null }) {
   // U6-3: si la lectura falla se dice, con Reintentar (antes el selector desaparecía sin más).
   const [fallo, setFallo] = useState<Fallo | null>(null);
   const [vuelta, setVuelta] = useState(0);
+  const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     let vivo = true;
     setFallo(null);
@@ -224,11 +227,14 @@ export function SelectorCliente({ rol }: { rol: Rol | null }) {
   if (!datos) return null;
   // Fase 9: en Inicio con «Todos los clientes», el selector lo dice (solo se pinta en el navegador, tras leer los datos).
   return (
-    <SelectorClienteVista
-      rol={rol}
-      clientes={datos.clientes}
-      activo={activoDelSelector(rol, ruta, window.location.search, datos.activo)}
-      alElegir={(id) => (id === "todos" ? window.location.assign(DESTINO_TODOS) : void elegirCliente(id, window.location.pathname))}
-    />
+    <>
+      <SelectorClienteVista
+        rol={rol}
+        clientes={datos.clientes}
+        activo={activoDelSelector(rol, ruta, window.location.search, datos.activo)}
+        alElegir={(id) => (id === "todos" ? window.location.assign(DESTINO_TODOS) : void elegirCliente(id, window.location.pathname).then(setError))}
+      />
+      {error && <p role="alert" className="aviso-caja mx-1 mb-2">{error}</p>}
+    </>
   );
 }
