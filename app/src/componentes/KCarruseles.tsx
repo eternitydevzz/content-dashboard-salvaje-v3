@@ -23,11 +23,12 @@ export function fechaCorta(iso: string, idioma: IdiomaInterfaz): string {
 
 export function KCarruseles() {
   const { t } = useIdioma();
-  const { carga, recargar } = useCarga<{ carruseles: CarruselPublico[] }>("/api/carruseles");
+  const { carga, recargar } = useCarga<{ carruseles: CarruselPublico[]; solo_mac?: boolean }>("/api/carruseles");
   /** null: aún no se ha abierto. Al cerrarla sigue montada, para no perder el guion a medio escribir. */
   const [nuevo, setNuevo] = useState<boolean | null>(null);
+  const soloMac = !carga.cargando && !!carga.datos?.solo_mac;
   return (
-    <Pantalla titulo="car.titulo" texto={t("d7.piezas.car_sub")} acciones={<button type="button" className="btn btn-primario" onClick={() => setNuevo(true)}><Plus aria-hidden="true" />{t("car.nuevo")}</button>}>
+    <Pantalla titulo="car.titulo" texto={t("d7.piezas.car_sub")} acciones={<button type="button" className="btn btn-primario" disabled={soloMac} onClick={() => setNuevo(true)}><Plus aria-hidden="true" />{t("car.nuevo")}</button>}>
       {carga.cargando ? (
         <div role="status" className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-4">
           <span className="sr-only">{t("app.cargando")}</span>
@@ -38,12 +39,21 @@ export function KCarruseles() {
       ) : carga.fallo ? (
         <AvisoFallo tipo={carga.fallo} reintentar={recargar} />
       ) : (
-        <ListaCarruseles carruseles={carga.datos.carruseles} />
+        <>
+          {soloMac && <AvisoSoloMac />}
+          <ListaCarruseles carruseles={carga.datos.carruseles} />
+        </>
       )}
       <KMarcaCarrusel />
       {nuevo !== null && <VentanaNuevo abierta={nuevo} alCerrar={() => setNuevo(false)} />}
     </Pantalla>
   );
+}
+
+/** F7-26: en Windows no hay motor de carruseles; se dice antes de que nadie escriba un guion. */
+export function AvisoSoloMac() {
+  const { t } = useIdioma();
+  return <p role="note" className="aviso-caja">{t("car.solo_mac")}</p>;
 }
 
 function VentanaNuevo({ abierta, alCerrar }: { abierta: boolean; alCerrar: () => void }) {

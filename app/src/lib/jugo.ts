@@ -9,7 +9,7 @@ import { ErrorApiLocal } from "./api";
 import { exigirClaude, pedirJsonAClaude } from "./ia";
 import { IDIOMA_EN_PROMPT, avisoIdioma, marcaEnPrompt, normalizarAI } from "./guiones";
 import { LIMITES_RED, motivoDescripcionRed, palabraDelCierre, type RedSocial } from "./descripciones";
-import { crearDesdeGuion, GUION_MAXIMO } from "./carruseles";
+import { crearDesdeGuion, exigirMacParaCarruseles, GUION_MAXIMO } from "./carruseles";
 import { leerBruto, leerClip, rutaEnDatos } from "./brutos";
 import { leerMarca } from "./marca";
 import { mesLocal, ahoraIso } from "./fechas";
@@ -156,6 +156,7 @@ export function leerPartes(valor: unknown): Parte[] {
   if (!Array.isArray(partes) || partes.length === 0 || partes.some((p) => !PARTES.includes(p as Parte))) {
     throw new ErrorApiLocal("datos_invalidos", "Elige al menos una parte: textos, guiones o carrusel.", 400, { mensaje_en: "Choose at least one part: textos, guiones or carrusel.", campo: "partes" });
   }
+  if (partes.includes("carrusel")) exigirMacParaCarruseles(); // antes de llamar a Claude para nada
   return PARTES.filter((p) => partes.includes(p));
 }
 
@@ -432,6 +433,7 @@ export function reintentarParte(db: Database.Database, marca_id: string, id: str
     throw new ErrorApiLocal("jugo_en_curso", "El paquete aún se está haciendo. Espera a que acabe para reintentar.", 409, { mensaje_en: "The package is still being made. Wait until it finishes to retry." });
   }
   if (!PARTES.includes(parte as Parte)) throw new ErrorApiLocal("datos_invalidos", "La parte es textos, guiones o carrusel.", 400, { campo: "parte", mensaje_en: "The part is textos, guiones or carrusel." });
+  if (parte === "carrusel") exigirMacParaCarruseles();
   const partes = partesDe(j.partes_json);
   exigirSinJugoEnMarcha(db, marca_id, { bruto_id: j.bruto_id, clip_id: j.clip_id }, id);
   if (partes[parte as Parte].estado !== "fallida") throw new ErrorApiLocal("parte_no_fallida", "Solo se reintenta una parte que ha fallado.", 409, { mensaje_en: "Only a failed part can be retried." });

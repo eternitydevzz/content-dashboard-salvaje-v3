@@ -18,6 +18,7 @@ import { leerBranding } from "./branding";
 import { FUENTES } from "./replica";
 import { nuevoId } from "./ulid";
 import { ahoraIso } from "./fechas";
+import { esWindows } from "@/integraciones/comun/plataforma";
 import { apuntarGastoScrapeCreators } from "./integraciones";
 
 type Ids = { marca_id: string; persona_id: string };
@@ -494,8 +495,17 @@ export function exigirLibre(db: Database.Database, marca_id: string, carrusel_id
   }
 }
 
+/** F7-26: el motor del carrusel (kit con zsh y programas de macOS) no existe en Windows. Se dice antes de gastar nada. */
+export function exigirMacParaCarruseles(): void {
+  if (!esWindows()) return;
+  throw new ErrorApiLocal("solo_mac", "Los carruseles solo se pueden crear y cambiar en un Mac: su motor no funciona en Windows. El resto de la app sí.", 409, {
+    mensaje_en: "Carousels can only be created and changed on a Mac: their engine does not work on Windows. The rest of the app does.",
+  });
+}
+
 /** Encola un trabajo `carrusel` con sus pasos (no debe haber otro del mismo carrusel: llamar antes a exigirLibre). */
 export function encolarCarrusel(db: Database.Database, ids: Ids, carrusel_id: string, pasos: PasoCarrusel[]): string {
+  exigirMacParaCarruseles();
   exigirLibre(db, ids.marca_id, carrusel_id);
   const entrada: EntradaCarrusel = { carrusel_id, pasos, dominio: { carrusel_id } };
   const t = colaDeLaApp(db).encolar({ marca_id: ids.marca_id, persona_id: ids.persona_id, tipo: "carrusel", entrada });

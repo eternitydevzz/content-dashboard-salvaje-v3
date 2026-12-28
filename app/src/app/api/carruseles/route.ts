@@ -1,14 +1,15 @@
-// GET /api/carruseles (lista) y POST /api/carruseles (crear: guion directo o Instagram confirmado). Regla 56.
+// GET /api/carruseles (lista; `solo_mac` si la app corre en Windows, donde no se crean ni se cambian, F7-26) y POST /api/carruseles (crear: guion directo o Instagram confirmado). Regla 56.
 import { exigirEditar } from "@/lib/central/rol-edicion";
 import { ok, conSesion, leerJson, ErrorApiLocal } from "@/lib/api";
 import { consumirToken } from "@/lib/confirmacion";
 import { estadoTope } from "@/lib/competencia";
 import { CREDITOS_BAJAR, crearDesdeGuion, crearDesdeInstagram, exigirConfirmacion, listarCarruseles } from "@/lib/carruseles";
+import { esWindows } from "@/integraciones/comun/plataforma";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export const GET = conSesion("carrusel.ver", async (_req, ctx) => ok({ carruseles: listarCarruseles(ctx.db, ctx.marca_id) }));
+export const GET = conSesion("carrusel.ver", async (_req, ctx) => ok({ carruseles: listarCarruseles(ctx.db, ctx.marca_id), solo_mac: esWindows() }));
 
 export const POST = conSesion("carrusel.crear", async (req, ctx) => {
   exigirEditar(ctx);

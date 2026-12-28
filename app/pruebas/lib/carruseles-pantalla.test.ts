@@ -11,7 +11,7 @@ vi.mock("@/componentes/Idioma", async (original) => {
   return { ...real, useIdioma: () => ({ idioma: "es", cambiar: () => undefined, t: (k: ClaveTexto, v?: Record<string, string | number>) => traducir("es", k, v) }) };
 });
 
-import { ListaCarruseles, KCarruseles } from "@/componentes/KCarruseles";
+import { AvisoSoloMac, ListaCarruseles, KCarruseles } from "@/componentes/KCarruseles";
 import { ElegirImagenes, KNuevoCarrusel } from "@/componentes/KNuevoCarrusel";
 import { DetalleCarrusel } from "@/componentes/KCarrusel";
 import { CajaGasto } from "@/componentes/KConfirmarGasto";
@@ -50,6 +50,11 @@ const IMGS = [
 const detalle = (c: CarruselPublico) => pintar(createElement(DetalleCarrusel, { carrusel: c, poner: () => undefined, recargar: async () => undefined }));
 
 describe("lista", () => {
+  it("F7-26: en Windows avisa de que son solo de Mac, en los dos idiomas", () => {
+    expect(pintar(createElement(AvisoSoloMac))).toContain(es("car.solo_mac"));
+    expect(traducir("en", "car.solo_mac")).toMatch(/only.*Mac.*Windows/);
+  });
+
   it("la pantalla tiene su título para lectores, el subtítulo, «Nuevo carrusel», el kit de marca y la lista cargando", () => {
     const html = pintar(createElement(KCarruseles));
     expect(html).toContain(`<h1 id="titulo-pantalla">${es("car.titulo")}</h1>`);

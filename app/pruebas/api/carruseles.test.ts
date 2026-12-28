@@ -1,6 +1,6 @@
 // C4 · API de carruseles (api-local.md regla 56, que sustituye a la 19 del 501). El motor `carrusel` se sustituye por un
 // doble que imita al kit (estado_carrusel del contrato «Motor carrusel» de motores.md): ni Codex, ni Claude, ni ScrapeCreators.
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import { guardarBranding } from "@/lib/branding";
 import fs from "node:fs";
 import os from "node:os";
@@ -35,6 +35,7 @@ import { colaDeLaApp } from "@/lib/trabajos";
 import { olvidarTokens } from "@/lib/confirmacion";
 import { guardarClave } from "@/lib/conexiones";
 import { fijarLogo } from "@/lib/marca";
+import { leerPartes } from "@/lib/jugo";
 import type Database from "better-sqlite3";
 
 vi.mock("@/lib/motores", async (importOriginal) => {
@@ -296,6 +297,29 @@ describe("kit de marca del carrusel", () => {
     expect((await foto.DELETE(pedir("DELETE", `/api/carruseles/marca/fotos/${nombre}`), params({ nombre }))).status).toBe(404);
     expect(actividad("carrusel.marca_subir_foto")).toEqual(["error 400", "error 400", "ok", "ok", "error 409", "ok"]);
     expect(actividad("carrusel.marca_borrar_foto")).toEqual(["ok", "error 404"]);
+  });
+});
+
+describe("F7-26 · en Windows los carruseles son solo de Mac", () => {
+  const real = process.platform;
+  const ponerPlataforma = (value: NodeJS.Platform) => Object.defineProperty(process, "platform", { value, configurable: true });
+  afterEach(() => ponerPlataforma(real));
+
+  it("la lista lo dice y crear da 409 solo_mac sin llamar al motor ni dejar la fila", async () => {
+    expect((await (await carruseles.GET(pedir("GET", "/x"))).json()).solo_mac).toBe(false);
+    ponerPlataforma("win32");
+    expect((await (await carruseles.GET(pedir("GET", "/x"))).json()).solo_mac).toBe(true);
+    const antes = pedidos.length;
+    const r = await carruseles.POST(pedir("POST", "/x", { modo: "guion", titulo: "Hola", guion: GUION }));
+    expect(r.status).toBe(409);
+    const { error } = await r.json();
+    expect(error.codigo).toBe("solo_mac");
+    expect(error.mensaje).toMatch(/solo.*Mac/);
+    expect(error.mensaje_en).toMatch(/only.*Mac/);
+    expect(pedidos).toHaveLength(antes);
+    expect((await (await carruseles.GET(pedir("GET", "/x"))).json()).carruseles).toEqual([]);
+    expect(() => leerPartes(["textos", "carrusel"])).toThrow(/solo.*Mac/); // «Jugo», antes de gastar Claude
+    expect(leerPartes(["textos"])).toEqual(["textos"]);
   });
 });
 
