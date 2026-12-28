@@ -11,7 +11,6 @@ import { puede } from "@/lib/permisos";
 import type { ErrorApi } from "@/lib/errores-ui";
 import { dinero, nombreMes, numero } from "@/lib/pagos-ui";
 import type { CuentaFicha, FilaClipper, MesFicha, PublicacionFicha, ResumenClippers } from "@/app/api/central/clippers/datos";
-import { aCobrar } from "./ClipLista";
 import { CHIP_PAGO } from "./PagMes";
 import { Esqueleto } from "./Logs";
 import { useIdioma } from "./Idioma";
@@ -88,7 +87,6 @@ export function ClipFichaCuerpo({
   clipper,
   cliente,
   metas,
-  tarifa,
   cuentas,
   publicaciones,
   meses,
@@ -97,7 +95,6 @@ export function ClipFichaCuerpo({
   clipper: FilaClipper;
   cliente: string;
   metas: ResumenClippers["metas"];
-  tarifa: number;
   cuentas: CuentaFicha[] | null;
   /** null: cargando. Sin ellos (no se pudieron leer), la sección no sale. */
   publicaciones?: PublicacionFicha[] | null;
@@ -109,7 +106,7 @@ export function ClipFichaCuerpo({
   const kpis: [string, string][] = [
     [t("v2.f3b.ficha_clips"), `${clipper.clips_hoy}/${metas.clips}`],
     [t("v2.f3b.ficha_trials"), `${clipper.trials_hoy}/${metas.trials}`],
-    [t("v2.f3b.ficha_cobrar"), dinero(aCobrar(clipper.vistas_mes, tarifa), idioma)],
+    [t("v2.f3b.ficha_cobrar"), dinero(clipper.importe, idioma)],
   ];
   return (
     <>
@@ -210,7 +207,6 @@ export function ClipFicha({ clipper, datos, alCerrar }: { clipper: FilaClipper; 
           clipper={{ ...clipper, en_prueba: enPrueba }}
           cliente={datos.cliente.nombre}
           metas={datos.metas}
-          tarifa={datos.tarifa_por_mil}
           cuentas={falloFicha ? [] : (ficha?.cuentas ?? null)}
           publicaciones={falloFicha ? undefined : (ficha?.publicaciones ?? null)}
           meses={falloFicha ? undefined : (ficha?.meses ?? null)}

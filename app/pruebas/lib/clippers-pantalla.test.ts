@@ -22,10 +22,11 @@ const datos: ResumenClippers = {
   rol: "director",
   metas: { clips: 5, trials: 10 },
   tarifa_por_mil: 1,
+  a_pagar: 760.6,
   clippers: [
-    { persona_id: "l", nombre: "Lucía", cuentas: 5, clips_hoy: 7, trials_hoy: 12, vistas_mes: 412300, en_prueba: false },
-    { persona_id: "m", nombre: "Mateo", cuentas: 5, clips_hoy: 3, trials_hoy: 4, vistas_mes: 98500, en_prueba: true },
-    { persona_id: "d", nombre: "Diego", cuentas: 3, clips_hoy: 5, trials_hoy: 9, vistas_mes: 221800, en_prueba: false },
+    { persona_id: "l", nombre: "Lucía", cuentas: 5, clips_hoy: 7, trials_hoy: 12, vistas_mes: 412300, importe: 432.3, en_prueba: false },
+    { persona_id: "m", nombre: "Mateo", cuentas: 5, clips_hoy: 3, trials_hoy: 4, vistas_mes: 98500, importe: 101.25, en_prueba: true },
+    { persona_id: "d", nombre: "Diego", cuentas: 3, clips_hoy: 5, trials_hoy: 9, vistas_mes: 221800, importe: 221.8, en_prueba: false },
   ],
 };
 const t = (k: ClaveTexto, v?: Record<string, string | number>) => traducir("es", k, v);
@@ -59,9 +60,8 @@ describe("FiltrosClippers", () => {
 });
 
 describe("kpisClippers", () => {
-  it("clippers activos, cumplen la meta hoy, clips de hoy y lo que hay que pagar este mes con la tarifa", () => {
-    expect(kpisClippers(datos)).toEqual({ activos: 3, cumplen: 1, clipsHoy: 15, aPagar: 732.6 });
-    expect(kpisClippers({ ...datos, tarifa_por_mil: 2 }).aPagar).toBeCloseTo(1465.2);
+  it("clippers activos, cumplen la meta hoy, clips de hoy y lo que hay que pagar este mes según Pagos (F7-47)", () => {
+    expect(kpisClippers(datos)).toEqual({ activos: 3, cumplen: 1, clipsHoy: 15, aPagar: 760.6 });
   });
 
   it("la nota de «Cumplen la meta hoy»: cuántos van por debajo, «todos» solo si hay alguno, nada sin clippers", () => {
@@ -91,7 +91,8 @@ describe("ClipTabla", () => {
     expect(h).toContain("3 / 5");
     expect(h).toContain("4 / 10");
     expect(h).toContain("98.500");
-    expect(h).toContain("$98,50");
+    expect(h).toContain("$101,25"); // el importe de Pagos (con su bonus), no vistas × tarifa
+    expect(h).not.toContain("$98,50");
     expect(h).toContain(`<span class="chip aviso">${t("v2.f3b.en_prueba")}</span>`);
     expect(h).toContain(`<span class="chip ok">${t("v2.f3b.con_check")}</span>`);
     // Lo que le falta hoy: Lucía cumple; a Mateo, 2 vídeos y 6 Trial Reels; a Diego, 1 Trial Reel.
@@ -120,7 +121,6 @@ describe("ClipFichaCuerpo (verClipper)", () => {
         clipper: mateo,
         cliente: datos.cliente.nombre,
         metas: datos.metas,
-        tarifa: 1,
         cuentas: [
           { id: "c1", red: "instagram", usuario: "john.clips.mateo", compartida: false },
           { id: "c2", red: "tiktok", usuario: "mateo.tt", compartida: true },
@@ -134,18 +134,18 @@ describe("ClipFichaCuerpo (verClipper)", () => {
     expect(h).toContain(t("v2.f3b.compartida"));
     expect(h).toContain("3/5");
     expect(h).toContain("4/10");
-    expect(h).toContain("$98,50");
+    expect(h).toContain("$101,25");
   });
 
   it("auditoría 18-dic: «Quitar el check» solo con el check y si quien mira puede revisar", () => {
     const pinta = (en_prueba: boolean, alQuitarCheck?: () => void) =>
-      renderToStaticMarkup(createElement(ClipFichaCuerpo, { clipper: { ...mateo, en_prueba }, cliente: "John", metas: datos.metas, tarifa: 1, cuentas: [], alQuitarCheck }));
+      renderToStaticMarkup(createElement(ClipFichaCuerpo, { clipper: { ...mateo, en_prueba }, cliente: "John", metas: datos.metas, cuentas: [], alQuitarCheck }));
     expect(pinta(false, () => {})).toContain(t("v2.f3b.quitar_check"));
     expect(pinta(true, () => {})).not.toContain(t("v2.f3b.quitar_check"));
     expect(pinta(false)).not.toContain(t("v2.f3b.quitar_check"));
   });
 
-  const base = { clipper: mateo, cliente: "John", metas: datos.metas, tarifa: 1, cuentas: [] };
+  const base = { clipper: mateo, cliente: "John", metas: datos.metas, cuentas: [] };
   const pintaFicha = (extra: Partial<Parameters<typeof ClipFichaCuerpo>[0]>) => renderToStaticMarkup(createElement(ClipFichaCuerpo, { ...base, ...extra })).replace(/<!-- -->/g, "");
 
   it("V2: lo que ha subido, con cuenta, fecha, vistas y el hito que alcanzó; sin lectura de vistas, lo dice", () => {
@@ -182,7 +182,7 @@ describe("ClipFichaCuerpo (verClipper)", () => {
   });
 
   it("sin cuentas, lo dice", () => {
-    const h = renderToStaticMarkup(createElement(ClipFichaCuerpo, { clipper: mateo, cliente: "John", metas: datos.metas, tarifa: 1, cuentas: [] }));
+    const h = renderToStaticMarkup(createElement(ClipFichaCuerpo, { clipper: mateo, cliente: "John", metas: datos.metas, cuentas: [] }));
     expect(h).toContain(t("v2.f3b.sin_cuentas"));
   });
 });

@@ -27,15 +27,12 @@ export function filtrarClippers(lista: FilaClipper[], filtro: FiltroClippers, me
   return lista;
 }
 
-/** Lo que se le paga por las vistas del mes: tarifa por cada 1.000 vistas (ajuste_global.tarifa_por_mil). */
-export const aCobrar = (vistas: number, tarifa: number) => (vistas * tarifa) / 1000;
-
 export function kpisClippers(d: ResumenClippers): { activos: number; cumplen: number; clipsHoy: number; aPagar: number } {
   return {
     activos: d.clippers.length,
     cumplen: d.clippers.filter((c) => cumple(c, d.metas)).length,
     clipsHoy: d.clippers.reduce((s, c) => s + c.clips_hoy, 0),
-    aPagar: Math.round(d.clippers.reduce((s, c) => s + aCobrar(c.vistas_mes, d.tarifa_por_mil), 0) * 100) / 100,
+    aPagar: d.a_pagar,
   };
 }
 
@@ -106,7 +103,7 @@ export function ClipTabla({ datos, filas, alVer }: { datos: ResumenClippers; fil
               <td data-t={t("d7.inicio.col_videos")}><Meta hechos={c.clips_hoy} meta={datos.metas.clips} /></td>
               <td data-t={t("d7.inicio.col_trials")}><Meta hechos={c.trials_hoy} meta={datos.metas.trials} /></td>
               <td className="num" data-t={t("d7.inicio.col_vistas")}>{numero(c.vistas_mes, idioma)}</td>
-              <td className="num" data-t={t("v2.f3b.col_cobrar")}>{dinero(aCobrar(c.vistas_mes, datos.tarifa_por_mil), idioma)}</td>
+              <td className="num" data-t={t("v2.f3b.col_cobrar")}>{dinero(c.importe, idioma)}</td>
               <td data-t={t("v2.f3b.col_estado")}><EstadoHoy c={c} metas={datos.metas} /></td>
               <td>
                 <button type="button" className="btn btn-borde btn-peq" aria-label={t("v2.f3b.ver_de", { nombre: c.nombre })} onClick={() => alVer(c)}>{t("v2.f3b.ver")}</button>

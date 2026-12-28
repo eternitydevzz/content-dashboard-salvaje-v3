@@ -6,6 +6,8 @@ import { crearClienteCentral } from "@/lib/central/cliente";
 import { clienteActivoDe } from "@/lib/central/clientes";
 import type { SesionRuta } from "@/lib/central/ruta";
 import type { Rol } from "@/lib/central/tipos";
+import { leerPagos } from "@/lib/central/pagos";
+import { mesesRecientes } from "@/lib/pagos-ui";
 
 export interface Tramo {
   desde: string;
@@ -19,6 +21,8 @@ export interface FilaClipper {
   clips_hoy: number;
   trials_hoy: number;
   vistas_mes: number;
+  /** F7-47: lo que dice Pagos este mes (total con bonus), no una cuenta aparte. */
+  importe: number;
   en_prueba: boolean;
 }
 
@@ -56,6 +60,8 @@ export interface ResumenClippers {
   rol: Rol | null;
   metas: { clips: number; trials: number };
   tarifa_por_mil: number;
+  /** El total de Pagos del mes en curso en este cliente. */
+  a_pagar: number;
   clippers: FilaClipper[];
 }
 
@@ -99,7 +105,7 @@ function nombreDeMarca(db: Database.Database, id: string): string {
   return (db.prepare("SELECT nombre FROM marca WHERE id = ?").get(id) as { nombre: string } | undefined)?.nombre ?? id;
 }
 
-/** Clips y trials de hoy, vistas del mes, metas diarias y tarifa (ajuste_global). */
+/** Clips y trials de hoy, vistas del mes, importe de Pagos del mes, metas diarias y tarifa (ajuste_global). */
 export async function resumenClippers(access: string, cliente: { id: string; nombre: string; rol: Rol | null }, ahora = new Date()): Promise<ResumenClippers> {
   const c = crearClienteCentral(access);
   const r = rangos(ahora);
@@ -109,6 +115,8 @@ export async function resumenClippers(access: string, cliente: { id: string; nom
   if (mes.error) throw sinConexion(mes.error);
   const ajustes = await c.from("ajuste_global").select("tarifa_por_mil, meta_clips_dia, meta_trials_dia").eq("id", "global").maybeSingle();
   if (ajustes.error) throw sinConexion(ajustes.error);
+  const pagos = await leerPagos(access, cliente.id, mesesRecientes(ahora, 1)[0], cliente.rol);
+  const importes = new Map(pagos.filas.map((f) => [f.clipper_id, f.importe]));
   const aj = (ajustes.data ?? {}) as { tarifa_por_mil?: number | string; meta_clips_dia?: number; meta_trials_dia?: number };
   const vistasMes = new Map(((mes.data ?? []) as FilaCentral[]).map((f) => [f.persona_id, Number(f.vistas) || 0]));
   return {
@@ -116,6 +124,7 @@ export async function resumenClippers(access: string, cliente: { id: string; nom
     rol: cliente.rol,
     metas: { clips: aj.meta_clips_dia ?? 5, trials: aj.meta_trials_dia ?? 10 },
     tarifa_por_mil: Number(aj.tarifa_por_mil ?? 1),
+    a_pagar: pagos.total_importe,
     clippers: ((hoy.data ?? []) as FilaCentral[]).map((f) => ({
       persona_id: f.persona_id,
       nombre: f.nombre,
@@ -123,6 +132,7 @@ export async function resumenClippers(access: string, cliente: { id: string; nom
       clips_hoy: f.clips,
       trials_hoy: f.trials,
       vistas_mes: vistasMes.get(f.persona_id) ?? 0,
+      importe: importes.get(f.persona_id) ?? 0,
       en_prueba: f.en_prueba,
     })),
   };

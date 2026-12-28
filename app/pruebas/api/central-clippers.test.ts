@@ -93,9 +93,10 @@ describe("GET /api/central/clippers", () => {
       rol: "director",
       metas: { clips: 5, trials: 10 },
       tarifa_por_mil: 1.5,
+      a_pagar: 0,
       clippers: [
-        { persona_id: LUCIA_ID, nombre: "Lucía", cuentas: 2, clips_hoy: 7, trials_hoy: 12, vistas_mes: 412300, en_prueba: false },
-        { persona_id: MATEO.id, nombre: "Mateo", cuentas: 1, clips_hoy: 3, trials_hoy: 4, vistas_mes: 98500, en_prueba: true },
+        { persona_id: LUCIA_ID, nombre: "Lucía", cuentas: 2, clips_hoy: 7, trials_hoy: 12, vistas_mes: 412300, importe: 0, en_prueba: false },
+        { persona_id: MATEO.id, nombre: "Mateo", cuentas: 1, clips_hoy: 3, trials_hoy: 4, vistas_mes: 98500, importe: 0, en_prueba: true },
       ],
     });
     const r0 = rangos(new Date());
@@ -103,6 +104,15 @@ describe("GET /api/central/clippers", () => {
       { cliente: ID_JOHN, ...r0.hoy },
       { cliente: ID_JOHN, ...r0.mes },
     ]);
+  });
+
+  it("F7-47: el importe es el de Pagos del mes en curso (con su bonus), no vistas × tarifa; sin pago, 0", async () => {
+    const mes = `${new Date().toISOString().slice(0, 7)}-01`;
+    doble.poner("pago_mes", { id: "x", cliente_id: ID_JOHN, clipper_id: LUCIA_ID, mes, vistas: 9, publicaciones: 1, tarifa_por_mil: 1.5, importe: 432.3, bonus: 20, estado: "cerrado" });
+    const cookie = await entrar(MATEO);
+    const d = await (await lista.GET(peticion("GET", "/api/central/clippers", { cookie }))).json();
+    expect(d.clippers.map((c: { importe: number }) => c.importe)).toEqual([432.3, 0]);
+    expect(d.a_pagar).toBe(432.3);
   });
 
   it("si el central no contesta, 503 sin_conexion", async () => {
