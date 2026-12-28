@@ -2,11 +2,13 @@
 import { ok, conSesion } from "@/lib/api";
 import { emitirToken } from "@/lib/confirmacion";
 import { archivosLimpiables, describirLimpieza } from "@/lib/sistema";
+import { exigirEditar } from "@/lib/central/rol-edicion";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export const POST = conSesion("sistema.limpiar_vista_previa", async (_req, ctx) => {
+  exigirEditar(ctx);
   const archivos = archivosLimpiables(ctx.db, ctx.marca_id);
   const { token, caduca_en } = emitirToken("limpiar", ctx.marca_id, archivos.map((a) => a.version_id));
   return ok({

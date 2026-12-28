@@ -13,6 +13,8 @@ import * as metas from "@/app/api/metas/route";
 import * as musica from "@/app/api/marca/musica/route";
 import * as pista from "@/app/api/marca/musica/[id]/route";
 import * as archivos from "@/app/api/marca/archivos/route";
+import * as limpiar from "@/app/api/sistema/limpiar/route";
+import * as limpiarVista from "@/app/api/sistema/limpiar/vista-previa/route";
 import * as borrada from "@/app/api/publicaciones/[id]/borrada/route";
 
 let db: Database.Database;
@@ -47,6 +49,8 @@ const llamadas = (c: string) =>
     ["POST marca/musica", () => musica.POST(peticion("POST", "/api/marca/musica", { cookie: c, cuerpo: {} }))],
     ["DELETE marca/musica/:id", () => pista.DELETE(peticion("DELETE", "/api/marca/musica/01NOEXISTE", { cookie: c }), params({ id: "01NOEXISTE" }))],
     ["POST marca/archivos", () => archivos.POST(peticion("POST", "/api/marca/archivos", { cookie: c, cuerpo: {} }))],
+    ["POST sistema/limpiar/vista-previa", () => limpiarVista.POST(peticion("POST", "/api/sistema/limpiar/vista-previa", { cookie: c, cuerpo: {} }))],
+    ["POST sistema/limpiar", () => limpiar.POST(peticion("POST", "/api/sistema/limpiar", { cookie: c, cuerpo: {} }))],
     ["POST publicaciones/:id/borrada", () => borrada.POST(peticion("POST", "/api/publicaciones/01NOEXISTE/borrada", { cookie: c }), params({ id: "01NOEXISTE" }))],
   ] as const;
 
@@ -64,7 +68,7 @@ function publicada(persona_id: string): string {
 const marcar = (c: string, id: string) => borrada.POST(peticion("POST", `/api/publicaciones/${id}/borrada`, { cookie: c }), params({ id }));
 
 describe("L1: rol central en las rutas que cambian la marca", () => {
-  it("el rol usuario recibe 403 sin_permiso en las siete", async () => {
+  it("el rol usuario recibe 403 sin_permiso en todas", async () => {
     const ana = await entrarComo(ANA);
     for (const [nombre, llamar] of llamadas(ana.cookie)) {
       const r = await llamar();

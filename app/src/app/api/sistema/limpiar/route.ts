@@ -2,11 +2,13 @@
 import { ok, conSesion, leerJson, ErrorApiLocal } from "@/lib/api";
 import { consumirToken } from "@/lib/confirmacion";
 import { limpiarPublicado } from "@/lib/sistema";
+import { exigirEditar } from "@/lib/central/rol-edicion";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export const POST = conSesion("sistema.limpiar", async (req, ctx) => {
+  exigirEditar(ctx);
   const cuerpo = await leerJson(req);
   if (cuerpo.confirmar !== true || typeof cuerpo.token_confirmacion !== "string" || !cuerpo.token_confirmacion) {
     throw new ErrorApiLocal("datos_invalidos", "Para limpiar hace falta confirmar con el token de la vista previa. Pide antes la vista previa.", 400, {
