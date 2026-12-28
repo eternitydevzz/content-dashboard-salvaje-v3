@@ -109,6 +109,15 @@ describe("GET /api/central/avisos", () => {
     expect(Date.parse(r.args.hasta as string) - Date.parse(r.args.desde as string)).toBe(24 * 3_600_000);
   });
 
+  it("F7-17: la meta propia de cada clipper pisa a la global, campo a campo", async () => {
+    // Mateo va a 2 clips y 10 trials; Luis, a 5 y 3; «otro», a 6 y 12 (globales: 5 y 10).
+    doble.poner("meta_persona", { id: "M1", persona_id: MATEO.id, meta_clips_dia: 2, meta_trials_dia: null });
+    doble.poner("meta_persona", { id: "M2", persona_id: "otro", meta_clips_dia: 8, meta_trials_dia: 0 });
+    const d = await leer(PACHECO);
+    expect(d.avisos[0]).toEqual({ tipo: "meta_clippers", n: 2, href: "/clippers", nombres: ["Luis P.", "Sara M."] });
+    expect(d.incompleto).toBe(false);
+  });
+
   it("admin: además los errores sin arreglar de Logs → Errores, contados en el central como el menú (hallazgo 13)", async () => {
     const error = (id: string, arreglado_en: string | null) =>
       doble.poner("error_app", { id, cliente_id: ID_JOHN, persona_id: MATEO.id, rol: "clipper", quien: "persona", sitio: "POST /api/publicaciones", texto: "Zernio respondió 500", codigo: null, arreglado_en, creado_en: "2026-12-15T10:00:00Z" });

@@ -1,5 +1,5 @@
 // E2 · avisos de la campana de la cabecera (docs/maqueta-v2.html: «3 avisos: 2 clippers bajo la meta y 1 error de
-// Zernio»). Solo junta lo que ya existe, según el rol (puede() de lib/permisos): resumen_clippers + la meta global,
+// Zernio»). Solo junta lo que ya existe, según el rol (puede() de lib/permisos): resumen_clippers + la meta de cada uno (o la global),
 // la cola de Revisión, los errores de Logs → Errores (SQLite de este equipo), las cuentas sin Zernio, la clave de
 // Zernio de este equipo y, para el clipper, su meta de hoy (metas_hoy) y sus envíos con «pide cambios».
 // Todo con el JWT de la persona: lo que ve lo decide la RLS del central. Cada fuente va por su lado: si una falla,
@@ -63,7 +63,16 @@ async function clippersBajoMeta(access: string, cliente: string, ahora: Date): P
   // Los valores por defecto del central (contrato), como el Inicio.
   const metaClips = Number(ajuste?.meta_clips_dia ?? 5);
   const metaTrials = Number(ajuste?.meta_trials_dia ?? 10);
-  const bajo = (filas ?? []).filter((f) => Number(f.clips ?? 0) < metaClips || Number(f.trials ?? 0) < metaTrials);
+  // F7-17: la meta propia pisa a la global campo a campo, como metas_hoy del central (20261228000100_meta_persona).
+  const personas = (filas ?? []).map((f) => String(f.persona_id));
+  const propias = personas.length
+    ? ((await datos<{ persona_id: string; meta_clips_dia: number | null; meta_trials_dia: number | null }[] | null>(c.from("meta_persona").select("persona_id, meta_clips_dia, meta_trials_dia").in("persona_id", personas))) ?? [])
+    : [];
+  const propia = new Map(propias.map((p) => [p.persona_id, p]));
+  const bajo = (filas ?? []).filter((f) => {
+    const suya = propia.get(String(f.persona_id));
+    return Number(f.clips ?? 0) < (suya?.meta_clips_dia ?? metaClips) || Number(f.trials ?? 0) < (suya?.meta_trials_dia ?? metaTrials);
+  });
   if (!bajo.length) return null;
   return { tipo: "meta_clippers", n: bajo.length, href: "/clippers", nombres: bajo.slice(0, MAX_NOMBRES).map((f) => String(f.nombre ?? "").trim() || "—") };
 }
