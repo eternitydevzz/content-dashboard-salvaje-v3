@@ -42,6 +42,18 @@ describe("/api/estilos/:id/ajustes", () => {
     expect((db.prepare("SELECT estado FROM estilo WHERE id = ?").get(id) as { estado: string }).estado).toBe("validado");
   });
 
+  it("F7-14: los de un estilo de la agencia (del central) no se cambian aquí: 409 y el spec sigue igual; leer sí", async () => {
+    const id = estilo({ look: { caption: { size: 84 } } });
+    db.prepare("UPDATE estilo SET origen = 'central', publicado_id = 'P1' WHERE id = ?").run(id);
+    expect((await ajustes.GET(peticion("GET", `/api/estilos/${id}/ajustes`, { cookie }), params({ id }))).status).toBe(200);
+    const p = await ajustes.PUT(peticion("PUT", `/api/estilos/${id}/ajustes`, { cookie, cuerpo: { tam_subtitulos: 110 } }), params({ id }));
+    expect(p.status).toBe(409);
+    const e = (await p.json()).error;
+    expect(e.codigo).toBe("estilo_del_central");
+    expect(e.mensaje_en).toBeTruthy();
+    expect(spec(id).look.caption.size).toBe(84);
+  });
+
   it("400 datos_invalidos con el campo y mensaje en inglés; el spec no cambia", async () => {
     const id = estilo({ look: { caption: { size: 84 } } });
     const p = await ajustes.PUT(peticion("PUT", `/api/estilos/${id}/ajustes`, { cookie, cuerpo: { tam_subtitulos: 999 } }), params({ id }));

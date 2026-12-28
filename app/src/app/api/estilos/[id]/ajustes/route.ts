@@ -12,13 +12,13 @@ import type Database from "better-sqlite3";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-function specDe(db: Database.Database, marca_id: string, id: string): { ruta: string; spec: Record<string, unknown> } {
-  const fila = db.prepare("SELECT carpeta FROM estilo WHERE id = ? AND marca_id = ? AND eliminado_en IS NULL").get(id, marca_id) as { carpeta: string | null } | undefined;
+function specDe(db: Database.Database, marca_id: string, id: string): { ruta: string; spec: Record<string, unknown>; origen: string } {
+  const fila = db.prepare("SELECT carpeta, origen FROM estilo WHERE id = ? AND marca_id = ? AND eliminado_en IS NULL").get(id, marca_id) as { carpeta: string | null; origen: string } | undefined;
   const carpeta = fila ? rutaEnDatos(fila.carpeta) : null;
   const ruta = carpeta ? path.join(carpeta, "spec.json") : null;
-  if (!ruta || !fs.existsSync(ruta)) throw new ErrorApiLocal("no_encontrado", "No existe ese estilo.", 404, { mensaje_en: "That style doesn't exist." });
+  if (!fila || !ruta || !fs.existsSync(ruta)) throw new ErrorApiLocal("no_encontrado", "No existe ese estilo.", 404, { mensaje_en: "That style doesn't exist." });
   try {
-    return { ruta, spec: JSON.parse(fs.readFileSync(ruta, "utf8")) as Record<string, unknown> };
+    return { ruta, spec: JSON.parse(fs.readFileSync(ruta, "utf8")) as Record<string, unknown>, origen: fila.origen };
   } catch {
     throw new ErrorApiLocal("spec_ilegible", "La receta del estilo (spec.json) está dañada.", 409, { mensaje_en: "The style's recipe (spec.json) is damaged." });
   }
@@ -28,7 +28,11 @@ export const GET = conSesion<{ id: string }>("estilo.ajustes_leer", async (_req,
 
 export const PUT = conSesion<{ id: string }>("estilo.ajustes_guardar", async (req, ctx, { id }) => {
   exigirCrearEstilos(ctx);
-  const { ruta, spec } = specDe(ctx.db, ctx.marca_id, id);
+  const { ruta, spec, origen } = specDe(ctx.db, ctx.marca_id, id);
+  // F7-14: como /musica y /carpeta; si no, la siguiente sincronización borraría el cambio sin decirlo.
+  if (origen !== "local") {
+    throw new ErrorApiLocal("estilo_del_central", "Este estilo viene del central: sus ajustes los decide quien lo publicó.", 409, { mensaje_en: "This style comes from the central server: its settings are decided by whoever published it." });
+  }
   const cuerpo = await leerJson(req);
   const r = aplicarAjustes(spec, cuerpo && typeof cuerpo === "object" && !Array.isArray(cuerpo) ? (cuerpo as Record<string, unknown>) : {});
   if (!r.ok) {
