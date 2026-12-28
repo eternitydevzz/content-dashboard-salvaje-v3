@@ -94,7 +94,8 @@ const energiaOk = (v: unknown): Energia | null => ((ENERGIAS as readonly unknown
 export async function medirRitmo(absoluta: string): Promise<RitmoPista | undefined> {
   try {
     const script = path.join(raizProyecto(), "motores", "reelkit", "ritmo.py");
-    const { stdout } = await ejecutar(lanzamientoMotor().programa, [script, absoluta], { timeout: 60_000, windowsHide: true });
+    const l = lanzamientoMotor();
+    const { stdout } = await ejecutar(l.programa, [script, absoluta], { env: { ...process.env, ...l.entorno }, timeout: 60_000, windowsHide: true });
     const r = JSON.parse(stdout) as { bpm?: unknown; energia?: unknown };
     const bpm = typeof r.bpm === "number" && Number.isFinite(r.bpm) && r.bpm > 0 ? r.bpm : null;
     return { bpm, energia: energiaOk(r.energia) };

@@ -1,15 +1,26 @@
 // F10 · Windows: cómo se lanza y se para un motor de Python. Se simula Windows; no se lanza ni se mata nada.
 // [sin probar en un PC real]
 import { describe, it, expect } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
 import { lanzamientoMotor, matarGrupo } from "@/lib/motores";
 
 describe("lanzamientoMotor", () => {
   it("macOS: python3 en su propio grupo de procesos (como siempre)", () => {
-    expect(lanzamientoMotor({ plataforma: "darwin", entorno: {} })).toEqual({ programa: "python3", detached: true });
+    expect(lanzamientoMotor({ plataforma: "darwin", entorno: {} })).toMatchObject({ programa: "python3", detached: true });
   });
   it("Windows: python y sin detached (abriría otra consola y allí no hay grupos de procesos)", () => {
-    expect(lanzamientoMotor({ plataforma: "win32", entorno: {} })).toEqual({ programa: "python", detached: false });
+    expect(lanzamientoMotor({ plataforma: "win32", entorno: {} })).toMatchObject({ programa: "python", detached: false });
     expect(lanzamientoMotor({ plataforma: "win32", entorno: { MCLIPS_PYTHON: "C:\\app\\.venv\\Scripts\\python.exe" } }).programa).toBe("C:\\app\\.venv\\Scripts\\python.exe");
+  });
+});
+
+describe("F7-25: PYTHONUTF8", () => {
+  it("todo lo que lanza Python con lanzamientoMotor le pasa PYTHONUTF8=1", () => {
+    expect(lanzamientoMotor({ plataforma: "win32", entorno: {} }).entorno).toEqual({ PYTHONUTF8: "1" });
+    for (const archivo of ["motores.ts", "vista-previa-estilo.ts", "musica.ts"]) {
+      expect(fs.readFileSync(path.resolve(__dirname, "../../src/lib", archivo), "utf8"), archivo).toMatch(/env: \{ \.\.\.process\.env, \.\.\.(l|lanzamiento)\.entorno/);
+    }
   });
 });
 

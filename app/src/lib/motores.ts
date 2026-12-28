@@ -92,9 +92,12 @@ export function exigirNoCancelado(trabajo_id: string): void {
   throw new ErrorMotorApp("cancelado", "Cancelaste el trabajo.", "cancelado por la persona");
 }
 
-/** Cómo se lanza un motor (F10): el Python del sistema y, salvo en Windows (sin grupos de procesos), en su propio grupo. */
-export function lanzamientoMotor(o: OpcionesPlataforma = {}): { programa: string; detached: boolean } {
-  return { programa: programaPython(o), detached: !esWindows(o.plataforma) };
+/**
+ * Cómo se lanza un motor (F10): el Python del sistema y, salvo en Windows (sin grupos de procesos), en su propio grupo.
+ * F7-25: con PYTHONUTF8=1, porque el Python de Windows lee y escribe los archivos en cp1252 y rompe tildes y emojis.
+ */
+export function lanzamientoMotor(o: OpcionesPlataforma = {}): { programa: string; detached: boolean; entorno: { PYTHONUTF8: string } } {
+  return { programa: programaPython(o), detached: !esWindows(o.plataforma), entorno: { PYTHONUTF8: "1" } };
 }
 
 export interface OpcionesMatar {
@@ -171,7 +174,7 @@ export async function ejecutarMotor(p: PedidoMotor): Promise<ResultadoMotor> {
   const lanzamiento = lanzamientoMotor();
   const hijo = spawn(lanzamiento.programa, [script, "--entrada", rutaEntrada], {
     cwd: raiz,
-    env: { ...process.env, MCLIPS_DATOS: carpetaDatos(), ...p.entorno },
+    env: { ...process.env, ...lanzamiento.entorno, MCLIPS_DATOS: carpetaDatos(), ...p.entorno },
     stdio: ["ignore", "pipe", "pipe"],
     detached: lanzamiento.detached, // su propio grupo de procesos, para poder matarlo entero (en Windows, taskkill /T)
     windowsHide: true,

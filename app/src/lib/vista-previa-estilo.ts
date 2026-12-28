@@ -31,7 +31,7 @@ function componer(estilo_id: string, args: string[]): Promise<void> {
   }
   const l = lanzamientoMotor();
   return new Promise((bien, mal) => {
-    const hijo = spawn(l.programa, args, { detached: l.detached, windowsHide: true, stdio: ["ignore", "ignore", "pipe"] });
+    const hijo = spawn(l.programa, args, { env: { ...process.env, ...l.entorno }, detached: l.detached, windowsHide: true, stdio: ["ignore", "ignore", "pipe"] });
     enCurso.set(estilo_id, hijo);
     let errores = "";
     hijo.stderr?.on("data", (d: Buffer) => { errores = (errores + d.toString()).slice(-4000); });
