@@ -417,6 +417,21 @@ Deno.test("versiones con clave de leer métricas (director): publicaciones con v
   assertEquals(f.encargos.length, 3, "solo lee: no crea encargos");
 });
 
+Deno.test("F7-53 · versiones y brutos: con el tope de 100 lleno dicen «las 100 últimas»; con menos, el número tal cual", async () => {
+  const f = almacenFalso();
+  const h = crearManejador({ almacen: f.almacen });
+  const k = f.clave(P.saul, ["leer_metricas", "crear_versiones"]);
+  const textoDe = async (nombre: string) => String((await herramienta(h, k, nombre, { cliente: "john" })).content[0].text);
+  assert((await textoDe("versiones")).includes("días: 2 publicaciones"));
+  assert((await textoDe("brutos")).includes(": 1 enlaces de brutos"));
+  const una = (await f.almacen.publicaciones(JOHN, "2020-01-01", null))[0];
+  const enlace = (await f.almacen.brutosEnlace(JOHN))[0];
+  f.almacen.publicaciones = () => Promise.resolve(Array.from({ length: 100 }, () => una));
+  f.almacen.brutosEnlace = () => Promise.resolve(Array.from({ length: 100 }, () => enlace));
+  assert((await textoDe("versiones")).includes("días: las 100 últimas publicaciones"));
+  assert((await textoDe("brutos")).includes(": los 100 últimos enlaces de brutos"));
+});
+
 Deno.test("versiones: el admin ve todos los encargos hechos y los ids de versiones de su resultado", async () => {
   const f = almacenFalso();
   const h = crearManejador({ almacen: f.almacen });

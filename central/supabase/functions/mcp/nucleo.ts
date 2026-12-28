@@ -113,13 +113,13 @@ export interface Almacen {
   metricas(cliente: string, desde: string, hasta: string): Promise<FilaMetrica[]>;
   /** Clippers del cliente (persona_id, nombre, en_prueba); `responsable` = solo los de ese admin de clippers. */
   clippers(cliente: string, responsable: string | null): Promise<Clipper[]>;
-  /** Publicaciones del cliente creadas desde `desde`, sin borrar; `personas` = solo las de esas personas. */
+  /** Publicaciones del cliente creadas desde `desde`, sin borrar (las TOPE_ULTIMAS últimas); `personas` = solo las de esas personas. */
   publicaciones(cliente: string, desde: string, personas: string[] | null): Promise<FilaPublicacion[]>;
   /** Un encargo por id (sin borrar), o null. */
   encargo(id: string): Promise<EncargoVisto | null>;
   /** Encargos del cliente desde `desde` (los últimos 50); `persona` = solo los que pidió o ejecuta. */
   encargos(cliente: string, desde: string, persona: string | null): Promise<EncargoVisto[]>;
-  /** Enlaces de brutos compartidos en el cliente (bruto_enlace). */
+  /** Enlaces de brutos compartidos en el cliente (bruto_enlace): los TOPE_ULTIMAS últimos. */
   brutosEnlace(cliente: string): Promise<Record<string, unknown>[]>;
   /** Encargos `crear_versiones` hechos desde `desde`; `soloPersona` = solo los que pidió o ejecuta esa persona. */
   encargosVersiones(cliente: string, desde: string, soloPersona: string | null): Promise<EncargoHecho[]>;
@@ -136,6 +136,8 @@ export const LIMITE_POR_MINUTO = 60;
 export const LIMITE_FALLOS_POR_MINUTO = 10;
 /** El motor de versiones hace siempre 5 (app/src/lib/central/encargos.ts, VERSIONES_DEL_MOTOR). */
 export const VERSIONES_DEL_MOTOR = 5;
+/** F7-53: cuántas publicaciones y enlaces de brutos se leen como mucho, los más nuevos. Al llegar, se dice: puede haber más. */
+export const TOPE_ULTIMAS = 100;
 const VERSIONES_MCP = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 
 type Json = Record<string, unknown>;
@@ -467,7 +469,7 @@ async function ejecutar(ctx: Contexto, nombre: string, a: Json): Promise<Resulta
       ];
       return {
         datos: { cliente_id: c.id, cliente: c.nombre, dias, publicaciones, encargos_versiones: encargos, aviso: AVISO_VERSIONES },
-        texto: `${c.nombre} · últimos ${dias} días: ${publicaciones.length} publicaciones y ${encargos.length} encargos de versiones hechos.${lineas.length ? `\n${lineas.join("\n")}` : ""}\n${AVISO_VERSIONES}`,
+        texto: `${c.nombre} · últimos ${dias} días: ${publicaciones.length < TOPE_ULTIMAS ? publicaciones.length : `las ${TOPE_ULTIMAS} últimas`} publicaciones y ${encargos.length} encargos de versiones hechos.${lineas.length ? `\n${lineas.join("\n")}` : ""}\n${AVISO_VERSIONES}`,
         resultado: "ok",
       };
     }
@@ -518,7 +520,7 @@ async function ejecutar(ctx: Contexto, nombre: string, a: Json): Promise<Resulta
         .map((e) => ({ bruto: e.datos.bruto as string, encargo_id: e.id, estado: e.estado, ejecuta: e.ejecuta, creado_en: e.creado_en }));
       return {
         datos: { cliente_id: c.id, enlaces, encargos: pedidos, aviso: AVISO_BRUTOS },
-        texto: `${c.nombre}: ${enlaces.length} enlaces de brutos compartidos y ${pedidos.length} brutos pedidos en encargos (${dias} días).${pedidos.length ? `\n${pedidos.map((p) => `«${p.bruto}» · ${p.estado} · encargo ${p.encargo_id}`).join("\n")}` : ""}\n${AVISO_BRUTOS}`,
+        texto: `${c.nombre}: ${enlaces.length < TOPE_ULTIMAS ? enlaces.length : `los ${TOPE_ULTIMAS} últimos`} enlaces de brutos compartidos y ${pedidos.length} brutos pedidos en encargos (${dias} días).${pedidos.length ? `\n${pedidos.map((p) => `«${p.bruto}» · ${p.estado} · encargo ${p.encargo_id}`).join("\n")}` : ""}\n${AVISO_BRUTOS}`,
         resultado: "ok",
       };
     }

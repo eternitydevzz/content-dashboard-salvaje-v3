@@ -1,5 +1,6 @@
 // Almacén de la función mcp contra PostgREST del central, con la clave de servicio (sin supabase-js: nada que bajar).
 // La clave de servicio salta la RLS: el alcance de cada lectura lo pone nucleo.ts con el rol de la persona de la clave.
+import { TOPE_ULTIMAS } from "./nucleo.ts";
 import type { Actividad, Almacen, ClaveUsada, Cuenta, EncargoHecho, EncargoNuevo, EncargoVisto, FilaMetrica, FilaPublicacion } from "./nucleo.ts";
 
 const POR_PAGINA = 1000;
@@ -61,7 +62,7 @@ export function almacenRest(o: OpcionesRest): Almacen {
         ...(personas ? { persona_id: `in.(${personas.join(",")})` } : {}),
         select: "id,version_id,cuenta_social_id,persona_id,tipo,estado,publicada_en,creado_en",
         order: "creado_en.desc",
-        limit: "100",
+        limit: String(TOPE_ULTIMAS),
       });
       return filas.map(({ id, ...p }) => ({ publicacion_id: id, ...p }));
     },
@@ -101,7 +102,7 @@ export function almacenRest(o: OpcionesRest): Almacen {
         order: "creado_en.desc",
         limit: "50",
       }),
-    brutosEnlace: (cliente) => leer("bruto_enlace", { cliente_id: `eq.${cliente}`, select: "id,persona_id,url,titulo,creado_en", order: "creado_en.desc", limit: "100" }),
+    brutosEnlace: (cliente) => leer("bruto_enlace", { cliente_id: `eq.${cliente}`, select: "id,persona_id,url,titulo,creado_en", order: "creado_en.desc", limit: String(TOPE_ULTIMAS) }),
     cuentas: (cliente, soloClipper) =>
       leer<Cuenta>("cuenta_social", {
         cliente_id: `eq.${cliente}`,
