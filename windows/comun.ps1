@@ -127,6 +127,9 @@ function Get-PythonMotores {
 # Versión de HyperFrames que fijan los motores (la misma que VERSION_HYPERFRAMES en app/src/lib/requisitos.ts).
 $Script:VersionHyperframes = '0.10.10'
 $Script:NodeMinimo = '22.18'
+# El mínimo de numpy 2.5 (motores\requirements.txt), y la versión con la que se probaron los paquetes.
+$Script:PythonMinimo = '3.12'
+$Script:PythonProbado = '3.14'
 $Script:ModeloWhisper = 'ggml-small.bin'
 $Script:YuNet = 'face_detection_yunet_2026may.onnx'
 $Script:InstaladorClaude = 'irm https://claude.ai/install.ps1 | iex'
@@ -196,7 +199,7 @@ $Script:Requisitos = @(
      ComoInstalar = 'viene con ffmpeg (misma descarga: winget install Gyan.FFmpeg)' }
   @{ Id = 'python'; Nombre = 'Python y los paquetes de los motores'
      Hay = { Test-PaquetesPython }
-     ComoInstalar = 'instala Python 3 de https://www.python.org/downloads/windows/ (marca «Add python.exe to PATH») y vuelve a abrir «Instalar Maestria Clips.cmd»: prepara .venv con motores\requirements.txt' }
+     ComoInstalar = "instala Python $($Script:PythonMinimo) o más (mejor $($Script:PythonProbado)) de https://www.python.org/downloads/windows/ (marca «Add python.exe to PATH») y vuelve a abrir «Instalar Maestria Clips.cmd»: prepara .venv con motores\requirements.txt" }
   @{ Id = 'whisper'; Nombre = 'whisper-cli y su modelo'
      Hay = { (Test-Programa 'whisper-cli') -and (Test-ModeloWhisper (Get-CarpetaDatos)) }
      ComoInstalar = 'descarga whisper-bin-x64.zip de https://github.com/ggml-org/whisper.cpp/releases, descomprímelo y añade la carpeta al PATH; el modelo lo descarga «Instalar Maestria Clips.cmd»' }
@@ -225,6 +228,16 @@ $Script:Requisitos = @(
      Hay = { Test-YuNet (Get-CarpetaDatos) }
      ComoInstalar = 'abre «Instalar Maestria Clips.cmd» y acepta la descarga (sin él, el recorte vertical solo centra)' }
 )
+
+# Versión de un Python (por ejemplo 3.14.1), o $null si no está o no contesta.
+function Get-VersionPython([string]$Programa, [string[]]$Argumentos = @()) {
+  $salida = Get-SalidaPrograma $Programa ($Argumentos + @('--version'))
+  if ($salida -match 'Python (\d+\.\d+(\.\d+)?)') { return [version]$Matches[1] }
+  return $null
+}
+function Test-PythonVale($Version) {
+  return [bool]($Version -and ($Version -ge [version]$Script:PythonMinimo))
+}
 
 function Test-NodeVersion {
   $v = (Get-SalidaPrograma 'node' @('--version')).Trim().TrimStart('v')

@@ -90,21 +90,33 @@ try {
   }
 
   # 2. Python de los motores en .venv\ (dentro de la carpeta de la app). Se crea con el lanzador py (Python 3.14 si
-  #    está, la versión con la que se probaron los paquetes) o con el python que haya. El alias de la Tienda de
-  #    Microsoft (WindowsApps\python.exe) no sirve: abre la Tienda.
+  #    está, la versión con la que se probaron los paquetes) o con el python que haya, si llega a la versión mínima: con
+  #    uno más viejo pip no encuentra numpy (F7-49). El alias de la Tienda de Microsoft (WindowsApps\python.exe) no
+  #    sirve: abre la Tienda.
   if (Test-PaquetesPython) {
-    Write-Host "  [ok] paquetes de Python de los motores ($(Get-PythonMotores))"
+    Write-Host "  [ok] paquetes de Python de los motores ($(Get-PythonMotores), Python $(Get-VersionPython (Get-PythonMotores)))"
   } else {
     Write-Host '  · faltan los paquetes de Python de los motores (se instalan en .venv\, dentro de la carpeta de la app)'
     $base = $null
-    if ((Test-Programa 'py') -and (Get-SalidaPrograma 'py' @('-3.14', '--version'))) { $base = @('py', '-3.14') }
-    elseif ((Test-Programa 'py') -and (Get-SalidaPrograma 'py' @('-3', '--version'))) { $base = @('py', '-3') }
-    else {
-      $python = Get-Command 'python' -ErrorAction SilentlyContinue
-      if ($python -and $python.Source -notmatch 'WindowsApps' -and (Get-SalidaPrograma 'python' @('--version'))) { $base = @('python') }
+    $vieja = $null
+    foreach ($orden in @("py -$($Script:PythonProbado)", 'py -3', 'python')) {
+      $partes = @($orden -split ' ')
+      if ($orden -eq 'python') {
+        $python = Get-Command 'python' -ErrorAction SilentlyContinue
+        if (-not $python -or $python.Source -match 'WindowsApps') { continue }
+      }
+      $v = Get-VersionPython $partes[0] @($partes | Select-Object -Skip 1)
+      if (Test-PythonVale $v) { $base = $partes; Write-Host "  [ok] Python $v"; break }
+      if ($v) { $vieja = $v }
     }
-    if (-not $base -and -not $Simular) {
-      $r = $Script:Requisitos | Where-Object { $_.Id -eq 'python' }
+    # Un .venv hecho con un Python viejo no se arregla instalando otro: hay que volver a crearlo.
+    $vVenv = Get-VersionPython $Script:PythonVenv
+    $r = $Script:Requisitos | Where-Object { $_.Id -eq 'python' }
+    if ($vVenv -and -not (Test-PythonVale $vVenv)) {
+      Write-Host "  [falta] la carpeta $($Script:Venv) está hecha con Python $vVenv y hace falta $($Script:PythonMinimo) o más -> borra esa carpeta y vuelve a abrir «Instalar Maestria Clips.cmd»"; $faltan = $true
+    } elseif (-not $base -and $vieja) {
+      Write-Host "  [falta] tienes Python $vieja y hace falta $($Script:PythonMinimo) o más -> $($r.ComoInstalar)"; $faltan = $true
+    } elseif (-not $base -and -not $Simular) {
       Write-Host "    (no instalados: primero hace falta Python) -> $($r.ComoInstalar)"; $faltan = $true
     } else {
       if (-not $base) { $base = @('py', '-3') }

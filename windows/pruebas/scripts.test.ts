@@ -151,6 +151,21 @@ describe('windows/*.ps1: forma', () => {
   });
 });
 
+describe('F7-49: versión de Python', () => {
+  it('comun.ps1 fija el mínimo y el instalador lo mira en cada Python (y en .venv) antes de usarlo, y dice cuál hay', () => {
+    const comun = leer('comun.ps1');
+    expect(comun).toContain("$Script:PythonMinimo = '3.12'");
+    // La probada es la misma que dice motores/requirements.txt.
+    const probada = /con Python (3\.\d+)/.exec(readFileSync(path.join(REPO, 'motores', 'requirements.txt'), 'utf8'))?.[1];
+    expect(comun).toContain(`$Script:PythonProbado = '${probada}'`);
+    const instalar = leer('instalar.ps1');
+    expect(instalar).toMatch(/if \(Test-PythonVale \$v\) \{ \$base = \$partes;/);
+    expect(instalar).toContain('tienes Python $vieja y hace falta $($Script:PythonMinimo) o más');
+    expect(instalar).toContain('está hecha con Python $vVenv');
+    expect(instalar.indexOf('Test-PythonVale $v)')).toBeLessThan(instalar.indexOf("@('-m', 'venv'"));
+  });
+});
+
 describe('datos y registros en %LOCALAPPDATA%', () => {
   it('comun.ps1 pone la carpeta propia en %LOCALAPPDATA%\\MaestriaClips con datos y registros dentro', () => {
     const comun = leer('comun.ps1');
