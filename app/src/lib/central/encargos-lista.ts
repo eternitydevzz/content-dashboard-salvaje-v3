@@ -19,9 +19,16 @@ export interface EncargoVisto {
   /** F7-4: lo que avisó la app que lo hizo (límites de texto, de vídeo…), y lo mismo en inglés. */
   avisos: string[];
   avisos_en: string[];
+  /** F7-48: es mío y lleva más de COLGADO_MS en curso (la app se cerró a mitad): se puede marcar fallido a mano. */
+  colgado: boolean;
   creado_en: string;
   actualizado_en: string;
 }
+
+/** Un encargo en curso no se reintenta solo (podría publicarse dos veces); pasado este rato se da por colgado. */
+const COLGADO_MS = 60 * 60_000;
+export const estaColgado = (e: { estado: string; ejecuta: string; actualizado_en: string | null; creado_en: string }, persona_id: string, ahora: number = Date.now()) =>
+  e.estado === "en_curso" && e.ejecuta === persona_id && ahora - Date.parse(e.actualizado_en ?? e.creado_en) > COLGADO_MS;
 
 /** Cuántos se enseñan como mucho (los más nuevos). */
 export const MAX_ENCARGOS = 50;
@@ -76,6 +83,7 @@ export async function encargosDelCliente(token: string, persona_id: string, clie
       motivo,
       avisos: textos(f.resultado?.avisos),
       avisos_en: textos(f.resultado?.avisos_en),
+      colgado: estaColgado(f, persona_id),
       creado_en: f.creado_en,
       actualizado_en: f.actualizado_en ?? f.creado_en,
     };

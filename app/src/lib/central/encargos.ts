@@ -18,7 +18,10 @@ import { editarConEstilo } from "../editar-con-estilo";
 import type { Cola } from "../cola";
 import { crearClienteCentral } from "./cliente";
 import { personaDelToken } from "./clientes";
+import { estaColgado } from "./encargos-lista";
+import { errorDeCentral } from "./revision";
 import type { EncargoCentral } from "./tipos";
+import type { Json } from "./tipos-db";
 
 type Resultado = { estado: "hecho" | "fallido"; resultado: Record<string, unknown> };
 
@@ -416,6 +419,27 @@ async function reenviarResultados(db: Database.Database, central: ReturnType<typ
     }
   }
   return true;
+}
+
+/**
+ * F7-48: marca fallido a mano un encargo propio colgado (en curso desde hace más de una hora: la app se cerró a mitad).
+ * La RLS (encargo_estado) solo deja cambiarlo a quien lo ejecuta. Si esta app sí lo acabó, manda su resultado de verdad.
+ * Si aún lo estuviera haciendo, al terminar guarda el suyo encima.
+ */
+export async function marcarEncargoFallido(db: Database.Database, token: string, yo: string, id: string): Promise<{ estado: Resultado["estado"] }> {
+  const central = crearClienteCentral(token);
+  const { data, error } = await central.from("encargo").select("id, estado, ejecuta, actualizado_en, creado_en").eq("id", id).is("eliminado_en", null).maybeSingle();
+  if (error) throw errorDeCentral(error);
+  if (!data || !estaColgado(data, yo)) {
+    throw new ErrorApiLocal("encargo_no_colgado", "Ese encargo ya no está colgado o no es tuyo: solo se marca fallido uno tuyo que lleve más de una hora en curso.", 409, {
+      mensaje_en: "That task is no longer stuck or isn't yours: only one of yours that has been in progress for over an hour can be marked as failed.",
+    });
+  }
+  const r = resultadosPendientes.get(id) ?? resultadoDeLogs(db, id) ?? fallido("Marcado como fallido a mano: la app se cerró antes de terminarlo.", "marcado_a_mano");
+  const u = await central.from("encargo").update({ estado: r.estado, resultado: r.resultado as Json, actualizado_en: ahoraIso() }).eq("id", id).eq("estado", "en_curso");
+  if (u.error) throw errorDeCentral(u.error);
+  resultadosPendientes.delete(id);
+  return { estado: r.estado };
 }
 
 /** Toma los encargos pendientes de la persona del token y los hace uno a uno. Devuelve cuántos ha atendido. */

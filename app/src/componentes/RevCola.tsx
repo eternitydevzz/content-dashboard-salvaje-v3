@@ -145,7 +145,22 @@ export function ListaMisEnvios({ envios, ahora }: { envios: EnvioVisto[]; ahora:
 
 const CHIP_ENCARGO = { pendiente: "aviso", en_curso: "morado", hecho: "ok", fallido: "mal" } as const;
 
-export function ListaEncargos({ encargos, ahora }: { encargos: EncargoVisto[]; ahora: number }) {
+/** F7-48: un encargo mío que se quedó a medias. Se confirma: puede que el vídeo sí llegara a publicarse. */
+function MarcarFallido({ alMarcar }: { alMarcar: () => Promise<void> }) {
+  const { t } = useIdioma();
+  const [seguro, setSeguro] = useState(false);
+  const [enviando, setEnviando] = useState(false);
+  if (!seguro) return <button type="button" className="btn btn-borde btn-peq mt-1.5" onClick={() => setSeguro(true)}>{t("v2.f4a.encargo_marcar")}</button>;
+  return (
+    <div role="alertdialog" aria-label={t("v2.f4a.encargo_marcar")} className="aviso-caja mt-1.5 flex flex-wrap items-center gap-2">
+      <span className="min-w-0 flex-1 basis-[200px]">{t("v2.f4a.encargo_marcar_seguro")}</span>
+      <button type="button" className="btn btn-peligro btn-peq" disabled={enviando} onClick={async () => { setEnviando(true); await alMarcar(); setEnviando(false); setSeguro(false); }}>{t("v2.f4a.encargo_marcar_si")}</button>
+      <button type="button" className="btn btn-borde btn-peq" autoFocus disabled={enviando} onClick={() => setSeguro(false)}>{t("v2.f4a.cancelar")}</button>
+    </div>
+  );
+}
+
+export function ListaEncargos({ encargos, ahora, alMarcarFallido }: { encargos: EncargoVisto[]; ahora: number; alMarcarFallido: (id: string) => Promise<void> }) {
   const { t, idioma } = useIdioma();
   if (!encargos.length) return <p className="sub">{t("v2.f4a.encargos_vacio")}</p>;
   return (
@@ -160,6 +175,7 @@ export function ListaEncargos({ encargos, ahora }: { encargos: EncargoVisto[]; a
               {e.estado === "fallido" && e.motivo && <p className="s">{t("v2.f4a.encargo_motivo", { texto: e.motivo })}</p>}
               {e.avisos.map((a, i) => <p key={a} className="s">{t("v2.f4a.encargo_aviso", { texto: enIdioma(a, e.avisos_en[i], idioma) })}</p>)}
               <p className="xs">{esperando ? t("v2.f4a.encargo_esperando", { t: haceCuanto(e.creado_en, ahora) }) : t("v2.f4a.hace", { t: haceCuanto(e.actualizado_en, ahora) })}</p>
+              {e.colgado && <MarcarFallido alMarcar={() => alMarcarFallido(e.id)} />}
             </div>
             <span className={`chip ${CHIP_ENCARGO[e.estado]}`}>{t(`v2.f4a.encargo_estado_${e.estado}`)}</span>
           </li>
@@ -215,6 +231,13 @@ export function RevCola() {
       ok: true,
       texto: accion === "cambios" ? t("v2.f4a.hecho_cambios", { quien }) : accion === "aprobar" ? t("v2.f4a.hecho_aprobar", { quien, n: r.datos.encargos ?? 0 }) : t("d7.publicar.rev_dado", { quien }),
     });
+    await cargar();
+  }
+
+  async function marcarFallido(id: string) {
+    setAviso(null);
+    const r = await llamar<{ estado: "hecho" | "fallido" }>(`/api/central/encargos/${encodeURIComponent(id)}/fallido`, { metodo: "POST" });
+    setAviso(r.error ? { ok: false, texto: r.error.mensaje || t("app.error_red") } : { ok: true, texto: t(r.datos.estado === "hecho" ? "v2.f4a.encargo_estaba_hecho" : "v2.f4a.encargo_marcado") });
     await cargar();
   }
 
@@ -276,7 +299,7 @@ export function RevCola() {
           </summary>
           <div>
             <p className="xs mb-3">{t("v2.f4a.encargos_sub")}</p>
-            {encargos ? <ListaEncargos encargos={encargos} ahora={ahora} /> : <EsqueletoFilas filas={2} />}
+            {encargos ? <ListaEncargos encargos={encargos} ahora={ahora} alMarcarFallido={marcarFallido} /> : <EsqueletoFilas filas={2} />}
           </div>
         </details>
       )}

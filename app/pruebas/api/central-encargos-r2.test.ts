@@ -1,19 +1,22 @@
 // R2 · lista de encargos (V2-FR-052) y los dos enlaces de Revisión (V2-FR-030), con el doble del central (sin RLS: la
 // RLS `encargo_leer` y `persona_leer` las prueba central/). Aquí: lo que la app lee, ordena y enseña.
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { prepararApp, peticion, cookieDe } from "../ayuda";
+import { prepararApp, peticion, cookieDe, params } from "../ayuda";
 import { DobleCentral, MATEO, ANA, ID_JOHN, ID_CRIS, activarModoCentral, desactivarModoCentral } from "../doble-central";
+import { registrarActividad } from "@/lib/registro";
 import * as sesion from "@/app/api/sesion/route";
 import * as encargos from "@/app/api/central/encargos/route";
+import * as fallido from "@/app/api/central/encargos/[id]/fallido/route";
 import * as revision from "@/app/api/central/revision/route";
 
 const PACHECO = { id: "6b1d2a3c-0000-4000-8000-00000000000d", email: "pacheco@prueba.local", contrasena: "prueba-1234" };
 const CUENTA = "01JCUENTAJOHNMATEO0000000";
 
 let doble: DobleCentral;
+let db: ReturnType<typeof prepararApp>["db"];
 
 beforeEach(() => {
-  prepararApp();
+  ({ db } = prepararApp());
   activarModoCentral();
   doble = new DobleCentral().instalar();
   for (const u of [MATEO, ANA, PACHECO]) doble.usuario(u);
@@ -41,6 +44,44 @@ async function entrar(u: { email: string; contrasena: string }): Promise<string>
 function encargo(id: string, f: Record<string, unknown>) {
   doble.poner("encargo", { id, cliente_id: ID_JOHN, pedido_por: PACHECO.id, ejecuta: MATEO.id, tipo: "publicar", datos: {}, estado: "pendiente", resultado: null, creado_en: "2026-12-16T10:00:00Z", actualizado_en: "2026-12-16T10:00:00Z", eliminado_en: null, ...f });
 }
+
+describe("F7-48 · POST /api/central/encargos/:id/fallido", () => {
+  const hace = (min: number) => new Date(Date.now() - min * 60_000).toISOString();
+  const marcar = async (u: { email: string; contrasena: string }, id: string) => fallido.POST(peticion("POST", `/api/central/encargos/${id}/fallido`, { cookie: await entrar(u) }), params({ id }));
+
+  it("quien lo ejecuta marca fallido el que lleva más de una hora en curso, y la lista lo dice antes y después", async () => {
+    encargo("E1", { estado: "en_curso", actualizado_en: hace(61) });
+    encargo("E2", { estado: "en_curso", actualizado_en: hace(59) });
+    const colgados = async (u: typeof PACHECO) =>
+      (await (await encargos.GET(peticion("GET", "/api/central/encargos", { cookie: await entrar(u) }))).json()).encargos.filter((e: { colgado: boolean }) => e.colgado).map((e: { id: string }) => e.id);
+    expect(await colgados(MATEO)).toEqual(["E1"]);
+    expect(await colgados(PACHECO)).toEqual([]); // la RLS del central solo deja cambiarlo a quien lo ejecuta
+    const r = await marcar(MATEO, "E1");
+    expect([r.status, await r.json()]).toEqual([200, { estado: "fallido" }]);
+    expect(doble.tabla("encargo").get("E1")).toMatchObject({ estado: "fallido", resultado: { codigo: "marcado_a_mano" } });
+    expect(await colgados(MATEO)).toEqual([]);
+  });
+
+  it("no toca el que aún está en marcha, el ya hecho, el de otra persona ni uno que no existe (409)", async () => {
+    encargo("E1", { estado: "en_curso", actualizado_en: hace(5) });
+    encargo("E2", { estado: "hecho", actualizado_en: hace(300) });
+    encargo("E3", { estado: "en_curso", ejecuta: ANA.id, actualizado_en: hace(300) });
+    for (const id of ["E1", "E2", "E3", "NO"]) {
+      const r = await marcar(MATEO, id);
+      expect(r.status, id).toBe(409);
+      expect((await r.json()).error.codigo, id).toBe("encargo_no_colgado");
+    }
+    expect(["E1", "E2", "E3"].map((id) => doble.tabla("encargo").get(id)!.estado)).toEqual(["en_curso", "hecho", "en_curso"]);
+  });
+
+  it("si esta app sí lo terminó (está en Logs), guarda su resultado de verdad en vez de «fallido»", async () => {
+    encargo("E1", { estado: "en_curso", actualizado_en: hace(90) });
+    await entrar(MATEO);
+    registrarActividad(db, { marca_id: ID_JOHN, persona_id: MATEO.id, quien: "sistema", tipo: "encargo.publicar", donde: "encargo E1", resultado: "ok", nota: JSON.stringify({ estado: "hecho", resultado: { zernio_post_id: "z1" } }) });
+    expect(await (await marcar(MATEO, "E1")).json()).toEqual({ estado: "hecho" });
+    expect(doble.tabla("encargo").get("E1")).toMatchObject({ estado: "hecho", resultado: { zernio_post_id: "z1" } });
+  });
+});
 
 describe("GET /api/central/encargos", () => {
   it("del más nuevo al más antiguo, con tipo, para quién, quién lo pidió, estado y el motivo solo si falló", async () => {

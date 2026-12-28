@@ -61,11 +61,12 @@ const BASE: EncargoVisto = {
   motivo: null,
   avisos: [],
   avisos_en: [],
+  colgado: false,
   creado_en: "2026-12-15T09:00:00Z",
   actualizado_en: "2026-12-15T09:00:00Z",
 };
 const AHORA = Date.parse("2026-12-15T12:00:00Z");
-const lista = (encargos: EncargoVisto[]) => renderToStaticMarkup(createElement(ListaEncargos, { encargos, ahora: AHORA }));
+const lista = (encargos: EncargoVisto[]) => renderToStaticMarkup(createElement(ListaEncargos, { encargos, ahora: AHORA, alMarcarFallido: async () => undefined }));
 
 describe("ListaEncargos (V2-FR-052)", () => {
   it("pendiente: tipo, para quién, estado y cuánto lleva esperando", () => {
@@ -90,6 +91,11 @@ describe("ListaEncargos (V2-FR-052)", () => {
     expect(html).toContain(es["v2.f4a.encargo_estado_fallido"]);
     expect(html).toContain("Motivo: Esta versión no está en este equipo.");
     expect(lista([BASE])).not.toContain("Motivo:");
+  });
+
+  it("F7-48: «Marcar como fallido» solo en los colgados", () => {
+    expect(lista([{ ...BASE, estado: "en_curso", colgado: true }])).toContain(es["v2.f4a.encargo_marcar"]);
+    expect(lista([{ ...BASE, estado: "en_curso" }])).not.toContain(es["v2.f4a.encargo_marcar"]);
   });
 
   it("F7-4: enseña los avisos con los que se publicó", () => {
