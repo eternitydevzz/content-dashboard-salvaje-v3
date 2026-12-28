@@ -765,7 +765,10 @@ describe("generar, corregir, elegir, descripción, cerrar y zip", () => {
     expect((await ficha.PUT(pedir("PUT", "/x", { ficha: { cabecera: { titulo: "x" }, slides: [{ texto: "a" }] } }), params({ id: c.id }))).status).toBe(409);
     expect((await (await slide.GET(pedir("GET", "/x"), params({ id: c.id, n: "1" }))).headers.get("content-type"))).toBe("image/jpeg");
 
-    const z = await zip.GET(pedir("GET", "/x"), params({ id: c.id }));
+    // F7-8: sin ningún programa en el PATH (Windows no trae «zip»); abajo lo abre el unzip del sistema, que mira el CRC.
+    const PATH = process.env.PATH;
+    process.env.PATH = "";
+    const z = await zip.GET(pedir("GET", "/x"), params({ id: c.id })).finally(() => (process.env.PATH = PATH));
     expect(z.status).toBe(200);
     expect(z.headers.get("content-type")).toBe("application/zip");
     expect(z.headers.get("content-disposition")).toMatch(/attachment; filename="carrusel-.*\.zip"/);
@@ -773,6 +776,7 @@ describe("generar, corregir, elegir, descripción, cerrar y zip", () => {
     fs.writeFileSync(path.join(tmp, "c.zip"), Buffer.from(await z.arrayBuffer()));
     const lista = execFileSync("unzip", ["-Z1", path.join(tmp, "c.zip")], { encoding: "utf8" }).trim().split("\n").sort();
     expect(lista).toEqual(["1.jpg", "2.jpg", "3.jpg", "descripcion.txt", "variaciones.txt"]);
+    expect(execFileSync("unzip", ["-t", path.join(tmp, "c.zip")], { encoding: "utf8" })).toContain("No errors detected");
     expect(execFileSync("unzip", ["-p", path.join(tmp, "c.zip"), "variaciones.txt"], { encoding: "utf8" })).toContain("v5");
     expect(actividad("carrusel.cerrar")).toEqual(["ok"]);
     expect(actividad("carrusel.cerrar_vista_previa")).toEqual(["error 409", "ok"]);
