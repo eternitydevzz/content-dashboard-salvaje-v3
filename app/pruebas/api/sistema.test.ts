@@ -63,6 +63,12 @@ describe("sistema", () => {
     const mensaje = (await a.json()).error.mensaje;
     expect(mensaje).toMatch(/Actualizar Maestria Clips\.command/);
     expect(mensaje).not.toMatch(/actualizar\.sh/);
+    // F7-20: en Windows, el .cmd de la carpeta windows.
+    const real = process.platform;
+    Object.defineProperty(process, "platform", { value: "win32", configurable: true });
+    const w = await actualizar.POST(peticion("POST", "/api/sistema/actualizar", { cookie })).finally(() => Object.defineProperty(process, "platform", { value: real, configurable: true }));
+    const error = (await w.json()).error;
+    for (const m of [error.mensaje, error.mensaje_en]) expect(m).toMatch(/windows.*Actualizar Maestria Clips\.cmd/);
     // Una instalación nueva no trae estilos (dueño, 22-dic; antes, regla 48 y fase 5 del plan v2).
     expect((await (await estilos.GET(peticion("GET", "/api/estilos", { cookie }))).json()).estilos).toEqual([]);
     expect((await validar.POST(peticion("POST", "/api/estilos/NO/validar", { cookie }), params({ id: "NO" }))).status).toBe(404);

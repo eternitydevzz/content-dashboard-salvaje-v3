@@ -3,7 +3,11 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { traducir } from "@/i18n/textos";
+import { ProveedorIdioma } from "@/componentes/Idioma";
+import { InstruccionActualizar } from "@/componentes/GSistema";
 
 describe("instrucción de Actualizar en Sistema (H23)", () => {
   it("es y en mandan al doble clic en «Actualizar Maestria Clips.command», no a mac/actualizar.sh", () => {
@@ -18,5 +22,13 @@ describe("instrucción de Actualizar en Sistema (H23)", () => {
     const sistema = fs.readFileSync(path.resolve(__dirname, "../../src/componentes/GSistema.tsx"), "utf8");
     expect(sistema).not.toMatch(/zsh mac\/actualizar\.sh/);
     expect(sistema).toContain("Actualizar Maestria Clips.command");
+  });
+
+  it("F7-20: en Windows manda al .cmd de la carpeta windows, sin hablar de Mac", () => {
+    const html = (windows: boolean) => renderToStaticMarkup(createElement(ProveedorIdioma, null, createElement(InstruccionActualizar, { windows })));
+    expect(html(true)).toContain("windows\\Actualizar Maestria Clips.cmd");
+    expect(html(true)).not.toMatch(/\.command|carpeta mac|mac\//);
+    expect(html(false)).toContain("mac/Actualizar Maestria Clips.command");
+    expect(traducir("en", "g.sis_actualizar_instruccion_win")).toMatch(/windows folder.*Actualizar Maestria Clips\.cmd/);
   });
 });

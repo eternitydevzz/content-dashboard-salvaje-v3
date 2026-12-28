@@ -75,14 +75,22 @@ function Estado() {
           </button>
         </div>
         {resultado === "instruccion" && (
-          <div role="status" className="aviso-caja info flex flex-col gap-2">
-            <span>{t("g.sis_actualizar_instruccion")}</span>
-            <code className="codigo w-full">mac/Actualizar Maestria Clips.command</code>
-          </div>
+          <InstruccionActualizar windows={s.carga.cargando ? false : s.carga.datos?.plataforma === "win32"} />
         )}
         {resultado === "hecho" && <p role="status" className="aviso-caja info">{t("g.sis_actualizar_hecho")}</p>}
         {resultado === "fallo" && <p role="alert" className="aviso-caja">{t("g.sis_actualizar_fallo")}</p>}
       </div>
+    </div>
+  );
+}
+
+/** Cómo se actualiza con doble clic, según el sistema donde corre la app (F7-20). */
+export function InstruccionActualizar({ windows }: { windows: boolean }) {
+  const { t } = useIdioma();
+  return (
+    <div role="status" className="aviso-caja info flex flex-col gap-2">
+      <span>{t(windows ? "g.sis_actualizar_instruccion_win" : "g.sis_actualizar_instruccion")}</span>
+      <code className="codigo w-full">{windows ? "windows\\Actualizar Maestria Clips.cmd" : "mac/Actualizar Maestria Clips.command"}</code>
     </div>
   );
 }
