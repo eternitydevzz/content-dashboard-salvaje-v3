@@ -676,6 +676,8 @@ const es = {
   "g.cla_sub": "Cada clave deja que el comando mclips o Claude Code (por MCP) usen la app en tu nombre. Crea una por programa y revócala si ya no la usas.",
   "g.cla_mcp_titulo": "Conectar Claude Code (MCP)",
   "g.cla_mcp_ayuda": "Pégalo en Terminal cambiando PEGA_AQUI_TU_CLAVE por tu clave y la ruta por la de tu carpeta (truco: arrastra el archivo mcp.ts de la carpeta cli a la ventana de Terminal).",
+  "g.cla_mcp_ayuda_win": "Pégalo en PowerShell cambiando PEGA_AQUI_TU_CLAVE por tu clave y la ruta por la de tu carpeta (truco: en la carpeta cli, Mayús + clic derecho en mcp.ts → «Copiar como ruta de acceso»).",
+  "g.cla_mcp_ayuda_nueva_win": "Ya lleva tu clave: pégalo en PowerShell cambiando solo la ruta por la de tu carpeta (truco: en la carpeta cli, Mayús + clic derecho en mcp.ts → «Copiar como ruta de acceso»).",
   "g.cla_mcp_ayuda_nueva": "Ya lleva tu clave: pégalo en Terminal cambiando solo la ruta por la de tu carpeta (truco: arrastra el archivo mcp.ts de la carpeta cli a la ventana de Terminal).",
   "g.cla_nombre": "Nombre de la clave",
   "g.cla_crear": "Crear clave",
@@ -712,6 +714,7 @@ const es = {
   "g.lim_no_borrados": "{n} no se pudieron borrar: el disco no lo permitió. Siguen ahí y puedes volver a intentarlo; el motivo está en Logs → Errores.",
   "g.lim_fallo": "No se pudo limpiar: {mensaje}",
   "g.lim_mover_titulo": "Mover los datos a otro disco",
+  "g.lim_mover_sub_win": "Cierra la app, abre PowerShell en la carpeta de Maestria Clips y pega estas líneas, cambiando D:\\Maestria datos por una carpeta vacía o que no exista. Copia los datos y, solo si la copia sale bien, la app usará la carpeta nueva; el original no se borra.",
   "g.lim_mover_sub": "Cierra la app y ejecuta este comando en Terminal, con la carpeta de destino. Copia y comprueba los datos; el original no se borra.",
   // ── Fin zona G ──
   // ── Zona P (agente 3, contenido y publicar): Ganadores, Teleprompter, Publicar. Solo claves «p.» y sus «nav.». ──
@@ -2825,6 +2828,8 @@ const en: Record<Claves, string> = {
   "g.cla_sub": "Each key lets the mclips command or Claude Code (over MCP) use the app on your behalf. Create one per program and revoke it when you no longer use it.",
   "g.cla_mcp_titulo": "Connect Claude Code (MCP)",
   "g.cla_mcp_ayuda": "Paste it in Terminal, replacing PEGA_AQUI_TU_CLAVE with your key and the path with your folder's (tip: drag the mcp.ts file from the cli folder onto the Terminal window).",
+  "g.cla_mcp_ayuda_win": "Paste it in PowerShell, replacing PEGA_AQUI_TU_CLAVE with your key and the path with your folder's (tip: in the cli folder, Shift + right-click mcp.ts → “Copy as path”).",
+  "g.cla_mcp_ayuda_nueva_win": "It already has your key: paste it in PowerShell and only change the path to your folder's (tip: in the cli folder, Shift + right-click mcp.ts → “Copy as path”).",
   "g.cla_mcp_ayuda_nueva": "It already has your key: paste it in Terminal and only change the path to your folder's (tip: drag the mcp.ts file from the cli folder onto the Terminal window).",
   "g.cla_nombre": "Key name",
   "g.cla_crear": "Create key",
@@ -2861,6 +2866,7 @@ const en: Record<Claves, string> = {
   "g.lim_no_borrados": "{n} could not be deleted: the disk did not allow it. They are still there and you can try again; the reason is in Logs → Errors.",
   "g.lim_fallo": "Couldn't clean up: {mensaje}",
   "g.lim_mover_titulo": "Move the data to another disk",
+  "g.lim_mover_sub_win": "Close the app, open PowerShell in the Maestria Clips folder and paste these lines, replacing D:\\Maestria datos with a folder that is empty or does not exist. It copies the data and, only if the copy goes well, the app will use the new folder; the original is not deleted.",
   "g.lim_mover_sub": "Close the app and run this command in Terminal with the destination folder. It copies and checks the data; the original is not deleted.",
   // ── Fin zona G ──
   // ── Zona P (agente 3, contenido y publicar): Ganadores, Teleprompter, Publicar. Only keys «p.» and their «nav.». ──

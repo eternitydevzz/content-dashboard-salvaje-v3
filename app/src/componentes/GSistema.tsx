@@ -34,9 +34,8 @@ function Fila({ nombre, children }: { nombre: string; children: React.ReactNode 
   );
 }
 
-function Estado() {
+function Estado({ s }: { s: ReturnType<typeof useCarga<Sistema>> }) {
   const { t } = useIdioma();
-  const s = useCarga<Sistema>("/api/sistema");
   const [actualizando, setActualizando] = useState(false);
   const [resultado, setResultado] = useState<"hecho" | "instruccion" | "fallo" | null>(null);
 
@@ -75,7 +74,7 @@ function Estado() {
           </button>
         </div>
         {resultado === "instruccion" && (
-          <InstruccionActualizar windows={s.carga.cargando ? false : s.carga.datos?.plataforma === "win32"} />
+          <InstruccionActualizar windows={!s.carga.cargando && s.carga.datos?.plataforma === "win32"} />
         )}
         {resultado === "hecho" && <p role="status" className="aviso-caja info">{t("g.sis_actualizar_hecho")}</p>}
         {resultado === "fallo" && <p role="alert" className="aviso-caja">{t("g.sis_actualizar_fallo")}</p>}
@@ -140,7 +139,7 @@ export function textoFalloLimpieza(e: { codigo: string; mensaje: string }, t: (c
 }
 
 /** B7 · «Limpiar lo publicado» (regla 21): vista previa con la lista y confirmación con el token. Nunca borra sin confirmar. */
-function LimpiarPublicado({ alLimpiar }: { alLimpiar: () => void }) {
+function LimpiarPublicado({ alLimpiar, sistema }: { alLimpiar: () => void; sistema?: Sistema }) {
   const { t, idioma } = useIdioma();
   const [vista, setVista] = useState<VistaLimpieza | null>(null);
   const [ocupado, setOcupado] = useState<"viendo" | "borrando" | null>(null);
@@ -211,31 +210,53 @@ function LimpiarPublicado({ alLimpiar }: { alLimpiar: () => void }) {
       {/* F7-23: lo que el disco no dejó borrar se dice aparte; no cuenta como borrado. */}
       {hecho && (hecho.no_borrados ?? 0) > 0 && <p role="alert" className="aviso-caja">{t("g.lim_no_borrados", { n: String(hecho.no_borrados) })}</p>}
       {fallo && <p role="alert" className="aviso-caja [overflow-wrap:anywhere]">{fallo}</p>}
-      <h3 className="titulo-seccion mt-3 border-t border-[var(--borde)] pt-4">{t("g.lim_mover_titulo")}</h3>
-      <p className="sub">{t("g.lim_mover_sub")}</p>
-      <code className="codigo">zsh mac/mover-datos.sh &quot;/Volumes/…/Maestria datos&quot;</code>
+      <MoverDatos windows={sistema?.plataforma === "win32"} origen={sistema?.carpeta_datos ?? ""} />
     </div>
+  );
+}
+
+/** F7-44: en Windows no hay mover-datos.sh. Se copia con robocopy (menos de 8 es que salió bien) y, solo entonces, se
+ *  apunta la carpeta nueva en .mclips-datos, donde la leen los scripts de windows/ (comun.ps1, Get-CarpetaDatos). */
+export function comandoMoverDatos(windows: boolean, origen: string): string {
+  if (!windows) return 'zsh mac/mover-datos.sh "/Volumes/…/Maestria datos"';
+  const ps = (ruta: string) => `'${ruta.replaceAll("'", "''")}'`;
+  return [
+    `$destino = ${ps("D:\\Maestria datos")}`,
+    `robocopy ${ps(origen)} $destino /E`,
+    "if ($LASTEXITCODE -lt 8) { Set-Content -LiteralPath .mclips-datos -Value $destino -Encoding UTF8 }",
+  ].join("\n");
+}
+
+export function MoverDatos({ windows, origen }: { windows: boolean; origen: string }) {
+  const { t } = useIdioma();
+  return (
+    <>
+      <h3 className="titulo-seccion mt-3 border-t border-[var(--borde)] pt-4">{t("g.lim_mover_titulo")}</h3>
+      <p className="sub">{t(windows ? "g.lim_mover_sub_win" : "g.lim_mover_sub")}</p>
+      <code className={`codigo${windows ? " block whitespace-pre-wrap [overflow-wrap:anywhere]" : ""}`}>{comandoMoverDatos(windows, origen)}</code>
+    </>
   );
 }
 
 /** §6.10: el `claude mcp add` del MCP local (docs/INSTALAR.md). La clave solo si se acaba de crear; si no, un hueco. La
  *  carpeta de la app no la sabe la pantalla: va de ejemplo y la ayuda dice cómo ponerla. */
-export function comandoMcpLocal(clave?: string): string {
-  return `claude mcp add --scope user maestria-clips -e MCLIPS_CLAVE=${clave ?? "PEGA_AQUI_TU_CLAVE"} -- node "/Users/tu-usuario/Maestria Clips/cli/mcp.ts"`;
+export function comandoMcpLocal(clave?: string, windows = false): string {
+  const ruta = windows ? "C:\\Users\\tu-usuario\\Maestria Clips\\cli\\mcp.ts" : "/Users/tu-usuario/Maestria Clips/cli/mcp.ts";
+  return `claude mcp add --scope user maestria-clips -e MCLIPS_CLAVE=${clave ?? "PEGA_AQUI_TU_CLAVE"} -- node "${ruta}"`;
 }
 
-function ComandoMcp({ clave }: { clave?: string }) {
+export function ComandoMcp({ clave, windows }: { clave?: string; windows: boolean }) {
   const { t } = useIdioma();
   return (
     <div className="flex flex-col gap-1.5">
       <b className="text-[13px]">{t("g.cla_mcp_titulo")}</b>
-      <code className="codigo block whitespace-pre-wrap [overflow-wrap:anywhere]">{comandoMcpLocal(clave)}</code>
-      <p className="sub">{t(clave ? "g.cla_mcp_ayuda_nueva" : "g.cla_mcp_ayuda")}</p>
+      <code className="codigo block whitespace-pre-wrap [overflow-wrap:anywhere]">{comandoMcpLocal(clave, windows)}</code>
+      <p className="sub">{t(`${clave ? "g.cla_mcp_ayuda_nueva" : "g.cla_mcp_ayuda"}${windows ? "_win" : ""}`)}</p>
     </div>
   );
 }
 
-function ClaveNueva({ nombre, clave, alCerrar, mcpLocal }: { nombre: string; clave: string; alCerrar: () => void; mcpLocal?: boolean }) {
+function ClaveNueva({ nombre, clave, alCerrar, mcpLocal, windows = false }: { nombre: string; clave: string; alCerrar: () => void; mcpLocal?: boolean; windows?: boolean }) {
   const { t } = useIdioma();
   const [copiada, setCopiada] = useState<boolean | null>(null);
   return (
@@ -262,7 +283,7 @@ function ClaveNueva({ nombre, clave, alCerrar, mcpLocal }: { nombre: string; cla
         <button type="button" className="btn btn-primario btn-peq" onClick={alCerrar}>{t("g.cla_guardada")}</button>
       </div>
       {copiada === false && <p role="alert" className="aviso-caja">{t("g.cla_copiar_fallo")}</p>}
-      {mcpLocal && <ComandoMcp clave={clave} />}
+      {mcpLocal && <ComandoMcp clave={clave} windows={windows} />}
     </div>
   );
 }
@@ -492,7 +513,7 @@ function ClavesMcp({ datos, recargar }: { datos: DatosClavesMcp; recargar: () =>
   );
 }
 
-function ClavesCli() {
+function ClavesCli({ windows }: { windows: boolean }) {
   const { t } = useIdioma();
   const fecha = useFecha();
   const claves = useCarga<{ claves: ClaveCli[] } | DatosClavesMcp>("/api/claves-cli");
@@ -548,7 +569,7 @@ function ClavesCli() {
         </label>
         <button type="submit" className="btn btn-borde" disabled={creando || !nombre.trim()}><Plus />{creando ? t("g.cla_creando") : t("g.cla_crear")}</button>
       </form>
-      {nueva ? <ClaveNueva nombre={nueva.nombre} clave={nueva.clave} alCerrar={() => setNueva(null)} mcpLocal /> : <div className="mt-3"><ComandoMcp /></div>}
+      {nueva ? <ClaveNueva nombre={nueva.nombre} clave={nueva.clave} alCerrar={() => setNueva(null)} mcpLocal windows={windows} /> : <div className="mt-3"><ComandoMcp windows={windows} /></div>}
       {fallo && <p role="alert" className="aviso-caja mt-3 [overflow-wrap:anywhere]">{fallo}</p>}
 
       <h3 className="titulo-seccion mt-5 border-t border-[var(--borde)] pt-4">{t("g.cla_lista")}</h3>
@@ -632,12 +653,14 @@ function MedirCerrada() {
 export function GSistema() {
   const { t } = useIdioma();
   const [vueltaDisco, setVueltaDisco] = useState(0);
+  const s = useCarga<Sistema>("/api/sistema");
+  const sistema = s.carga.cargando ? undefined : s.carga.datos;
   return (
     <MarcoAjustes aqui="sistema" texto={t("g.sis_sub")}>
       <GCopias />
       <EspacioDisco vuelta={vueltaDisco} />
-      <LimpiarPublicado alLimpiar={() => setVueltaDisco((v) => v + 1)} />
-      <Estado />
+      <LimpiarPublicado alLimpiar={() => setVueltaDisco((v) => v + 1)} sistema={sistema} />
+      <Estado s={s} />
       <MedirCerrada />
       <div className="caja">
         <ListaRequisitos nivel="h2" />
@@ -649,7 +672,7 @@ export function GSistema() {
           <ChevronDown aria-hidden="true" />
         </summary>
         <div className="pila">
-          <ClavesCli />
+          <ClavesCli windows={sistema?.plataforma === "win32"} />
         </div>
       </details>
     </MarcoAjustes>
