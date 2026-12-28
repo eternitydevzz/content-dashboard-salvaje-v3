@@ -260,16 +260,13 @@ describe("POST /api/central/revision · un enlace de archivo por versión (cuent
     expect(doble.filas("envio_revision")[0].huellas_version).toEqual({ [v1]: huella(v1), [v2]: huella(v2) });
   });
 
-  it("auditoría 18-dic: a la compartida de otro, una versión sin huella (menos de 8 s) da 400 sin_huella y no envía", async () => {
+  it("F7-55: a la compartida de otro también va una versión sin huella dHash (menos de 8 s): lo aprobado lo fija el SHA-256", async () => {
     const cookie = await entrar(MATEO);
     const [v1, v2] = cincoVersiones();
     db.prepare("UPDATE version SET huella_dhash = NULL WHERE id = ?").run(v2);
     const r = await enviar(cookie, { cuenta_social_id: COMPARTIDA, version_ids: [v1, v2], enlaces_version: { [v1]: archivo(1), [v2]: archivo(2) } });
-    expect(r.status).toBe(400);
-    expect((await r.json()).error).toMatchObject({ codigo: "sin_huella", campo: "version_ids" });
-    expect(doble.filas("envio_revision")).toEqual([]);
-    // A su cuenta propia, sí.
-    expect((await enviar(cookie, { cuenta_social_id: CUENTA, version_ids: [v2] })).status).toBe(201);
+    expect(r.status).toBe(201);
+    expect(Object.keys(doble.filas("envio_revision")[0].huellas_version as object)).toEqual([v1]);
   });
 
   it("con su cuenta propia no se piden ni se guardan enlaces por versión (como hoy)", async () => {

@@ -228,18 +228,15 @@ export async function enviarARevision(
       throw invalido("enlace_drive", "Pon el enlace de tu carpeta de Drive (en Ajustes → Mi perfil o en este envío) para que el director vea los vídeos.", "Add your Drive folder link (Settings → My profile, or in this submission) so the director can watch the videos.", "falta_drive");
     }
   }
-  // S1-1: con cuenta compartida, la huella de cada versión: la app del dueño compara con ella lo que baja de Drive.
-  // Auditoría 18-dic: obligatoria (el central también lo exige). Sin huella (menos de 8 s), a la cuenta propia.
+  // Con cuenta compartida, la huella dHash de las versiones que la tengan. F7-55: ya no es obligatoria (un vídeo de menos
+  // de 8 s no la tiene): lo que se aprueba lo fija el SHA-256 de quien aprueba (huellasAlAprobar).
   let huellas_version: Record<string, string> | null = null;
   if (enlaces_version) {
     const h = db.prepare("SELECT huella_dhash FROM version WHERE id = ? AND marca_id = ?");
     huellas_version = {};
     for (const v of ids) {
       const huella = (h.get(v, ctx.cliente_id) as { huella_dhash: string | null } | undefined)?.huella_dhash;
-      if (!huella) {
-        throw invalido("version_ids", "Una versión no tiene huella (dura menos de 8 s): no puede ir a la cuenta compartida de otro clipper. Publícala en tu cuenta.", "A version has no fingerprint (it's under 8 s): it can't go to another clipper's shared account. Publish it on your own account.", "sin_huella");
-      }
-      huellas_version[v] = huella;
+      if (huella) huellas_version[v] = huella;
     }
   }
   const id = nuevoId();

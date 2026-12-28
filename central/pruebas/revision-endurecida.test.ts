@@ -133,14 +133,14 @@ describe('S1-1 · aprobar_envio con el SHA-256 de quien aprueba (20261227000100)
   });
 });
 
-describe('Auditoría 18-dic · huella obligatoria en la cuenta compartida de otro clipper (20261225000300)', () => {
-  it('mateo no envía a la compartida de lucía sin la huella de cada versión; lucía, a la suya, sí', async () => {
+describe('F7-55 · sin la regla de los 8 s (20270102000200)', () => {
+  it('mateo envía a la compartida de lucía aunque falte la huella dHash de alguna versión (un vídeo corto no la tiene)', async () => {
     const mateo = await entrarComo('mateo@prueba.local');
     const enlaces = { [V[0]]: 'https://drive.google.com/file/d/obl-1/view', [V[1]]: 'https://drive.google.com/file/d/obl-2/view' };
     const sin = await mateo.from('envio_revision').insert(envio({ cuenta_social_id: COMPARTIDA, enlaces_version: enlaces }));
-    expect(sin.error?.code).toBe('23514');
+    expect(sin.error).toBeNull();
     const una = await mateo.from('envio_revision').insert(envio({ cuenta_social_id: COMPARTIDA, enlaces_version: enlaces, huellas_version: { [V[0]]: '["0123456789abcdef"]' } }));
-    expect(una.error?.code).toBe('23514');
+    expect(una.error).toBeNull();
     const lucia = await entrarComo('lucia@prueba.local');
     const suya = await lucia.from('envio_revision').insert({ ...envio({ cuenta_social_id: COMPARTIDA }), clipper_id: ID.lucia });
     expect(suya.error).toBeNull();
