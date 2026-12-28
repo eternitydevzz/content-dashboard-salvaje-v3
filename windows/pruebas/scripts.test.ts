@@ -135,7 +135,7 @@ describe('windows/*.ps1: forma', () => {
   it('cada función que se usa está definida en el script, en comun.ps1 o es de PowerShell', () => {
     const propias = new Set<string>();
     for (const f of SCRIPTS) for (const m of leer(f).matchAll(/^\s*function ([\w-]+)/gm)) propias.add(m[1]);
-    const dePowerShell = new Set(['Get-Command', 'Get-Content', 'Get-ChildItem', 'Get-Item', 'Get-Date', 'Test-Path', 'Start-Transcript',
+    const dePowerShell = new Set(['Get-Command', 'Get-Content', 'Get-FileHash', 'Get-ChildItem', 'Get-Item', 'Get-Date', 'Test-Path', 'Start-Transcript',
       'Stop-Transcript', 'Start-Process', 'Start-Sleep', 'Start-Job', 'Invoke-WebRequest', 'Invoke-RestMethod', 'Invoke-Expression',
       'Remove-Item', 'New-Item', 'Move-Item', 'Write-Host', 'Split-Path', 'Join-Path', 'Out-Host', 'Out-Null', 'Select-Object', 'Select-String',
       'Where-Object', 'ForEach-Object', 'Sort-Object', 'New-Object', 'Push-Location', 'Pop-Location', 'Set-StrictMode', 'Read-Host']);
@@ -163,6 +163,24 @@ describe('F7-49: versión de Python', () => {
     expect(instalar).toContain('tienes Python $vieja y hace falta $($Script:PythonMinimo) o más');
     expect(instalar).toContain('está hecha con Python $vVenv');
     expect(instalar.indexOf('Test-PythonVale $v)')).toBeLessThan(instalar.indexOf("@('-m', 'venv'"));
+  });
+});
+
+describe('F7-50: huella de los modelos', () => {
+  it('las mismas huellas y bytes que mac/instalar.sh, y se comprueban antes de darle al modelo su nombre', () => {
+    const comun = leer('comun.ps1');
+    const mac = readFileSync(path.join(REPO, 'mac', 'instalar.sh'), 'utf8');
+    const delMac = (nombre: string) => new RegExp(`^${nombre}="?(\\w+)`, 'm').exec(mac)?.[1];
+    expect(delMac('SHA_SMALL')).toMatch(/^[0-9a-f]{64}$/);
+    expect(comun).toContain(`$Script:ShaWhisper = '${delMac('SHA_SMALL')}'`);
+    expect(comun).toContain(`$Script:BytesWhisper = ${delMac('BYTES_SMALL')}`);
+    expect(comun).toContain(`$Script:ShaYuNet = '${delMac('SHA_YUNET')}'`);
+    expect(comun).toContain('.Length -eq $Script:BytesWhisper');
+    const instalar = leer('instalar.ps1');
+    expect(instalar.indexOf('(Get-FileHash -LiteralPath $temporal -Algorithm SHA256).Hash -ne $Sha')).toBeGreaterThan(0);
+    expect(instalar.indexOf('Get-FileHash')).toBeLessThan(instalar.indexOf('Move-Item -LiteralPath $temporal'));
+    // Las dos descargas pasan su huella.
+    expect([...instalar.matchAll(/Save-Descarga \$Url.*\$Script:Sha(Whisper|YuNet)\)/g)].map((m) => m[1])).toEqual(['Whisper', 'YuNet']);
   });
 });
 

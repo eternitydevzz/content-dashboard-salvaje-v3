@@ -132,6 +132,10 @@ $Script:PythonMinimo = '3.12'
 $Script:PythonProbado = '3.14'
 $Script:ModeloWhisper = 'ggml-small.bin'
 $Script:YuNet = 'face_detection_yunet_2026may.onnx'
+# F7-50: huella SHA-256 (y bytes) de cada modelo, las mismas que mac/instalar.sh.
+$Script:ShaWhisper = '1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b'
+$Script:BytesWhisper = 487601967
+$Script:ShaYuNet = 'ebafce4e3c118d6554634be5c27ab333b4c047a9a8c3faf1d7cf93101c22f0f0'
 $Script:InstaladorClaude = 'irm https://claude.ai/install.ps1 | iex'
 $Script:GuiaClaude = 'https://docs.claude.com/en/docs/claude-code/setup'
 
@@ -172,7 +176,9 @@ function Get-GoogleChrome {
 function Test-ModeloWhisper([string]$Datos) {
   if ($env:MCLIPS_WHISPER_MODELO) { return (Test-Path -LiteralPath $env:MCLIPS_WHISPER_MODELO -PathType Leaf) }
   $modelos = Join-Path $Datos 'modelos'
-  if (Test-Path -LiteralPath (Join-Path $modelos $Script:ModeloWhisper) -PathType Leaf) { return $true }
+  $modelo = Join-Path $modelos $Script:ModeloWhisper
+  # Uno a medias (descarga cortada) no vale: se vuelve a bajar.
+  if (Test-Path -LiteralPath $modelo -PathType Leaf) { return ((Get-Item -LiteralPath $modelo).Length -eq $Script:BytesWhisper) }
   return [bool](Get-ChildItem -LiteralPath $modelos -Filter 'ggml-*.bin' -File -ErrorAction SilentlyContinue | Select-Object -First 1)
 }
 function Test-YuNet([string]$Datos) {

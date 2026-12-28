@@ -51,8 +51,8 @@ function Invoke-Paso([string]$Programa, [string[]]$Argumentos, [string]$Carpeta 
   }
   return ((Invoke-Programa -Programa $Programa -Argumentos $Argumentos -Carpeta $Carpeta) -eq 0)
 }
-# Descarga un archivo (modelos). En simulación solo lo enseña.
-function Save-Descarga([string]$Url, [string]$Destino) {
+# Descarga un modelo y solo le pone su nombre si su SHA-256 coincide (F7-50, como en Mac). En simulación solo lo enseña.
+function Save-Descarga([string]$Url, [string]$Destino, [string]$Sha) {
   if ($Simular) { Write-Host "    [simulación] haría: descargar $Url en $Destino"; return $true }
   try {
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
@@ -60,6 +60,10 @@ function Save-Descarga([string]$Url, [string]$Destino) {
     $temporal = "$Destino.descargando"
     $ProgressPreference = 'SilentlyContinue'
     Invoke-WebRequest -Uri $Url -OutFile $temporal -UseBasicParsing
+    if ((Get-FileHash -LiteralPath $temporal -Algorithm SHA256).Hash -ne $Sha) {
+      Write-Host "    ! la descarga de $(Split-Path -Leaf $Destino) no coincide con su SHA-256: no se usa"
+      return $false
+    }
     Move-Item -LiteralPath $temporal -Destination $Destino -Force
     return $true
   } catch {
@@ -169,13 +173,13 @@ try {
   if (Test-ModeloWhisper $Datos) { Write-Host '  [ok] modelo de Whisper' }
   else {
     Write-Host "  · falta el modelo de Whisper $($Script:ModeloWhisper) (se descarga de Hugging Face)"
-    if (-not ((Confirm-Paso "el modelo $($Script:ModeloWhisper)") -and (Save-Descarga $UrlModelo (Join-Path $Datos "modelos\$($Script:ModeloWhisper)")))) { Write-Host '    (no descargado)'; $faltan = $true }
+    if (-not ((Confirm-Paso "el modelo $($Script:ModeloWhisper)") -and (Save-Descarga $UrlModelo (Join-Path $Datos "modelos\$($Script:ModeloWhisper)") $Script:ShaWhisper))) { Write-Host '    (no descargado)'; $faltan = $true }
   }
   if (Test-YuNet $Datos) { Write-Host '  [ok] detector de caras YuNet' }
   elseif ($env:MCLIPS_YUNET_MODELO) { Write-Host "  ! MCLIPS_YUNET_MODELO apunta a un archivo que no existe: $env:MCLIPS_YUNET_MODELO"; $faltan = $true }
   else {
     Write-Host '  · falta el detector de caras YuNet (se descarga de OpenCV Zoo, ~230 KB)'
-    if (-not ((Confirm-Paso 'el detector de caras YuNet') -and (Save-Descarga $UrlYuNet (Join-Path $Datos "modelos\$($Script:YuNet)")))) { Write-Host '    (no descargado)'; $faltan = $true }
+    if (-not ((Confirm-Paso 'el detector de caras YuNet') -and (Save-Descarga $UrlYuNet (Join-Path $Datos "modelos\$($Script:YuNet)") $Script:ShaYuNet))) { Write-Host '    (no descargado)'; $faltan = $true }
   }
 
   # 6. HyperFrames y su Chromium: los motores los usan SIN red, así que se bajan aquí (preguntando antes).
