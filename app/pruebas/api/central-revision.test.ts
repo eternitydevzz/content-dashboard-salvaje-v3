@@ -47,6 +47,8 @@ class DobleRevision extends DobleCentral {
   aprobaciones: Record<string, unknown>[] = [];
   /** Se ejecuta al entrar en aprobar_envio (p. ej., para cambiar la cuenta entre la lectura de la app y la RPC). */
   antesDeAprobar: (() => void) | null = null;
+  /** Un central sin la migración 20270102000100. */
+  sinComentarioAlAprobar = false;
   rolDe(uid: string | null, cliente: string): string | null {
     const p = this.filas("persona").find((x) => x.id === uid);
     if (p?.es_superadmin) return "superadmin";
@@ -56,7 +58,11 @@ class DobleRevision extends DobleCentral {
     const base = super.clienteCon(token);
     const uid = subDe(token);
     const prohibido = { data: null, error: { message: "No puedes revisar en este cliente", code: "42501" } };
-    const rpc = async (nombre: string, args: Record<string, unknown> = {}) => {
+    const rpc = async (pedida: string, args: Record<string, unknown> = {}) => {
+      // F7-36 (20270102000100): aprobar_envio_con_comentario es aprobar_envio y, si va bien, el comentario.
+      const conComentario = pedida === "aprobar_envio_con_comentario";
+      if (conComentario && this.sinComentarioAlAprobar) return { data: null, error: { message: "Could not find the function", code: "PGRST202" } };
+      const nombre = conComentario ? "aprobar_envio" : pedida;
       if (nombre === "pedir_cambios" || nombre === "aprobar_envio") {
         if (nombre === "aprobar_envio") {
           this.aprobaciones.push(args);
@@ -75,7 +81,7 @@ class DobleRevision extends DobleCentral {
         const deOtro = !!cta?.compartida && !!cta.clipper_id && cta.clipper_id !== e.clipper_id;
         const huellas = (args.huellas ?? {}) as Record<string, unknown>;
         if (deOtro && (e.version_ids as string[]).some((v) => !/^[0-9a-f]{64}$/.test(String(huellas[v])))) return { data: null, error: { message: "falta el SHA-256", code: "23514" } };
-        Object.assign(e, { estado: "aprobado", revisado_por: uid });
+        Object.assign(e, { estado: "aprobado", revisado_por: uid, ...(conComentario ? { comentario: args.comentario } : {}) });
         const encargos = (e.version_ids as string[]).map((v, i) => {
           const fila = { id: `enc-${e.id}-${i}`, cliente_id: e.cliente_id, pedido_por: uid, ejecuta: deOtro ? cta!.clipper_id : e.clipper_id, tipo: "publicar", estado: "pendiente", datos: { version_id: v, cuenta_social_id: e.cuenta_social_id, tipo: e.tipo, envio_id: e.id, ...(deOtro ? { sha256: huellas[v] } : {}) } };
           this.poner("encargo", fila);
@@ -324,6 +330,26 @@ describe("POST /api/central/revision/:id (pedir cambios, aprobar, dar el check)"
     expect((await accion(cp, id, { accion: "cambios", comentario: "Más corto el gancho" })).status).toBe(200);
     const mios = (await (await revision.GET(peticion("GET", "/api/central/revision", { cookie: await entrar(MATEO) }))).json()).mios;
     expect(mios[0]).toMatchObject({ estado: "cambios", comentario: "Más corto el gancho" });
+  });
+
+  it("F7-36: «Aprobar y publicar» con comentario lo guarda y mateo lo ve; en blanco, como siempre", async () => {
+    const id = await envioDeMateo();
+    const cp = await entrar(PACHECO);
+    expect((await (await accion(cp, id, { accion: "aprobar", comentario: " Muy bueno " })).json()).encargos).toBe(5);
+    const mios = (await (await revision.GET(peticion("GET", "/api/central/revision", { cookie: await entrar(MATEO) }))).json()).mios;
+    expect(mios[0]).toMatchObject({ estado: "aprobado", comentario: "Muy bueno" });
+    const otro = await envioDeMateo();
+    expect((await accion(cp, otro, { accion: "aprobar", comentario: "  " })).status).toBe(200);
+    expect(doble.aprobaciones.at(-1)).toEqual({ envio: otro });
+  });
+
+  it("F7-36: si el servidor aún no guarda el comentario, lo dice y no aprueba nada", async () => {
+    const id = await envioDeMateo();
+    doble.sinComentarioAlAprobar = true;
+    const r = await accion(await entrar(PACHECO), id, { accion: "aprobar", comentario: "Muy bueno" });
+    expect(r.status).toBe(409);
+    expect((await r.json()).error).toMatchObject({ codigo: "central_antiguo", mensaje_en: expect.stringMatching(/Nothing was approved/) });
+    expect(doble.filas("encargo")).toHaveLength(0);
   });
 
   it("«Aprobar y publicar» crea 5 encargos para mateo (su cuenta: no baja nada ni pasa huellas)", async () => {

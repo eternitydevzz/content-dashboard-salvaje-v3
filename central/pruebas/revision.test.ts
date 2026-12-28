@@ -116,6 +116,31 @@ describe('pedir_cambios', () => {
   });
 });
 
+// F7-36 (20270102000100): el comentario se guarda también al aprobar.
+describe('aprobar_envio_con_comentario', () => {
+  it('crea los mismos encargos que aprobar_envio y mateo lee el comentario; uno vacío queda en null', async () => {
+    const pacheco = await entrarComo('pacheco@prueba.local');
+    const mateo = await entrarComo('mateo@prueba.local');
+    for (const [escrito, guardado] of [['  Muy bueno  ', 'Muy bueno'], ['   ', null]] as const) {
+      const id = await enviarDeMateo();
+      const r = await pacheco.rpc('aprobar_envio_con_comentario', { envio: id, comentario: escrito });
+      expect(r.error).toBeNull();
+      expect(r.data).toHaveLength(5);
+      const { data } = await mateo.from('envio_revision').select('estado, comentario, revisado_por').eq('id', id).single();
+      expect(data).toEqual({ estado: 'aprobado', comentario: guardado, revisado_por: ID.pacheco });
+      await clienteServicio().from('encargo').delete().eq('datos->>envio_id', id);
+    }
+  });
+
+  it('un clipper no puede (42501) y su comentario no se guarda', async () => {
+    const id = await enviarDeMateo();
+    const mateo = await entrarComo('mateo@prueba.local');
+    expect((await mateo.rpc('aprobar_envio_con_comentario', { envio: id, comentario: 'x' })).error?.code).toBe('42501');
+    const { data } = await mateo.from('envio_revision').select('estado, comentario').eq('id', id).single();
+    expect(data).toEqual({ estado: 'pendiente', comentario: null });
+  });
+});
+
 describe('aprobar_envio', () => {
   it('«Aprobar y publicar» crea un encargo publicar por versión, que ejecuta mateo', async () => {
     const id = await enviarDeMateo();

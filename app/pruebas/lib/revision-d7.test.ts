@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // D.7 · Revisión de uno en uno: se ve entero el que más espera; «Revisar» cambia de envío sin perder el comentario a medias
-// ni el foco, y aprobar manda el mismo cuerpo de siempre. «Mis envíos» ofrece «Enviar a revisión».
+// ni el foco, y aprobar se confirma y manda el comentario (F7-36). «Mis envíos» ofrece «Enviar a revisión».
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -50,7 +50,7 @@ const vistos = () => [...caja.querySelectorAll("article")].filter((a) => !a.clos
 const boton = (texto: string, en: Element = caja) => [...en.querySelectorAll("button")].find((b) => b.textContent?.trim() === texto)!;
 
 describe("Revisión (D.7)", () => {
-  it("uno a la vista; «Revisar» cambia, lleva el foco y conserva el comentario; aprobar manda { accion } al envío elegido", async () => {
+  it("uno a la vista; «Revisar» cambia, lleva el foco y conserva el comentario; aprobar pide confirmar y manda el comentario al envío elegido", async () => {
     await pintar({ cola: [envio("E1", "Leo"), envio("E2", "Iván")] });
     expect(vistos().map((a) => a.getAttribute("aria-label"))).toEqual(["Leo"]);
     const area = vistos()[0].querySelector("textarea")!;
@@ -65,7 +65,12 @@ describe("Revisión (D.7)", () => {
     expect(vistos()[0].querySelector("textarea")!.value).toBe("Más corto");
     expect(posts).toEqual([]);
     await act(async () => boton(ES("v2.f4a.aprobar"), vistos()[0]).click());
-    expect(posts).toEqual([{ url: "/api/central/revision/E1", cuerpo: { accion: "aprobar" } }]);
+    expect(posts).toEqual([]);
+    await act(async () => boton(ES("v2.f4a.cancelar"), vistos()[0]).click());
+    expect(posts).toEqual([]);
+    await act(async () => boton(ES("v2.f4a.aprobar"), vistos()[0]).click());
+    await act(async () => boton(ES("v2.f4a.aprobar_si"), vistos()[0]).click());
+    expect(posts).toEqual([{ url: "/api/central/revision/E1", cuerpo: { accion: "aprobar", comentario: "Más corto" } }]);
   });
 
   it("clipper: el título es «Mis envíos» y sale «Enviar a revisión»; quien ya publica no lo ve", async () => {

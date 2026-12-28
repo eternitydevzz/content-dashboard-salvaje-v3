@@ -262,7 +262,15 @@ export async function revisarEnvio(token: string, envio: string, accion: unknown
   }
   if (accion === "aprobar") {
     const huellas = await huellasAlAprobar(c, envio);
-    const r = await c.rpc("aprobar_envio", huellas ? { envio, huellas } : { envio });
+    // F7-36: con comentario, la función que además lo guarda (20270102000100; aún fuera de tipos-db: se llama como la otra).
+    const texto = typeof comentario === "string" ? comentario.trim().slice(0, MAX_COMENTARIO) : "";
+    const args = { envio, ...(huellas ? { huellas } : {}), ...(texto ? { comentario: texto } : {}) };
+    const r = await c.rpc((texto ? "aprobar_envio_con_comentario" : "aprobar_envio") as "aprobar_envio", args);
+    if (texto && (r.error?.code === "PGRST202" || r.error?.code === "42883")) {
+      throw new ErrorApiLocal("central_antiguo", "El servidor del equipo aún no sabe guardar el comentario al aprobar. No se ha aprobado nada: actualiza el servidor o aprueba sin comentario.", 409, {
+        mensaje_en: "The team server can't save a comment on approval yet. Nothing was approved: update the server or approve without a comment.",
+      });
+    }
     // 23514: la cuenta pasó a compartida de otro clipper entre la lectura y la RPC (faltan las huellas).
     if (r.error?.code === "23514") throw new ErrorApiLocal("aprobar_de_nuevo", "La cuenta de este envío ha cambiado mientras lo aprobabas. No se ha aprobado nada: vuelve a intentarlo.", 409, { mensaje_en: "This submission's account changed while you were approving it. Nothing was approved: try again." });
     if (r.error) throw errorDeCentral(r.error);

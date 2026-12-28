@@ -59,6 +59,7 @@ function QueManda({ envio }: { envio: EnvioVisto }) {
 export function TarjetaEnvio({ envio, ahora, ocupado, alHacer }: { envio: EnvioVisto; ahora: number; ocupado: boolean; alHacer: (a: AccionEnvio, comentario: string) => void }) {
   const { t } = useIdioma();
   const [comentario, setComentario] = useState("");
+  const [confirmando, setConfirmando] = useState(false);
   const drive = enlaceSeguro(envio.enlace_drive);
   const perfil = envio.carpeta_perfil ? enlaceSeguro(envio.carpeta_perfil) : null;
   const quien = envio.clipper.nombre;
@@ -87,10 +88,19 @@ export function TarjetaEnvio({ envio, ahora, ocupado, alHacer }: { envio: EnvioV
           <label htmlFor={idComentario} className="et !mt-0">{t("d7.publicar.rev_comentario", { quien })}</label>
           <textarea id={idComentario} className="campo" value={comentario} onChange={(e) => setComentario(e.target.value)} placeholder={t("d7.publicar.rev_comentario_ej")} maxLength={2000} />
         </div>
-        <div className="fila mt">
-          <button type="button" className="btn btn-primario" disabled={ocupado} onClick={() => alHacer("aprobar", comentario)}><Check aria-hidden="true" />{t("v2.f4a.aprobar")}</button>
-          <button type="button" className="btn btn-borde" disabled={ocupado} onClick={() => alHacer("cambios", comentario)}><Pencil aria-hidden="true" />{t("v2.f4a.pedir_cambios")}</button>
-        </div>
+        {/* F7-36: publica de verdad en la cuenta del cliente, así que se confirma antes. */}
+        {confirmando ? (
+          <div role="alertdialog" aria-label={t("v2.f4a.aprobar")} className="aviso-caja mt flex flex-wrap items-center gap-2">
+            <span className="min-w-0 flex-1 basis-[220px]">{t("v2.f4a.aprobar_seguro")} <QueManda envio={envio} />.</span>
+            <button type="button" className="btn btn-primario" disabled={ocupado} onClick={() => { setConfirmando(false); alHacer("aprobar", comentario); }}><Check aria-hidden="true" />{t("v2.f4a.aprobar_si")}</button>
+            <button type="button" className="btn btn-borde" autoFocus onClick={() => setConfirmando(false)}>{t("v2.f4a.cancelar")}</button>
+          </div>
+        ) : (
+          <div className="fila mt">
+            <button type="button" className="btn btn-primario" disabled={ocupado} onClick={() => setConfirmando(true)}><Check aria-hidden="true" />{t("v2.f4a.aprobar")}</button>
+            <button type="button" className="btn btn-borde" disabled={ocupado} onClick={() => alHacer("cambios", comentario)}><Pencil aria-hidden="true" />{t("v2.f4a.pedir_cambios")}</button>
+          </div>
+        )}
       </div>
       {envio.clipper.en_prueba !== false && (
         <details className="mas">
@@ -197,7 +207,7 @@ export function RevCola() {
   async function hacer(envio: EnvioVisto, accion: AccionEnvio, comentario: string) {
     setOcupado(envio.id);
     setAviso(null);
-    const r = await llamar<{ encargos?: number }>(`/api/central/revision/${encodeURIComponent(envio.id)}`, { metodo: "POST", cuerpo: accion === "cambios" ? { accion, comentario } : { accion } });
+    const r = await llamar<{ encargos?: number }>(`/api/central/revision/${encodeURIComponent(envio.id)}`, { metodo: "POST", cuerpo: accion === "check" ? { accion } : { accion, comentario } });
     setOcupado(null);
     if (r.error) return setAviso({ ok: false, texto: r.error.mensaje || t("app.error_red") });
     const quien = envio.clipper.nombre;
