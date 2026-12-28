@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { prepararApp, peticion, cookieDe } from "../ayuda";
 import { zip } from "../zip-minimo";
+import { pdfDePrueba } from "../pdf-minimo";
 import * as sesion from "@/app/api/sesion/route";
 import * as archivos from "@/app/api/marca/archivos/route";
 
@@ -38,7 +39,14 @@ describe("POST /api/marca/archivos en Windows", () => {
     expect(fs.existsSync(path.join(datos, a.ruta))).toBe(true);
   });
 
-  it("un PDF se guarda sin texto (no hay PDFKit): la persona puede pegar el texto", async () => {
+  it("F6-4: un PDF se lee sin PDFKit", async () => {
+    const pdf = pdfDePrueba({ contenido: "BT /F1 12 Tf 72 700 Td (Mentor\\355a de 90 d\\355as) Tj ET" });
+    const r = await subir(new File([new Uint8Array(pdf)], "oferta.pdf"));
+    expect(r.status).toBe(201);
+    expect((await r.json()).texto_extraido).toBe("Mentoría de 90 días");
+  });
+
+  it("un PDF que no se puede leer se guarda sin texto: la persona puede pegarlo", async () => {
     const r = await subir(new File(["%PDF-1.4 hola"], "oferta.pdf"));
     expect(r.status).toBe(201);
     expect((await r.json()).texto_extraido).toBeNull();

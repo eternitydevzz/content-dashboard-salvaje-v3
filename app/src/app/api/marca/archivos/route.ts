@@ -1,8 +1,8 @@
 // POST /api/marca/archivos: sube PDF, DOCX, TXT o MD de cliente ideal, oferta, competencia o tono (FR-007), de hasta 50 MB (regla 43).
 // Se extrae el texto de TXT y MD tal cual, el de DOCX con `textutil` y el de PDF con PDFKit (por `osascript`), los dos
 // de macOS y sin dependencias. Un DOCX o PDF que no se pueda leer (p. ej. un PDF escaneado) queda con texto_extraido = null.
-// F10 · Windows (y Linux): no hay textutil ni PDFKit. El DOCX se lee en la propia app (lib/docx-texto.ts); el PDF queda
-// guardado sin texto (como uno escaneado): la persona puede pegar el texto en Mi marca. [sin probar en un PC real]
+// F10 · Windows (y Linux): no hay textutil ni PDFKit. El DOCX y el PDF se leen en la propia app (lib/docx-texto.ts y
+// lib/pdf-texto.ts, F6-4). [sin probar en un PC real]
 import fs from "node:fs";
 import path from "node:path";
 import { execFile } from "node:child_process";
@@ -12,6 +12,7 @@ import { nuevoId } from "@/lib/ulid";
 import { TIPOS_ARCHIVO_MARCA, MAXIMO_ARCHIVO_MARCA_BYTES } from "@/lib/configuracion-ui";
 import { ahoraIso } from "@/lib/fechas";
 import { textoDeDocxSinTextutil } from "@/lib/docx-texto";
+import { textoDePdfSinPdfkit } from "@/lib/pdf-texto";
 import { exigirEditar } from "@/lib/central/rol-edicion";
 
 export const runtime = "nodejs";
@@ -88,8 +89,10 @@ export const POST = conSesion("marca.subir_archivo", async (req, ctx) => {
         ? enMac
           ? await textoDeDocx(absoluta)
           : textoDeDocxSinTextutil(bytes)
-        : ext === ".pdf" && esPdf(bytes) && enMac
-          ? await textoDePdf(absoluta)
+        : ext === ".pdf" && esPdf(bytes)
+          ? enMac
+            ? await textoDePdf(absoluta)
+            : textoDePdfSinPdfkit(bytes)
           : null;
 
   const ahora = ahoraIso();
