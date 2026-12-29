@@ -714,7 +714,7 @@ const es = {
   "g.lim_no_borrados": "{n} no se pudieron borrar: el disco no lo permitió. Siguen ahí y puedes volver a intentarlo; el motivo está en Logs → Errores.",
   "g.lim_fallo": "No se pudo limpiar: {mensaje}",
   "g.lim_mover_titulo": "Mover los datos a otro disco",
-  "g.lim_mover_sub_win": "Cierra la app, abre PowerShell en la carpeta de Maestria Clips y pega estas líneas, cambiando D:\\Maestria datos por una carpeta vacía o que no exista. Copia los datos y, solo si la copia sale bien, la app usará la carpeta nueva; el original no se borra.",
+  "g.lim_mover_sub_win": "Cierra la app, abre PowerShell en la carpeta de la app y pega estas líneas, cambiando D:\\Maestria datos por una carpeta vacía o que no exista. Copia los datos y, solo si la copia sale bien, la app usará la carpeta nueva; el original no se borra.",
   "g.lim_mover_sub": "Cierra la app y ejecuta este comando en Terminal, con la carpeta de destino. Copia y comprueba los datos; el original no se borra.",
   // ── Fin zona G ──
   // ── Zona P (agente 3, contenido y publicar): Ganadores, Teleprompter, Publicar. Solo claves «p.» y sus «nav.». ──
@@ -2873,7 +2873,7 @@ const en: Record<Claves, string> = {
   "g.lim_no_borrados": "{n} could not be deleted: the disk did not allow it. They are still there and you can try again; the reason is in Logs → Errors.",
   "g.lim_fallo": "Couldn't clean up: {mensaje}",
   "g.lim_mover_titulo": "Move the data to another disk",
-  "g.lim_mover_sub_win": "Close the app, open PowerShell in the Maestria Clips folder and paste these lines, replacing D:\\Maestria datos with a folder that is empty or does not exist. It copies the data and, only if the copy goes well, the app will use the new folder; the original is not deleted.",
+  "g.lim_mover_sub_win": "Close the app, open PowerShell in the app folder and paste these lines, replacing D:\\Maestria datos with a folder that is empty or does not exist. It copies the data and, only if the copy goes well, the app will use the new folder; the original is not deleted.",
   "g.lim_mover_sub": "Close the app and run this command in Terminal with the destination folder. It copies and checks the data; the original is not deleted.",
   // ── Fin zona G ──
   // ── Zona P (agente 3, contenido y publicar): Ganadores, Teleprompter, Publicar. Only keys «p.» and their «nav.». ──
