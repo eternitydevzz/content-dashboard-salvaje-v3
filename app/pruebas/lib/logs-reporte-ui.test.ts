@@ -40,7 +40,7 @@ describe("Logs → Errores · CSV y reporte", () => {
   it("enlace CSV y copia del reporte con aviso si falla", async () => {
     vi.stubGlobal("fetch", vi.fn(async (entrada: RequestInfo | URL) => {
       const url = String(entrada);
-      if (url.includes("formato=reporte")) return json({ texto: "Reporte de Maestria Clips" });
+      if (url.includes("formato=reporte")) return json({ texto: "Reporte de Salvaje Central" });
       if (url.startsWith("/api/errores")) return json({ errores: [] });
       return json({ actividad: [] });
     }));
@@ -59,6 +59,6 @@ describe("Logs → Errores · CSV y reporte", () => {
     writeText.mockResolvedValue(undefined);
     await act(async () => boton.click());
     await esperar(() => caja.textContent?.includes(traducir("es", "logs.reporte_copiado")), "copiado");
-    expect(writeText).toHaveBeenLastCalledWith("Reporte de Maestria Clips");
+    expect(writeText).toHaveBeenLastCalledWith("Reporte de Salvaje Central");
   });
 });

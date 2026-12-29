@@ -1,6 +1,6 @@
 "use client";
 // Pantalla Sistema (A7): versión y estado (GET /api/sistema), espacio en disco con su aviso (GET /api/sistema/disco, FR-039),
-// «Actualizar» (hoy 501: se enseña la instrucción del doble clic en «Actualizar Maestria Clips.command», sin fingir que funciona, FR-005) y las claves de
+// «Actualizar» (hoy 501: se enseña la instrucción del doble clic en «Actualizar Salvaje Central.command», sin fingir que funciona, FR-005) y las claves de
 // mclips y del MCP (GET/POST/DELETE /api/claves-cli, FR-035). La clave completa solo vive en el estado de React mientras se
 // enseña una vez: nunca se guarda en el navegador ni se escribe en la consola.
 import { useState } from "react";
@@ -89,7 +89,7 @@ export function InstruccionActualizar({ windows }: { windows: boolean }) {
   return (
     <div role="status" className="aviso-caja info flex flex-col gap-2">
       <span>{t(windows ? "g.sis_actualizar_instruccion_win" : "g.sis_actualizar_instruccion")}</span>
-      <code className="codigo w-full">{windows ? "windows\\Actualizar Maestria Clips.cmd" : "mac/Actualizar Maestria Clips.command"}</code>
+      <code className="codigo w-full">{windows ? "windows\\Actualizar Salvaje Central.cmd" : "mac/Actualizar Salvaje Central.command"}</code>
     </div>
   );
 }
@@ -241,7 +241,7 @@ export function MoverDatos({ windows, origen }: { windows: boolean; origen: stri
 /** §6.10: el `claude mcp add` del MCP local (docs/INSTALAR.md). La clave solo si se acaba de crear; si no, un hueco. La
  *  carpeta de la app no la sabe la pantalla: va de ejemplo y la ayuda dice cómo ponerla. */
 export function comandoMcpLocal(clave?: string, windows = false): string {
-  const ruta = windows ? "C:\\Users\\tu-usuario\\Maestria Clips\\cli\\mcp.ts" : "/Users/tu-usuario/Maestria Clips/cli/mcp.ts";
+  const ruta = windows ? "C:\\Users\\tu-usuario\\Salvaje Central\\cli\\mcp.ts" : "/Users/tu-usuario/Salvaje Central/cli/mcp.ts";
   return `claude mcp add --scope user maestria-clips -e MCLIPS_CLAVE=${clave ?? "PEGA_AQUI_TU_CLAVE"} -- node "${ruta}"`;
 }
 

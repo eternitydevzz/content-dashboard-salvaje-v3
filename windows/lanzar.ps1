@@ -1,4 +1,4 @@
-﻿# Maestria Clips · lanzador en Windows 10/11: arranca la app local y abre el navegador.
+﻿# Salvaje Central · lanzador en Windows 10/11: arranca la app local y abre el navegador.
 # Sin probar en un PC real (decisión del dueño).
 #   windows\lanzar.ps1           arranca la app en http://127.0.0.1:4317 (o MCLIPS_PUERTO) y abre el navegador
 #   windows\lanzar.ps1 -Simular  solo enseña lo que haría
@@ -15,16 +15,16 @@ $Puerto = Get-Puerto
 $Url = "http://127.0.0.1:$Puerto"
 $App = Join-Path $Script:Raiz 'app'
 
-Write-Host 'Maestria Clips · lanzador (Windows)'
+Write-Host 'Salvaje Central · lanzador (Windows)'
 if ($Simular) { Write-Host 'SIMULACIÓN: no se arranca nada.' }
 
 if (-not (Test-Path -LiteralPath (Join-Path $App 'package.json') -PathType Leaf)) {
-  Write-Host "No encuentro la app en $App. Abre antes «Instalar Maestria Clips.cmd»."; exit 1
+  Write-Host "No encuentro la app en $App. Abre antes «Instalar Salvaje Central.cmd»."; exit 1
 }
 if (-not $Simular) {
-  if (-not (Test-Programa 'node')) { Write-Host 'Falta Node. Abre antes «Instalar Maestria Clips.cmd».'; exit 1 }
+  if (-not (Test-Programa 'node')) { Write-Host 'Falta Node. Abre antes «Instalar Salvaje Central.cmd».'; exit 1 }
   if (-not (Test-Path -LiteralPath (Join-Path $App 'node_modules') -PathType Container)) {
-    Write-Host 'Faltan las dependencias de la app. Abre antes «Instalar Maestria Clips.cmd».'; exit 1
+    Write-Host 'Faltan las dependencias de la app. Abre antes «Instalar Salvaje Central.cmd».'; exit 1
   }
   # Si ya hay algo en el puerto, no se arranca otra copia: se abre la que está.
   if (Test-PuertoOcupado $Puerto) {

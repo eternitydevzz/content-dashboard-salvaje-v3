@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Maestria Clips · exportar los estilos validados de una instalación (lo usa el equipo, no el cliente).
+# Salvaje Central · exportar los estilos validados de una instalación (lo usa el equipo, no el cliente).
 #   mac/exportar-estilos.sh <carpeta-datos> <salida>   copia cada estilo validado (ligero: spec, análisis y foto del gancho) a <salida>/01, 02…
 #   mac/exportar-estilos.sh --ayuda                    enseña esta ayuda
 # Solo LEE <carpeta-datos> (la base se abre en modo lectura) y nunca pisa <salida>: si ya existe, para.

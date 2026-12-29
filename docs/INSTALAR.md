@@ -1,22 +1,22 @@
-# Instalar Maestria Clips en tu Mac
+# Instalar Salvaje Central en tu Mac
 
-Esta guía explica cómo instalar Maestria Clips, cómo abrirlo cada día y cómo conectarlo a Claude Code. No hace falta saber programar: casi todo se hace con doble clic.
+Esta guía explica cómo instalar Salvaje Central, cómo abrirlo cada día y cómo conectarlo a Claude Code. No hace falta saber programar: casi todo se hace con doble clic.
 
-Maestria Clips funciona entero en tu Mac. Tus vídeos, tus datos y tus claves se quedan en tu equipo.
+Salvaje Central funciona entero en tu Mac. Tus vídeos, tus datos y tus claves se quedan en tu equipo.
 
 ## Antes de empezar
 
 Necesitas:
 
 - Un Mac con macOS reciente y conexión a internet (solo para la instalación y para publicar).
-- **Homebrew**, el programa que instala las herramientas que usa Maestria Clips. Si no lo tienes, el instalador te pregunta y lo instala en la misma ventana: solo tendrás que escribir la contraseña de tu Mac (paso 1).
-- Una cuenta de Claude que incluya **Claude Code** (por ejemplo, el plan Pro o Max). Maestria Clips trabaja con Claude usando tu propia cuenta. Si no tienes Claude Code, el instalador te ofrece instalarlo. Se explica en el paso 2.
-- La carpeta de Maestria Clips en tu Mac. Te llega en un archivo `Maestria-Clips-AAAA-MM-DD.zip`: haz doble clic para descomprimirlo y deja la carpeta `Maestria Clips` en tu carpeta de inicio. No la cambies de sitio después de instalar. No hace falta ninguna cuenta de GitHub.
+- **Homebrew**, el programa que instala las herramientas que usa Salvaje Central. Si no lo tienes, el instalador te pregunta y lo instala en la misma ventana: solo tendrás que escribir la contraseña de tu Mac (paso 1).
+- Una cuenta de Claude que incluya **Claude Code** (por ejemplo, el plan Pro o Max). Salvaje Central trabaja con Claude usando tu propia cuenta. Si no tienes Claude Code, el instalador te ofrece instalarlo. Se explica en el paso 2.
+- La carpeta de Salvaje Central en tu Mac. Te llega en un archivo `Salvaje-Central-AAAA-MM-DD.zip`: haz doble clic para descomprimirlo y deja la carpeta `Salvaje Central` en tu carpeta de inicio. No la cambies de sitio después de instalar. No hace falta ninguna cuenta de GitHub.
 
 ## 1. Instalar
 
-1. Abre la carpeta de Maestria Clips y entra en la carpeta `mac`.
-2. Haz doble clic en **`Instalar Maestria Clips.command`**. Se abre una ventana de Terminal.
+1. Abre la carpeta de Salvaje Central y entra en la carpeta `mac`.
+2. Haz doble clic en **`Instalar Salvaje Central.command`**. Se abre una ventana de Terminal.
 3. El instalador mira qué tienes y qué falta. **Antes de instalar o descargar cada cosa te pregunta**: escribe `s` y pulsa Intro para aceptar, o `n` para saltarla.
 4. Al terminar, la ventana te dice si todo ha ido bien. Pulsa Intro para cerrarla.
 
@@ -24,9 +24,9 @@ Necesitas:
 
 1. El instalador te pregunta: «¿Instalo Homebrew ahora? Te pedirá la contraseña de tu Mac…». **Pulsa Intro** para que lo instale.
 2. Arranca el instalador oficial de Homebrew (<https://brew.sh>) en esa misma ventana. Cuando te pida la **contraseña de tu Mac**, escríbela y pulsa Intro. Mientras la escribes no se ve nada: es normal. Si te pregunta algo más, pulsa Intro para aceptar.
-3. Tarda unos minutos. Al acabar, el instalador de Maestria Clips sigue solo con lo demás. No hace falta hacer nada de lo que Homebrew escribe al final, en «Next steps».
+3. Tarda unos minutos. Al acabar, el instalador de Salvaje Central sigue solo con lo demás. No hace falta hacer nada de lo que Homebrew escribe al final, en «Next steps».
 
-Si contestas que no (o algo falla), el instalador deja la línea oficial de Homebrew copiada en el portapapeles y te abre otra ventana de Terminal: pégala con **Cmd + V**, pulsa **Intro**, escribe la contraseña y, cuando termine, vuelve a abrir **`Instalar Maestria Clips.command`**. Es esta línea:
+Si contestas que no (o algo falla), el instalador deja la línea oficial de Homebrew copiada en el portapapeles y te abre otra ventana de Terminal: pégala con **Cmd + V**, pulsa **Intro**, escribe la contraseña y, cuando termine, vuelve a abrir **`Instalar Salvaje Central.command`**. Es esta línea:
 
 ```
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
@@ -44,7 +44,7 @@ Lo que instala o descarga (siempre preguntando antes):
 | whisper-cpp y su modelo (unos 470 MB) | transcribir lo que se dice en los vídeos |
 | yt-dlp | traer vídeos a partir de un enlace |
 | exiftool | leer los datos de los vídeos |
-| Paquetes de Python de los motores | se instalan en una carpeta propia, `.venv`, dentro de la carpeta de Maestria Clips; no tocan el resto de tu Mac. Se crea con Python 3.14 si lo tienes (la versión con la que se probaron) y, si no, con el Python que haya |
+| Paquetes de Python de los motores | se instalan en una carpeta propia, `.venv`, dentro de la carpeta de Salvaje Central; no tocan el resto de tu Mac. Se crea con Python 3.14 si lo tienes (la versión con la que se probaron) y, si no, con el Python que haya |
 | Claude Code (si no lo tienes) | trabajar con tu cuenta de Claude; se instala con el instalador oficial de Anthropic (paso 2) |
 | Detector de caras YuNet (unos 230 KB) | que el recorte vertical siga a la persona que habla; sin él, el recorte se queda en el centro |
 | Dependencias de la app | lo que necesitan la app y `mclips` para funcionar |
@@ -53,7 +53,7 @@ Puedes ejecutar el instalador las veces que quieras: lo que ya está instalado n
 
 ### Comprobar que está todo
 
-Si algo no funciona, abre Terminal, entra en la carpeta de Maestria Clips y escribe:
+Si algo no funciona, abre Terminal, entra en la carpeta de Salvaje Central y escribe:
 
 ```
 mac/instalar.sh --comprobar
@@ -65,7 +65,7 @@ Si quieres que el instalador no pregunte nada (por ejemplo, para ver solo qué f
 
 ## 2. Conectar Claude
 
-Maestria Clips trabaja con **Claude Code**, el programa de Claude para el ordenador, y lo usa con tu propia cuenta de Claude (la app no te pide ninguna clave para esto). **Sin Claude conectado, la app no te deja seguir.**
+Salvaje Central trabaja con **Claude Code**, el programa de Claude para el ordenador, y lo usa con tu propia cuenta de Claude (la app no te pide ninguna clave para esto). **Sin Claude conectado, la app no te deja seguir.**
 
 1. **Instala Claude Code** si no lo tienes. El instalador (paso 1) te lo pregunta: «¿Instalo Claude Code? … (S/n)». **Pulsa Intro para que lo instale** (o escribe `n` y pulsa Intro si prefieres hacerlo tú). Usa el instalador oficial de Anthropic y no pide la contraseña del Mac.
 
@@ -82,7 +82,7 @@ Maestria Clips trabaja con **Claude Code**, el programa de Claude para el ordena
    ```
    claude auth login
    ```
-3. **Comprueba que está bien.** En Terminal, dentro de la carpeta de Maestria Clips, escribe:
+3. **Comprueba que está bien.** En Terminal, dentro de la carpeta de Salvaje Central, escribe:
 
    ```
    mac/instalar.sh --comprobar
@@ -94,13 +94,13 @@ Solo hace falta una vez. Si un día cierras la sesión de Claude, la app te lo d
 
 ## 3. Abrir la app
 
-1. En la carpeta `mac`, haz doble clic en **`Abrir Maestria Clips.command`**.
+1. En la carpeta `mac`, haz doble clic en **`Abrir Salvaje Central.command`**.
 2. La primera vez tarda unos minutos en prepararse. Después se abre sola en tu navegador, en la dirección `http://127.0.0.1:4317`.
 3. La app sigue encendida mientras esa ventana de Terminal esté abierta. **Para apagarla, cierra la ventana** (o pulsa Control + C dentro de ella).
 
 La app solo se puede abrir desde tu propio Mac: nadie de fuera puede entrar.
 
-Consejo: arrastra `Abrir Maestria Clips.command` al Dock (a la derecha de la línea) para abrirla con un clic.
+Consejo: arrastra `Abrir Salvaje Central.command` al Dock (a la derecha de la línea) para abrirla con un clic.
 
 ### Los estilos del equipo
 
@@ -108,7 +108,7 @@ La app trae los estilos de edición que ha preparado el equipo (están en la car
 
 ## 4. Conectar Claude Code (MCP)
 
-Con esto, Claude Code puede usar Maestria Clips por ti: buscar vídeos de la competencia, transcribir, recortar, editar y preparar publicaciones. Claude solo hace lo que tu clave le permite y todo queda apuntado en la app.
+Con esto, Claude Code puede usar Salvaje Central por ti: buscar vídeos de la competencia, transcribir, recortar, editar y preparar publicaciones. Claude solo hace lo que tu clave le permite y todo queda apuntado en la app.
 
 ### Paso 1: crea una clave en la app
 
@@ -120,18 +120,18 @@ Con esto, Claude Code puede usar Maestria Clips por ti: buscar vídeos de la com
 
 La clave es como una contraseña: no la compartas ni la pegues en documentos.
 
-### Paso 2: dile a Claude Code dónde está Maestria Clips
+### Paso 2: dile a Claude Code dónde está Salvaje Central
 
 Abre Terminal y escribe este comando, cambiando dos cosas:
 
 - `PEGA_AQUI_TU_CLAVE` por la clave que copiaste.
-- La ruta entre comillas por la de tu carpeta. Truco: escribe el comando hasta `-- node ` (con el espacio), y luego arrastra el archivo `mcp.ts` (está en la carpeta `cli` de Maestria Clips) a la ventana de Terminal; la ruta se escribe sola.
+- La ruta entre comillas por la de tu carpeta. Truco: escribe el comando hasta `-- node ` (con el espacio), y luego arrastra el archivo `mcp.ts` (está en la carpeta `cli` de Salvaje Central) a la ventana de Terminal; la ruta se escribe sola.
 
 ```
-claude mcp add --scope user maestria-clips -e MCLIPS_CLAVE=PEGA_AQUI_TU_CLAVE -- node "/Users/tu-usuario/Maestria Clips/cli/mcp.ts"
+claude mcp add --scope user maestria-clips -e MCLIPS_CLAVE=PEGA_AQUI_TU_CLAVE -- node "/Users/tu-usuario/Salvaje Central/cli/mcp.ts"
 ```
 
-`--scope user` hace que Maestria Clips esté disponible en Claude Code desde cualquier carpeta.
+`--scope user` hace que Salvaje Central esté disponible en Claude Code desde cualquier carpeta.
 
 ### Paso 3: comprueba que funciona
 
@@ -142,7 +142,7 @@ claude mcp add --scope user maestria-clips -e MCLIPS_CLAVE=PEGA_AQUI_TU_CLAVE --
    ```
 
    Debe aparecer `maestria-clips`. Si dice que no conecta, revisa que la app esté abierta (paso 3) y que la ruta y la clave estén bien.
-2. Abre Claude Code y pídele, por ejemplo: «Usa Maestria Clips y dime qué cuentas tengo».
+2. Abre Claude Code y pídele, por ejemplo: «Usa Salvaje Central y dime qué cuentas tengo».
 
 **La app tiene que estar abierta** para que Claude Code pueda usarla.
 
@@ -154,7 +154,7 @@ claude mcp add --scope user maestria-clips -e MCLIPS_CLAVE=PEGA_AQUI_TU_CLAVE --
 
 ## 5. El comando mclips (opcional)
 
-Lo mismo que hace Claude Code se puede hacer a mano desde Terminal, dentro de la carpeta de Maestria Clips:
+Lo mismo que hace Claude Code se puede hacer a mano desde Terminal, dentro de la carpeta de Salvaje Central:
 
 ```
 export MCLIPS_CLAVE=PEGA_AQUI_TU_CLAVE
@@ -164,13 +164,13 @@ node cli/mclips.ts ayuda
 ## Actualizar
 
 1. Cierra la app (cierra su ventana de Terminal).
-2. Deja el archivo de actualización que te hemos mandado (`maestria-AAAA-MM-DD.bundle`) dentro de la carpeta `mac` de Maestria Clips. No hace falta borrar los anteriores: se usa siempre el más nuevo.
-3. En la carpeta `mac`, haz doble clic en **`Actualizar Maestria Clips.command`**. Se abre una ventana de Terminal.
+2. Deja el archivo de actualización que te hemos mandado (`maestria-AAAA-MM-DD.bundle`) dentro de la carpeta `mac` de Salvaje Central. No hace falta borrar los anteriores: se usa siempre el más nuevo.
+3. En la carpeta `mac`, haz doble clic en **`Actualizar Salvaje Central.command`**. Se abre una ventana de Terminal.
 4. Al terminar, la ventana te dice si todo ha ido bien. Pulsa Intro para cerrarla y vuelve a abrir la app.
 
 Si dice que el archivo «no es una actualización válida», pídelo otra vez: puede haber llegado incompleto. No se habrá cambiado nada.
 
-Si lo prefieres, en Terminal, dentro de la carpeta de Maestria Clips: `mac/actualizar.sh`.
+Si lo prefieres, en Terminal, dentro de la carpeta de Salvaje Central: `mac/actualizar.sh`.
 
 Antes de actualizar hace una copia de tu base de datos en la carpeta `copias` de tus datos (también si los moviste a otro disco). Tus datos y tus claves se conservan.
 
@@ -178,7 +178,7 @@ También guarda una copia de la app instalada para volver a la versión de antes
 
 ## Mover tus datos a otro disco
 
-Tus datos están en la carpeta `datos` de Maestria Clips. Para llevarlos a otro disco, cierra la app y usa:
+Tus datos están en la carpeta `datos` de Salvaje Central. Para llevarlos a otro disco, cierra la app y usa:
 
 ```
 mac/mover-datos.sh "/Volumes/MiDisco/Maestria datos"
@@ -188,13 +188,13 @@ Copia los datos, comprueba que están bien y, desde entonces, la app, el instala
 
 ## Si algo falla
 
-- **La ventana dice que falta algo:** vuelve a abrir `Instalar Maestria Clips.command` y acepta lo que falte.
+- **La ventana dice que falta algo:** vuelve a abrir `Instalar Salvaje Central.command` y acepta lo que falte.
 - **Dice que falta Homebrew:** mira «Si te falta Homebrew» en el paso 1.
 - **Recién instalado Claude Code, la ventana dice que no encuentra `claude`:** cierra la ventana de Terminal, abre otra y vuelve a abrir el instalador.
 - **La app dice que Claude no está conectado o no está instalado:** haz el paso 2 (Conectar Claude) y vuelve a probar.
 - **El navegador no abre la app:** espera un poco (la primera vez tarda) o abre `http://127.0.0.1:4317` a mano.
 - **El recorte vertical no sigue a la persona:** falta el detector de caras YuNet. Ejecuta `mac/instalar.sh --comprobar` y después el instalador.
-- **Claude Code no ve Maestria Clips:** comprueba que la app está abierta, que `claude mcp list` muestra `maestria-clips` y que la clave no está revocada.
+- **Claude Code no ve Salvaje Central:** comprueba que la app está abierta, que `claude mcp list` muestra `maestria-clips` y que la clave no está revocada.
 
 ## Para el equipo: preparar la entrega
 

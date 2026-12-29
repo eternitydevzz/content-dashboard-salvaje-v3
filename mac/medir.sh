@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Maestria Clips · medir con la app cerrada (B5). Lo lanza cada hora el LaunchAgent com.maestriaclips.medir, que se
+# Salvaje Central · medir con la app cerrada (B5). Lo lanza cada hora el LaunchAgent com.maestriaclips.medir, que se
 # instala desde Ajustes → Sistema. Si la app está abierta, mide ella y aquí no se hace nada.
 # Patrón de openoutlier mcp/launchd/install.sh (MIT, solo la idea; ver app/src/lib/LICENCIA-medir-cerrada.md).
 set -u

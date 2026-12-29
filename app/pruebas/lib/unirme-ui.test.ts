@@ -129,7 +129,7 @@ describe("Onboarding: el enlace del email abierto en la app", () => {
   });
 
   it("modo local sin enlace: «¿Te han invitado? Unirme a un servidor» lleva a pegarlo; error del servidor a la vista", async () => {
-    servidor("local", () => json({ error: { codigo: "enlace_invalido", mensaje: "Ese enlace no es una invitación de Maestria Clips." } }, 400));
+    servidor("local", () => json({ error: { codigo: "enlace_invalido", mensaje: "Ese enlace no es una invitación de Salvaje Central." } }, 400));
     await pintar(Onboarding);
     await esperar(() => caja.querySelector("[data-ir-unirme]"), "el enlace a unirse");
     await act(async () => boton("Unirme a un servidor").click());

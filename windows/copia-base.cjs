@@ -1,4 +1,4 @@
-// Maestria Clips · copia de la base antes de actualizar en Windows (la llama windows/actualizar.ps1).
+// Salvaje Central · copia de la base antes de actualizar en Windows (la llama windows/actualizar.ps1).
 //   node windows/copia-base.cjs <carpeta app> <maestria.db> <copia.db>
 // En Windows no suele haber sqlite3: se usa el better-sqlite3 que ya trae la app. VACUUM INTO y no copiar el archivo: la
 // base va en modo WAL y lo último escrito puede estar solo en maestria.db-wal (SC-009). Después se comprueba que la copia

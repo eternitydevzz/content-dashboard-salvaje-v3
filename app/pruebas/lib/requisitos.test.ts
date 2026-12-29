@@ -69,7 +69,7 @@ describe("regla 35 · comprobarRequisitos", () => {
   it.each([
     ["ffmpeg", "ffmpeg", "brew install ffmpeg"],
     ["ffprobe", "ffprobe", "brew install ffmpeg"],
-    ["python3", "python", "Instalar Maestria Clips.command"],
+    ["python3", "python", "Instalar Salvaje Central.command"],
     ["whisper-cli", "whisper", "brew install whisper-cpp"],
     ["yt-dlp", "yt_dlp", "brew install yt-dlp"],
     ["claude", "claude", "claude auth login"],
@@ -90,7 +90,7 @@ describe("regla 35 · comprobarRequisitos", () => {
       expect(r.ok).toBe(false);
       expect(r.detalle).toContain("0.10.10");
       expect(r.detalle_en).toMatch(/missing|not/i);
-      expect(r.como_arreglar).toContain("Instalar Maestria Clips.command");
+      expect(r.como_arreglar).toContain("Instalar Salvaje Central.command");
       expect(r.como_arreglar).toContain("npx --yes hyperframes@0.10.10 --version");
       expect(lista.filter((x) => !x.ok).map((x) => x.id)).toEqual(["hyperframes"]);
     }
@@ -117,7 +117,7 @@ describe("regla 35 · comprobarRequisitos", () => {
     const r = de(lista, "whisper");
     expect(r.ok).toBe(false);
     expect(r.detalle).toContain("ggml-small.bin");
-    expect(r.como_arreglar).toContain("Instalar Maestria Clips.command");
+    expect(r.como_arreglar).toContain("Instalar Salvaje Central.command");
   });
 
   it("C7-2: un ggml-small.bin a medias (descarga cortada) no vale: lo dice y remite al instalador", async () => {
@@ -167,7 +167,7 @@ describe("regla 35 · comprobarRequisitos", () => {
     expect(r.ok).toBe(false);
     expect(r.detalle).toContain("cv2");
     expect(r.detalle).not.toContain("numpy");
-    expect(r.como_arreglar).toContain("Instalar Maestria Clips.command");
+    expect(r.como_arreglar).toContain("Instalar Salvaje Central.command");
     expect(llamadas.filter((l) => l.programa === "/app/.venv/bin/python").length).toBe(2);
     expect(llamadas.find((l) => l.args[0] === "-c")!.args[1]).toMatch(/jsonschema.*numpy.*cv2/s);
   });
@@ -179,7 +179,7 @@ describe("regla 35 · comprobarRequisitos", () => {
     expect(cacheNpm({}, "darwin", "/Users/ana")).toBe(path.join("/Users/ana", ".npm"));
   });
 
-  it("F10 · Windows: los arreglos hablan de winget, PowerShell e «Instalar Maestria Clips.cmd», nunca de brew ni .command", async () => {
+  it("F10 · Windows: los arreglos hablan de winget, PowerShell e «Instalar Salvaje Central.cmd», nunca de brew ni .command", async () => {
     const lista = await comprobarRequisitos({
       ...opciones(ejecutor({ ffmpeg: NO_INSTALADO, "yt-dlp": NO_INSTALADO, claude: NO_INSTALADO, "whisper-cli": NO_INSTALADO }, "cv2"), { versionesHyperframes: () => [] }),
       plataforma: "win32",
@@ -188,9 +188,9 @@ describe("regla 35 · comprobarRequisitos", () => {
     expect(arreglos.join("\n")).not.toMatch(/brew|\.command|Terminal|curl/);
     expect(de(lista, "ffmpeg").como_arreglar).toContain("winget install Gyan.FFmpeg");
     expect(de(lista, "yt_dlp").como_arreglar).toContain("winget install yt-dlp.yt-dlp");
-    expect(de(lista, "python").como_arreglar).toContain("Instalar Maestria Clips.cmd");
+    expect(de(lista, "python").como_arreglar).toContain("Instalar Salvaje Central.cmd");
     expect(de(lista, "claude").como_arreglar).toContain("install.ps1");
-    expect(de(lista, "hyperframes").como_arreglar).toContain("Instalar Maestria Clips.cmd");
+    expect(de(lista, "hyperframes").como_arreglar).toContain("Instalar Salvaje Central.cmd");
   });
 
   it("F10 · Windows: sin MCLIPS_PYTHON se mira «python» (allí no hay python3)", async () => {

@@ -1,4 +1,4 @@
-﻿# Maestria Clips · piezas comunes de los scripts de Windows (instalar.ps1, lanzar.ps1 y actualizar.ps1 lo cargan).
+﻿# Salvaje Central · piezas comunes de los scripts de Windows (instalar.ps1, lanzar.ps1 y actualizar.ps1 lo cargan).
 # Sin probar en un PC real (decisión del dueño). Escrito para Windows PowerShell 5.1 (el que trae Windows 10/11).
 # Nunca pide ni guarda claves, contraseñas ni tokens: las claves de las cuentas se ponen dentro de la app.
 Set-StrictMode -Version Latest
@@ -7,7 +7,7 @@ $ErrorActionPreference = 'Stop'
 # Carpeta del proyecto: la que contiene windows\ (este archivo está en windows\). MCLIPS_RAIZ manda (pruebas).
 $Script:Raiz = if ($env:MCLIPS_RAIZ) { $env:MCLIPS_RAIZ } else { Split-Path -Parent $PSScriptRoot }
 
-# Carpeta propia de Maestria Clips en el perfil de la persona (equivale a lo que en Mac queda junto a la app):
+# Carpeta propia de Salvaje Central en el perfil de la persona (equivale a lo que en Mac queda junto a la app):
 #   %LOCALAPPDATA%\MaestriaClips\datos      datos de la persona (base, vídeos, modelos); fuera del código
 #   %LOCALAPPDATA%\MaestriaClips\registros  registro de cada ejecución de estos scripts
 $Script:CarpetaUsuario = Join-Path $env:LOCALAPPDATA 'MaestriaClips'
@@ -205,10 +205,10 @@ $Script:Requisitos = @(
      ComoInstalar = 'viene con ffmpeg (misma descarga: winget install Gyan.FFmpeg)' }
   @{ Id = 'python'; Nombre = 'Python y los paquetes de los motores'
      Hay = { Test-PaquetesPython }
-     ComoInstalar = "instala Python $($Script:PythonMinimo) o más (mejor $($Script:PythonProbado)) de https://www.python.org/downloads/windows/ (marca «Add python.exe to PATH») y vuelve a abrir «Instalar Maestria Clips.cmd»: prepara .venv con motores\requirements.txt" }
+     ComoInstalar = "instala Python $($Script:PythonMinimo) o más (mejor $($Script:PythonProbado)) de https://www.python.org/downloads/windows/ (marca «Add python.exe to PATH») y vuelve a abrir «Instalar Salvaje Central.cmd»: prepara .venv con motores\requirements.txt" }
   @{ Id = 'whisper'; Nombre = 'whisper-cli y su modelo'
      Hay = { (Test-Programa 'whisper-cli') -and (Test-ModeloWhisper (Get-CarpetaDatos)) }
-     ComoInstalar = 'descarga whisper-bin-x64.zip de https://github.com/ggml-org/whisper.cpp/releases, descomprímelo y añade la carpeta al PATH; el modelo lo descarga «Instalar Maestria Clips.cmd»' }
+     ComoInstalar = 'descarga whisper-bin-x64.zip de https://github.com/ggml-org/whisper.cpp/releases, descomprímelo y añade la carpeta al PATH; el modelo lo descarga «Instalar Salvaje Central.cmd»' }
   @{ Id = 'yt_dlp'; Nombre = 'yt-dlp'
      Hay = { Test-Programa 'yt-dlp' }
      ComoInstalar = 'en PowerShell: winget install yt-dlp.yt-dlp (o descarga yt-dlp.exe de https://github.com/yt-dlp/yt-dlp/releases y ponlo en el PATH)' }
@@ -220,7 +220,7 @@ $Script:Requisitos = @(
      ComoInstalar = "instala Google Chrome (google.com/chrome) o, en PowerShell: npx --yes hyperframes@$($Script:VersionHyperframes) browser ensure" }
   @{ Id = 'hyperframes'; Nombre = "HyperFrames $($Script:VersionHyperframes) (caché de npx)"
      Hay = { Test-Hyperframes }
-     ComoInstalar = "abre «Instalar Maestria Clips.cmd» y acepta la descarga, o en PowerShell: npx --yes hyperframes@$($Script:VersionHyperframes) --version" }
+     ComoInstalar = "abre «Instalar Salvaje Central.cmd» y acepta la descarga, o en PowerShell: npx --yes hyperframes@$($Script:VersionHyperframes) --version" }
   @{ Id = 'node'; Nombre = "Node $($Script:NodeMinimo) o más"
      Hay = { Test-NodeVersion }
      ComoInstalar = 'instala Node.js LTS de https://nodejs.org (o en PowerShell: winget install OpenJS.NodeJS.LTS)' }
@@ -232,7 +232,7 @@ $Script:Requisitos = @(
      ComoInstalar = 'descarga exiftool de https://exiftool.org y ponlo en el PATH (o en PowerShell: winget install OliverBetz.ExifTool)' }
   @{ Id = 'yunet'; Nombre = 'detector de caras YuNet'
      Hay = { Test-YuNet (Get-CarpetaDatos) }
-     ComoInstalar = 'abre «Instalar Maestria Clips.cmd» y acepta la descarga (sin él, el recorte vertical solo centra)' }
+     ComoInstalar = 'abre «Instalar Salvaje Central.cmd» y acepta la descarga (sin él, el recorte vertical solo centra)' }
 )
 
 # Versión de un Python (por ejemplo 3.14.1), o $null si no está o no contesta.

@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Maestria Clips · mover la carpeta de datos a otro disco (FR-039, regla 21).
+# Salvaje Central · mover la carpeta de datos a otro disco (FR-039, regla 21).
 #   mac/mover-datos.sh <carpeta destino>             copia los datos, los comprueba y la app pasa a usar la carpeta nueva
 #   mac/mover-datos.sh <carpeta destino> --simular   solo enseña lo que haría
 # Hay que cerrar la app antes. El original NO se borra: bórralo tú cuando compruebes que todo funciona.
@@ -23,7 +23,7 @@ elif [ -s "$ARCHIVO_RUTA" ]; then ORIGEN="$(head -n 1 "$ARCHIVO_RUTA")"
 else ORIGEN="$RAIZ/datos"; fi
 PUERTO="${MCLIPS_PUERTO:-4317}"
 
-echo "Maestria Clips · mover la carpeta de datos"
+echo "Salvaje Central · mover la carpeta de datos"
 (( SIMULAR )) && echo "SIMULACIÓN: no se copia nada."
 
 [ -n "$DESTINO" ] || { echo "Falta la carpeta destino. Ejemplo: mac/mover-datos.sh \"/Volumes/Disco/Maestria datos\""; exit 2; }

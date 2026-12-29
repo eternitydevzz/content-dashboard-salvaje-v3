@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Maestria Clips · lanzador en Mac: arranca la app local y abre el navegador.
+# Salvaje Central · lanzador en Mac: arranca la app local y abre el navegador.
 #   mac/lanzar.sh            arranca la app en http://127.0.0.1:4317 (o MCLIPS_PUERTO) y abre el navegador
 #   mac/lanzar.sh --simular  solo enseña lo que haría
 # La app solo escucha en 127.0.0.1 (este equipo). Los datos quedan en datos/ (o en MCLIPS_DATOS).
@@ -24,7 +24,7 @@ URL="http://127.0.0.1:$PUERTO"
 # ¿Responde algo en la dirección? Cualquier respuesta HTTP vale (no depende de una ruta concreta).
 responde() { [ "$(curl -s -o /dev/null -m 2 -w '%{http_code}' "$URL/" 2>/dev/null)" != "000" ]; }
 
-echo "Maestria Clips · lanzador (Mac)"
+echo "Salvaje Central · lanzador (Mac)"
 (( SIMULAR )) && echo "SIMULACIÓN: no se arranca nada."
 
 [ -f "$RAIZ/app/package.json" ] || { echo "No encuentro la app en $RAIZ/app. Ejecuta mac/instalar.sh primero."; exit 1; }

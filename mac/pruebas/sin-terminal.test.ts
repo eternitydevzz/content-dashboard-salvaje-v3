@@ -41,7 +41,7 @@ const git = (cwd: string, ...a: string[]) => {
 
 beforeEach(() => {
   base = mkdtempSync(path.join(tmpdir(), 'mclips-sin-terminal-'));
-  raiz = path.join(base, 'Maestria Clips');
+  raiz = path.join(base, 'Salvaje Central');
   falsos = path.join(base, 'bin');
   registro = path.join(base, 'registro.txt');
   mkdirSync(path.join(raiz, 'mac'), { recursive: true });
@@ -129,13 +129,13 @@ describe('A · mac/empaquetar.sh (lo usa el equipo, no el cliente)', () => {
     const r = correr(EMPAQUETAR, [salida]);
     expect(r.status, r.stdout + r.stderr).toBe(0);
     const archivos = readdirSync(salida).sort();
-    expect(archivos.some((f) => /^Maestria-Clips-\d{4}-\d{2}-\d{2}\.zip$/.test(f))).toBe(true);
+    expect(archivos.some((f) => /^Salvaje-Central-\d{4}-\d{2}-\d{2}\.zip$/.test(f))).toBe(true);
     expect(archivos.some((f) => /^maestria-\d{4}-\d{2}-\d{2}\.bundle$/.test(f))).toBe(true);
     const zip = path.join(salida, archivos.find((f) => f.endsWith('.zip'))!);
     const fuera = path.join(base, 'cliente');
     mkdirSync(fuera);
     expect(spawnSync('/usr/bin/ditto', ['-x', '-k', zip, fuera]).status).toBe(0);
-    const carpeta = path.join(fuera, 'Maestria Clips');
+    const carpeta = path.join(fuera, 'Salvaje Central');
     expect(existsSync(path.join(carpeta, '.git'))).toBe(true);
     expect(existsSync(path.join(carpeta, 'datos'))).toBe(false);
     expect(git(carpeta, 'remote')).toBe('');

@@ -1,4 +1,4 @@
-﻿# Maestria Clips · instalación en Windows 10/11. Se puede ejecutar varias veces.
+﻿# Salvaje Central · instalación en Windows 10/11. Se puede ejecutar varias veces.
 # Sin probar en un PC real (decisión del dueño).
 #   windows\instalar.ps1                instala lo que falte de lo que se puede preparar desde aquí, preguntando antes de cada cosa
 #   windows\instalar.ps1 -Simular       solo enseña lo que haría: no instala, no descarga, no crea ni cambia nada
@@ -22,7 +22,7 @@ $UrlModelo = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/$($Scrip
 $UrlYuNet = "https://github.com/opencv/opencv_zoo/raw/main/models/face_detection_yunet/$($Script:YuNet)"
 
 if ($Comprobar) {
-  Write-Host 'Maestria Clips · comprobación (Windows)'
+  Write-Host 'Salvaje Central · comprobación (Windows)'
   Write-Host "Carpeta de la app: $($Script:Raiz)"
   Write-Host "Carpeta de datos: $Datos"
   Write-Host 'Comprobación (solo mira; no instala nada):'
@@ -74,7 +74,7 @@ function Save-Descarga([string]$Url, [string]$Destino, [string]$Sha) {
 
 $registro = if ($Simular) { '' } else { Start-Registro 'instalar' }
 try {
-  Write-Host 'Maestria Clips · instalación (Windows)'
+  Write-Host 'Salvaje Central · instalación (Windows)'
   if ($Simular) { Write-Host 'SIMULACIÓN: no se instala, no se descarga y no se cambia nada.' }
   Write-Host "Carpeta de la app: $($Script:Raiz)"
   Write-Host "Carpeta de datos: $Datos"
@@ -117,7 +117,7 @@ try {
     $vVenv = Get-VersionPython $Script:PythonVenv
     $r = $Script:Requisitos | Where-Object { $_.Id -eq 'python' }
     if ($vVenv -and -not (Test-PythonVale $vVenv)) {
-      Write-Host "  [falta] la carpeta $($Script:Venv) está hecha con Python $vVenv y hace falta $($Script:PythonMinimo) o más -> borra esa carpeta y vuelve a abrir «Instalar Maestria Clips.cmd»"; $faltan = $true
+      Write-Host "  [falta] la carpeta $($Script:Venv) está hecha con Python $vVenv y hace falta $($Script:PythonMinimo) o más -> borra esa carpeta y vuelve a abrir «Instalar Salvaje Central.cmd»"; $faltan = $true
     } elseif (-not $base -and $vieja) {
       Write-Host "  [falta] tienes Python $vieja y hace falta $($Script:PythonMinimo) o más -> $($r.ComoInstalar)"; $faltan = $true
     } elseif (-not $base -and -not $Simular) {
@@ -210,10 +210,10 @@ try {
   Write-Host ''
   if ($Simular) { Write-Host 'Fin de la simulación. No se ha cambiado nada.'; exit 0 }
   if ($faltan) {
-    Write-Host 'Instalación incompleta: falta algo de lo de arriba. Vuelve a abrir «Instalar Maestria Clips.cmd» cuando lo tengas.'
+    Write-Host 'Instalación incompleta: falta algo de lo de arriba. Vuelve a abrir «Instalar Salvaje Central.cmd» cuando lo tengas.'
     exit 1
   }
-  Write-Host 'Listo. Para abrir la app: doble clic en «Abrir Maestria Clips.cmd» (en la carpeta windows).'
+  Write-Host 'Listo. Para abrir la app: doble clic en «Abrir Salvaje Central.cmd» (en la carpeta windows).'
   exit 0
 } finally {
   if ($registro) { Stop-Registro }

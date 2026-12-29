@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Maestria Clips · actualización en Mac (FR-005): conserva los datos (datos/, o la carpeta a la que se movieron).
+# Salvaje Central · actualización en Mac (FR-005): conserva los datos (datos/, o la carpeta a la que se movieron).
 #   mac/actualizar.sh            copia la base, baja la versión nueva (solo avance rápido; del .bundle más nuevo de mac/
 #                                si lo hay, o del repositorio) y actualiza dependencias
 #   mac/actualizar.sh --simular  solo enseña lo que haría: no copia, no baja ni instala nada
@@ -34,7 +34,7 @@ hacer_en() {
   if (( SIMULAR )); then echo "    [simulación] haría en $dir: $*"; else (cd "$dir" && "$@"); fi
 }
 
-echo "Maestria Clips · actualización (Mac)"
+echo "Salvaje Central · actualización (Mac)"
 (( SIMULAR )) && echo "SIMULACIÓN: no se copia, no se baja y no se instala nada."
 echo "Carpeta: $RAIZ"
 

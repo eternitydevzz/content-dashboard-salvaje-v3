@@ -1,4 +1,4 @@
-// mac/«Instalar Maestria Clips.command» y mac/«Abrir Maestria Clips.command»: se abren con doble clic en el Finder
+// mac/«Instalar Salvaje Central.command» y mac/«Abrir Salvaje Central.command»: se abren con doble clic en el Finder
 // (Terminal los ejecuta). Solo se prueban con --simular, que pasan tal cual a instalar.sh y lanzar.sh.
 import { spawnSync } from 'node:child_process';
 import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
@@ -8,9 +8,9 @@ import { fileURLToPath } from 'node:url';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 const MAC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const INSTALAR = path.join(MAC, 'Instalar Maestria Clips.command');
-const ABRIR = path.join(MAC, 'Abrir Maestria Clips.command');
-const ACTUALIZAR = path.join(MAC, 'Actualizar Maestria Clips.command');
+const INSTALAR = path.join(MAC, 'Instalar Salvaje Central.command');
+const ABRIR = path.join(MAC, 'Abrir Salvaje Central.command');
+const ACTUALIZAR = path.join(MAC, 'Actualizar Salvaje Central.command');
 
 let raiz: string;
 let falsos: string;
@@ -18,7 +18,7 @@ let registro: string;
 
 beforeEach(() => {
   const base = realpathSync(mkdtempSync(path.join(tmpdir(), 'mclips-command-')));
-  raiz = path.join(base, 'Maestria Clips');
+  raiz = path.join(base, 'Salvaje Central');
   falsos = path.join(base, 'bin');
   registro = path.join(base, 'registro.txt');
   for (const d of ['datos', 'app', 'cli']) mkdirSync(path.join(raiz, d), { recursive: true });
@@ -54,7 +54,7 @@ describe('archivos .command', () => {
   it('«Instalar» lanza mac/instalar.sh de su misma carpeta (con --simular no instala nada)', () => {
     const r = correr(INSTALAR, ['--simular']);
     expect(r.status, r.stderr).toBe(0);
-    expect(r.stdout).toContain('Maestria Clips · instalación (Mac)');
+    expect(r.stdout).toContain('Salvaje Central · instalación (Mac)');
     expect(r.stdout).toContain('SIMULACIÓN');
     expect(r.stdout).toContain(`Carpeta: ${raiz}`);
     expect(readFileSync(registro, 'utf8')).not.toMatch(/install|^curl/m);
@@ -63,7 +63,7 @@ describe('archivos .command', () => {
   it('«Abrir» lanza mac/lanzar.sh de su misma carpeta (con --simular no arranca nada)', () => {
     const r = correr(ABRIR, ['--simular']);
     expect(r.status, r.stderr).toBe(0);
-    expect(r.stdout).toContain('Maestria Clips · lanzador (Mac)');
+    expect(r.stdout).toContain('Salvaje Central · lanzador (Mac)');
     expect(r.stdout).toContain('127.0.0.1');
     expect(readFileSync(registro, 'utf8')).toBe('');
   });
@@ -83,7 +83,7 @@ describe('archivos .command', () => {
     expect(llamado).toContain('pbcopy </bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)">');
     expect(llamado).toMatch(/^open -a Terminal /m);
     expect(r.stdout).toMatch(/Cmd\+V/);
-    expect(r.stdout).toMatch(/vuelve a abrir «Instalar Maestria Clips\.command»/);
+    expect(r.stdout).toMatch(/vuelve a abrir «Instalar Salvaje Central\.command»/);
     expect(llamado).not.toMatch(/^curl/m);
   });
 
@@ -114,7 +114,7 @@ describe('archivos .command', () => {
     writeFileSync(path.join(raiz, 'datos', 'maestria.db'), 'BASE');
     const r = correr(ACTUALIZAR, ['--simular']);
     expect(r.status, r.stderr).toBe(0);
-    expect(r.stdout).toContain('Maestria Clips · actualización (Mac)');
+    expect(r.stdout).toContain('Salvaje Central · actualización (Mac)');
     expect(r.stdout).toContain(`Carpeta: ${raiz}`);
     expect(r.stdout).toContain('copia de datos/maestria.db');
     expect(r.stdout).toMatch(/Pulsa Intro para cerrar/);

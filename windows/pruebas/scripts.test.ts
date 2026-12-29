@@ -16,9 +16,9 @@ const leer = (f: string) => readFileSync(path.join(WINDOWS, f), 'utf8');
 const SCRIPTS = ['comun.ps1', 'instalar.ps1', 'lanzar.ps1', 'actualizar.ps1', 'crear-acceso.ps1'];
 const PRINCIPALES = ['instalar.ps1', 'lanzar.ps1', 'actualizar.ps1'];
 const CMD: Record<string, string> = {
-  'Instalar Maestria Clips.cmd': 'instalar.ps1',
-  'Abrir Maestria Clips.cmd': 'lanzar.ps1',
-  'Actualizar Maestria Clips.cmd': 'actualizar.ps1',
+  'Instalar Salvaje Central.cmd': 'instalar.ps1',
+  'Abrir Salvaje Central.cmd': 'lanzar.ps1',
+  'Actualizar Salvaje Central.cmd': 'actualizar.ps1',
 };
 const SIN_PROBAR = 'Sin probar en un PC real (decisión del dueño)';
 const SIN_PROBAR_ASCII = 'Sin probar en un PC real (decision del duenio)';
@@ -325,11 +325,11 @@ describe('empaquetado', () => {
   it('windows/ va al cliente: mac/entrega-excluir.txt no lo quita', () => {
     const lineas = readFileSync(path.join(REPO, 'mac', 'entrega-excluir.txt'), 'utf8').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
     for (const l of lineas) expect(l.startsWith('!') || !('windows'.startsWith(l) || l.startsWith('windows')), l).toBe(true);
-    expect(readFileSync(path.join(REPO, 'mac', 'empaquetar.sh'), 'utf8')).toContain('«Actualizar Maestria Clips.cmd»');
+    expect(readFileSync(path.join(REPO, 'mac', 'empaquetar.sh'), 'utf8')).toContain('«Actualizar Salvaje Central.cmd»');
   });
   it('todos los archivos de windows/ (salvo las pruebas) están en la lista conocida', () => {
     const archivos = readdirSync(WINDOWS).filter((f) => f !== 'pruebas').sort();
-    expect(archivos).toEqual(['.gitattributes', 'Abrir Maestria Clips.cmd', 'Actualizar Maestria Clips.cmd', 'Instalar Maestria Clips.cmd',
+    expect(archivos).toEqual(['.gitattributes', 'Abrir Salvaje Central.cmd', 'Actualizar Salvaje Central.cmd', 'Instalar Salvaje Central.cmd',
       'LEEME.md', 'actualizar.ps1', 'comun.ps1', 'copia-base.cjs', 'crear-acceso.ps1', 'instalar.ps1', 'lanzar.ps1']);
   });
 });

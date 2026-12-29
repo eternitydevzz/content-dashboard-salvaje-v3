@@ -246,12 +246,12 @@ describe("la marca en la app", () => {
 });
 
 describe("el nombre de la app no está escrito a mano", () => {
-  it("los textos llevan {app} y «Maestria Clips» solo queda en nombres de archivo", () => {
+  it("los textos llevan {app} y «Salvaje Central» solo queda en nombres de archivo", () => {
     for (const idioma of ["es", "en"] as const) {
       expect(TEXTOS[idioma]["app.nombre"]).toBe("{app}");
       expect(traducir(idioma, "onb.titulo")).toContain("Salvaje Central");
       expect(traducir(idioma, "onb.titulo", { app: "Estudio Ana" })).toContain("Estudio Ana");
-      for (const [clave, texto] of Object.entries(TEXTOS[idioma])) expect(texto.replace(/(Instalar|Actualizar) Maestria Clips\.(command|cmd)/g, ""), clave).not.toContain("Maestria Clips");
+      for (const [clave, texto] of Object.entries(TEXTOS[idioma])) expect(texto.replace(/(Instalar|Actualizar) Salvaje Central\.(command|cmd)/g, ""), clave).not.toContain("Salvaje Central");
     }
   });
 });

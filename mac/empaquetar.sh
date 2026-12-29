@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Maestria Clips · empaquetar para un cliente (lo usa el equipo, no el cliente).
+# Salvaje Central · empaquetar para un cliente (lo usa el equipo, no el cliente).
 #   mac/empaquetar.sh <carpeta>            deja en <carpeta> el .zip de la app (instalación nueva) y el .bundle (actualización)
 #   mac/empaquetar.sh --simular <carpeta>  solo enseña lo que haría
 #   mac/empaquetar.sh --estilos <estilos> <carpeta>  comprueba que los estilos exportados están guardados en git
@@ -28,7 +28,7 @@ done
 RAIZ="${MCLIPS_RAIZ:-${0:A:h:h}}"
 EXCLUIR="${0:A:h}/entrega-excluir.txt"
 FECHA="$(date +%Y-%m-%d)"
-ZIP="$SALIDA/Maestria-Clips-$FECHA.zip"
+ZIP="$SALIDA/Salvaje-Central-$FECHA.zip"
 BUNDLE="$SALIDA/maestria-$FECHA.bundle"
 # La rama «entrega» guarda las entregas. Cada commit suyo es el árbol de la rama de trabajo SIN lo interno, y su padre es
 # la entrega anterior. Así el cliente nunca recibe un commit de la rama de trabajo (cuya historia sí tiene docs/) y cada
@@ -36,7 +36,7 @@ BUNDLE="$SALIDA/maestria-$FECHA.bundle"
 REF_ENTREGA="refs/heads/entrega"
 SIN_PADRE="0000000000000000000000000000000000000000"
 
-echo "Maestria Clips · empaquetar"
+echo "Salvaje Central · empaquetar"
 (( SIMULAR )) && echo "SIMULACIÓN: no se crea nada."
 git -C "$RAIZ" rev-parse --is-inside-work-tree >/dev/null 2>&1 || { echo "$RAIZ no es una copia de git."; exit 1; }
 RAMA="$(git -C "$RAIZ" symbolic-ref --short HEAD 2>/dev/null)" || { echo "No estás en una rama (git): cámbiate a main."; exit 1; }
@@ -83,7 +83,7 @@ VALOR_REF="${ANTERIOR:-$SIN_PADRE}"
 # Sin la rama, pero con una carpeta de trabajo que nació de una entrega (24-dic, F6-3): la última que haya en su historia es
 # la que tiene el cliente, y se sigue desde ella. Solo si esa historia no lleva nada interno.
 if [ -z "$ANTERIOR" ]; then
-  ANTERIOR="$(git -C "$RAIZ" log -1 --format=%H --grep='^Maestria Clips · entrega del ' "refs/heads/$RAMA" 2>/dev/null)"
+  ANTERIOR="$(git -C "$RAIZ" log -1 --format=%H --grep='^Salvaje Central · entrega del ' "refs/heads/$RAMA" 2>/dev/null)"
   [ -n "$ANTERIOR" ] && [ -n "$(git -C "$RAIZ" log --format=%h "$ANTERIOR" -- $RUTAS 2>/dev/null)" ] && ANTERIOR=""
   [ -n "$ANTERIOR" ] && echo "  · no está la rama entrega: sigo desde la última entrega de la historia (${ANTERIOR[1,7]})"
 fi
@@ -96,7 +96,7 @@ fi
 
 if (( SIMULAR )); then
   echo "    [simulación] haría: un commit en la rama entrega con el árbol de $RAMA sin lo de arriba (padre: ${ANTERIOR:-ninguno})"
-  [ -n "$ESTILOS" ] && echo "    [simulación] haría: copiar los ${#FICHAS} estilos de $ESTILOS a «Maestria Clips/estilos-incluidos» (solo en el .zip)"
+  [ -n "$ESTILOS" ] && echo "    [simulación] haría: copiar los ${#FICHAS} estilos de $ESTILOS a «Salvaje Central/estilos-incluidos» (solo en el .zip)"
   echo "    [simulación] haría: una copia limpia de entrega (como main, sin remoto), comprimida en $ZIP"
   echo "    [simulación] haría: git bundle create $BUNDLE main (desde esa copia)"
   echo "Fin de la simulación. No se ha creado nada."
@@ -106,7 +106,7 @@ fi
 mkdir -p "$SALIDA" || exit 1
 [ ! -e "$ZIP" ] && [ ! -e "$BUNDLE" ] || { echo "Ya hay un paquete de hoy en $SALIDA. Usa otra carpeta (no se sobrescribe nada)."; exit 1; }
 TEMPORAL="$(mktemp -d "${TMPDIR:-/tmp}/mclips-empaquetar.XXXXXX")" || exit 1
-COPIA="$TEMPORAL/Maestria Clips"
+COPIA="$TEMPORAL/Salvaje Central"
 
 # 1. Árbol de la entrega: el de la rama de trabajo sin lo interno, en un índice aparte (el índice del equipo no se toca).
 export GIT_INDEX_FILE="$TEMPORAL/indice"
@@ -123,7 +123,7 @@ if [ -n "$ANTERIOR" ] && [ "$(git -C "$RAIZ" rev-parse "$ANTERIOR^{tree}")" = "$
 else
   PADRE=()
   [ -n "$ANTERIOR" ] && PADRE=(-p "$ANTERIOR")
-  ENTREGA="$(git -C "$RAIZ" commit-tree "$ARBOL" $PADRE -m "Maestria Clips · entrega del $FECHA")"
+  ENTREGA="$(git -C "$RAIZ" commit-tree "$ARBOL" $PADRE -m "Salvaje Central · entrega del $FECHA")"
   [ -n "$ENTREGA" ] || { echo "No se pudo crear el commit de la entrega. No se ha creado nada."; exit 1; }
   # Con el valor de antes: si otra entrega la movió mientras tanto, git se niega y no se pisa nada.
   git -C "$RAIZ" update-ref -m "entrega del $FECHA desde $RAMA" "$REF_ENTREGA" "$ENTREGA" "$VALOR_REF" \
@@ -145,10 +145,10 @@ if [ -n "$ESTILOS" ]; then
   [ -z "$(git -C "$COPIA" status --porcelain)" ] \
     || { echo "En $ESTILOS hay estilos que no están guardados en git ($RAMA): cópialos a estilos-incluidos/ y haz commit. No se ha creado el .zip ni el .bundle."; exit 1; }
 fi
-(cd "$TEMPORAL" && /usr/bin/ditto -c -k --keepParent "Maestria Clips" "$ZIP") || { echo "No se pudo crear el .zip."; exit 1; }
+(cd "$TEMPORAL" && /usr/bin/ditto -c -k --keepParent "Salvaje Central" "$ZIP") || { echo "No se pudo crear el .zip."; exit 1; }
 git -C "$COPIA" bundle create -q "$BUNDLE" main || { echo "No se pudo crear el .bundle."; exit 1; }
 git -C "$COPIA" bundle verify -q "$BUNDLE" >/dev/null 2>&1 || { echo "El .bundle creado no se puede leer desde la copia: no lo mandes."; exit 1; }
 echo "  ✓ $ZIP  (instalación nueva: el cliente lo descomprime en su carpeta de inicio)"
-echo "  ✓ $BUNDLE  (actualización: el cliente lo deja en Maestria Clips/mac y abre «Actualizar Maestria Clips.command»;
-    en Windows, en Maestria Clips\\windows y abre «Actualizar Maestria Clips.cmd»)"
+echo "  ✓ $BUNDLE  (actualización: el cliente lo deja en Salvaje Central/mac y abre «Actualizar Salvaje Central.command»;
+    en Windows, en Salvaje Central\\windows y abre «Actualizar Salvaje Central.cmd»)"
 echo "  (la copia de trabajo quedó en $TEMPORAL; macOS limpia esa carpeta solo)"

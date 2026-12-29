@@ -2,7 +2,7 @@
 
 Comprueba que la app se puede usar oyéndola, sin mirar la pantalla. La app va en **simulación**: no sale nada a internet y no gasta créditos. Los datos van a una carpeta temporal y tus datos de verdad no se tocan.
 
-## 0. Abrir la app de prueba (Terminal, en la carpeta de Maestria Clips)
+## 0. Abrir la app de prueba (Terminal, en la carpeta de Salvaje Central)
 ```
 MCLIPS_SIMULAR=1 MCLIPS_DATOS=/tmp/maestria-voiceover MCLIPS_WHISPER_MODELOS="$PWD/datos/modelos" MCLIPS_PUERTO=4405 zsh mac/lanzar.sh
 ```
@@ -17,7 +17,7 @@ Se abre el navegador en `http://127.0.0.1:4405`. Para apagarla: Control + C en e
 - **Control + Opción + Espacio**: pulsar. **Control**: callar.
 
 ## 1. Bienvenida (crea una cuenta de prueba: email y contraseña inventados)
-- [ ] Al entrar dice «Bienvenida · Maestria Clips».
+- [ ] Al entrar dice «Bienvenida · Salvaje Central».
 - [ ] Cada campo dice su nombre («Email», «Contraseña»). Si te equivocas (contraseña corta), lee el error.
 - [ ] La clave de recuperación se puede leer entera, en grupos.
 - [ ] En Conexiones dice el estado de cada servicio («Conectado» o no). Pulsa «Probar» en Claude: lee el resultado.

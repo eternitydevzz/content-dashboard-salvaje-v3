@@ -24,7 +24,7 @@ describe("F7-44 · en Windows", () => {
   const pintar = (el: ReturnType<typeof createElement>) => renderToStaticMarkup(createElement(ProveedorIdioma, null, el));
 
   it("el comando del MCP lleva una ruta de Windows y la ayuda habla de PowerShell", () => {
-    expect(comandoMcpLocal("mclips_abc", true)).toBe('claude mcp add --scope user maestria-clips -e MCLIPS_CLAVE=mclips_abc -- node "C:\\Users\\tu-usuario\\Maestria Clips\\cli\\mcp.ts"');
+    expect(comandoMcpLocal("mclips_abc", true)).toBe('claude mcp add --scope user maestria-clips -e MCLIPS_CLAVE=mclips_abc -- node "C:\\Users\\tu-usuario\\Salvaje Central\\cli\\mcp.ts"');
     for (const clave of [undefined, "mclips_abc"]) {
       const html = pintar(createElement(ComandoMcp, { windows: true, clave }));
       expect(html).toContain("PowerShell");

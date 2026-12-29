@@ -31,7 +31,7 @@ function correr(script: string, args: string[], extra: Record<string, string> = 
 beforeEach(() => {
   // Con espacio y apóstrofo, como «Maestria Content» y carpetas reales de clientes.
   base = mkdtempSync(path.join(tmpdir(), "mclips-a8 'seg' "));
-  raiz = path.join(base, 'Maestria Clips');
+  raiz = path.join(base, 'Salvaje Central');
   falsos = path.join(base, 'bin');
   mkdirSync(path.join(raiz, 'mac'), { recursive: true });
   mkdirSync(falsos);
@@ -71,7 +71,7 @@ describe('mac/empaquetar.sh · el .zip solo lleva la rama que se entrega', () =>
     const fuera = path.join(base, 'cliente');
     mkdirSync(fuera);
     expect(spawnSync('/usr/bin/ditto', ['-x', '-k', zip, fuera]).status).toBe(0);
-    const copia = path.join(fuera, 'Maestria Clips');
+    const copia = path.join(fuera, 'Salvaje Central');
     // Va la entrega (rama «entrega», ver entrega-sin-docs.test.ts): el mismo árbol de main, sin nada interno que quitar aquí.
     // El cliente recibe la rama entrega (el árbol de main sin lo interno), como main.
     expect(git(copia, ['rev-parse', 'main^{tree}'])).toBe(git(raiz, ['rev-parse', 'entrega^{tree}']));

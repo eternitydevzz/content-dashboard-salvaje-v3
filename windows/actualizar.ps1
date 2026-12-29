@@ -1,4 +1,4 @@
-﻿# Maestria Clips · actualización en Windows 10/11 (FR-005): conserva los datos de la persona.
+﻿# Salvaje Central · actualización en Windows 10/11 (FR-005): conserva los datos de la persona.
 # Sin probar en un PC real (decisión del dueño).
 #   windows\actualizar.ps1           copia la base, baja la versión nueva (solo avance rápido; del .bundle más nuevo de la
 #                                    carpeta windows si lo hay, o del repositorio) y actualiza dependencias
@@ -33,7 +33,7 @@ function Invoke-Paso([string]$Programa, [string[]]$Argumentos, [string]$Carpeta 
 $registro = if ($Simular) { '' } else { Start-Registro 'actualizar' }
 $Respaldo = ''
 try {
-  Write-Host 'Maestria Clips · actualización (Windows)'
+  Write-Host 'Salvaje Central · actualización (Windows)'
   if ($Simular) { Write-Host 'SIMULACIÓN: no se copia, no se baja y no se instala nada.' }
   Write-Host "Carpeta de la app: $Raiz"
   Write-Host "Carpeta de datos: $Datos"
@@ -172,7 +172,7 @@ try {
     Write-Host "  · HyperFrames $hfNueva y su navegador"
     $env:HYPERFRAMES_NO_TELEMETRY = '1'; $env:DO_NOT_TRACK = '1'; $env:HYPERFRAMES_NO_UPDATE_CHECK = '1'
     if (-not ((Invoke-Paso 'npx.cmd' @('--yes', "hyperframes@$hfNueva", '--version')) -and (Invoke-Paso 'npx.cmd' @('--yes', "hyperframes@$hfNueva", 'browser', 'ensure')))) {
-      Write-Host "    ! no se pudo dejar HyperFrames $hfNueva preparado (¿hay internet?): los títulos pueden fallar hasta que abras «Instalar Maestria Clips.cmd»"
+      Write-Host "    ! no se pudo dejar HyperFrames $hfNueva preparado (¿hay internet?): los títulos pueden fallar hasta que abras «Instalar Salvaje Central.cmd»"
     }
   }
 
@@ -180,10 +180,10 @@ try {
   if (Test-Path -LiteralPath $Script:PythonVenv -PathType Leaf) {
     Write-Host '  · paquetes de Python de los motores (.venv)'
     if (-not (Invoke-Paso $Script:PythonVenv @('-m', 'pip', 'install', '-r', (Join-Path $Raiz 'motores\requirements.txt')))) {
-      Write-Host '    (no se pudieron actualizar: vuelve a abrir «Instalar Maestria Clips.cmd»)'
+      Write-Host '    (no se pudieron actualizar: vuelve a abrir «Instalar Salvaje Central.cmd»)'
     }
   } else {
-    Write-Host '  ! no hay .venv\ con los paquetes de Python de los motores: abre «Instalar Maestria Clips.cmd»'
+    Write-Host '  ! no hay .venv\ con los paquetes de Python de los motores: abre «Instalar Salvaje Central.cmd»'
   }
 
   # 5. Recompilar la app (el lanzador usa la versión compilada con next start).

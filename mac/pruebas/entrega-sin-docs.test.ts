@@ -81,7 +81,7 @@ function empaquetar(carpeta: string) {
   const fuera = path.join(base, `${carpeta}-cliente`);
   mkdirSync(fuera);
   expect(spawnSync('/usr/bin/ditto', ['-x', '-k', zip, fuera]).status).toBe(0);
-  return { r, cliente: path.join(fuera, 'Maestria Clips'), bundle };
+  return { r, cliente: path.join(fuera, 'Salvaje Central'), bundle };
 }
 
 /** Todas las rutas de archivo que aparecen en algún commit de la historia del repo. */
@@ -189,7 +189,7 @@ describe('mac/empaquetar.sh · sin docs/ interno (A8)', () => {
     copyFileSync(path.join(REPO, '.gitignore'), path.join(raiz, '.gitignore'));
     git(raiz, 'init', '-q', '-b', 'main');
     git(raiz, 'add', '-A');
-    git(raiz, 'commit', '-qm', 'Maestria Clips · entrega del 2026-12-22');
+    git(raiz, 'commit', '-qm', 'Salvaje Central · entrega del 2026-12-22');
     const antes = git(raiz, 'rev-parse', 'main');
     const cliente = path.join(base, 'cliente-viejo');
     git(base, 'clone', '-q', raiz, cliente);
@@ -280,7 +280,7 @@ describe('mac/empaquetar.sh · --estilos: los estilos salen de git', () => {
     const fuera = path.join(base, 'cliente');
     mkdirSync(fuera);
     expect(spawnSync('/usr/bin/ditto', ['-x', '-k', path.join(salida, archivos.find((f) => f.endsWith('.zip'))!), fuera]).status).toBe(0);
-    const cliente = path.join(fuera, 'Maestria Clips');
+    const cliente = path.join(fuera, 'Salvaje Central');
     expect(existsSync(path.join(cliente, 'estilos-incluidos/estilo-2/estilo.json'))).toBe(true);
     expect(existsSync(path.join(cliente, 'estilos-incluidos/estilo-2', FOTO))).toBe(true);
     expect(git(cliente, 'status', '--porcelain')).toBe('');

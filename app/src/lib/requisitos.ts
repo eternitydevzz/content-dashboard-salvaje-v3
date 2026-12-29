@@ -36,9 +36,9 @@ export interface OpcionesRequisitos {
 }
 
 export const TIEMPO_MAXIMO_MS = 10_000;
-const INSTALADOR = "Instalar Maestria Clips.command";
+const INSTALADOR = "Instalar Salvaje Central.command";
 /** F10 · Windows: el instalador de windows/ y cómo instalar cada programa allí (los mismos textos que windows/comun.ps1). */
-const INSTALADOR_WINDOWS = "Instalar Maestria Clips.cmd";
+const INSTALADOR_WINDOWS = "Instalar Salvaje Central.cmd";
 const ARREGLO_WINDOWS: Record<string, string> = {
   ffmpeg: "En PowerShell: winget install Gyan.FFmpeg (o descarga «release essentials» de https://www.gyan.dev/ffmpeg/builds/ y añade su carpeta bin al PATH)",
   "whisper-cpp": `Descarga whisper-bin-x64.zip de https://github.com/ggml-org/whisper.cpp/releases, descomprímelo y añade la carpeta al PATH; el modelo lo descarga «${INSTALADOR_WINDOWS}»`,

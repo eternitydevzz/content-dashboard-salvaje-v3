@@ -11,9 +11,9 @@ const pintar = (el: ReturnType<typeof createElement>) => renderToStaticMarkup(cr
 const REQUISITOS = [
   { id: "ffmpeg", ok: true, detalle: "ffmpeg 7.1.1", como_arreglar: null },
   { id: "ffprobe", ok: true, detalle: "ffprobe 7.1.1", como_arreglar: null },
-  { id: "python", ok: false, detalle: "Python 3.12.8 sin estos paquetes: cv2.", como_arreglar: "Ejecuta «Instalar Maestria Clips.command»: prepara Python." },
+  { id: "python", ok: false, detalle: "Python 3.12.8 sin estos paquetes: cv2.", como_arreglar: "Ejecuta «Instalar Salvaje Central.command»: prepara Python." },
   { id: "whisper", ok: true, detalle: "whisper-cli con el modelo /x/ggml-small.bin", como_arreglar: null },
-  { id: "yt_dlp", ok: false, detalle: "yt-dlp no está instalado.", como_arreglar: "Ejecuta «Instalar Maestria Clips.command» o, en Terminal: brew install yt-dlp" },
+  { id: "yt_dlp", ok: false, detalle: "yt-dlp no está instalado.", como_arreglar: "Ejecuta «Instalar Salvaje Central.command» o, en Terminal: brew install yt-dlp" },
   { id: "claude", ok: true, detalle: "Claude Code 2.1.337", como_arreglar: null },
 ] as const;
 
@@ -45,7 +45,7 @@ describe("VistaRequisitos", () => {
       expect(prompt).toContain(python.detalle);
       expect(prompt).toContain(idioma === "es" ? python.como_arreglar : traducir("en", "n1.req_arreglo_python"));
       expect(prompt).toContain("mac/instalar.sh --comprobar");
-      expect(prompt).toContain("Instalar Maestria Clips.command");
+      expect(prompt).toContain("Instalar Salvaje Central.command");
       expect(prompt).not.toMatch(/\{\w+\}/);
     }
     expect(traducir("es", "n1.req_claude_titulo")).toBe("Copia el prompt a Claude");

@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Maestria Clips · instalación en Mac. Se puede ejecutar varias veces.
+# Salvaje Central · instalación en Mac. Se puede ejecutar varias veces.
 #   mac/instalar.sh                 instala lo que falte, preguntando antes de cada programa o descarga
 #   mac/instalar.sh --simular       solo enseña lo que haría: no instala, no descarga, no crea ni cambia nada
 #   mac/instalar.sh --comprobar     solo mira qué hay y qué falta (Homebrew, yt-dlp, HyperFrames, Chromium, ffmpeg, Whisper, Python, YuNet, Claude Code) y cómo instalarlo
@@ -142,12 +142,12 @@ buscar_brew() {
 }
 # explicar_homebrew: cómo instalarlo, con la línea oficial para pegar en Terminal.
 explicar_homebrew() {
-  echo "    Homebrew instala los programas que usa Maestria Clips. Se instala pegando esta línea en Terminal y pulsando Intro:"
+  echo "    Homebrew instala los programas que usa Salvaje Central. Se instala pegando esta línea en Terminal y pulsando Intro:"
   echo
   echo "      $LINEA_BREW"
   echo
   echo "    Te pedirá la contraseña de tu Mac (al escribirla no se ve nada: es normal) y tarda unos minutos."
-  echo "    Cuando termine, vuelve a abrir «Instalar Maestria Clips.command» (o ejecuta mac/instalar.sh)."
+  echo "    Cuando termine, vuelve a abrir «Instalar Salvaje Central.command» (o ejecuta mac/instalar.sh)."
 }
 
 # comprobar_faltas: dice qué hay y qué falta, y cómo instalarlo. No instala, no descarga, no crea nada. Devuelve 1 si falta algo.
@@ -160,12 +160,12 @@ comprobar_faltas() {
   if command -v yt-dlp >/dev/null 2>&1; then echo "  ✓ yt-dlp"; else echo "  ✗ falta yt-dlp (descarga los vídeos por enlace) → instálalo con: brew install yt-dlp"; faltan=1; fi
   if command -v npx >/dev/null 2>&1; then
     if hay_hyperframes; then echo "  ✓ HyperFrames $HYPERFRAMES_VERSION (caché de npx)"
-    else echo "  ✗ falta HyperFrames $HYPERFRAMES_VERSION en la caché de npx (títulos y edición; la app lo usa sin red, así que hay que bajarlo antes) → ejecuta «Instalar Maestria Clips.command» y acepta la descarga, o en Terminal: npx --yes hyperframes@$HYPERFRAMES_VERSION --version"; faltan=1; fi
+    else echo "  ✗ falta HyperFrames $HYPERFRAMES_VERSION en la caché de npx (títulos y edición; la app lo usa sin red, así que hay que bajarlo antes) → ejecuta «Instalar Salvaje Central.command» y acepta la descarga, o en Terminal: npx --yes hyperframes@$HYPERFRAMES_VERSION --version"; faltan=1; fi
   else
     echo "  ✗ falta npx (viene con Node) → instálalo con: brew install node"; faltan=1
   fi
   if hay_chromium; then echo "  ✓ Chromium de HyperFrames ($CACHE_HYPERFRAMES/chrome)"
-  else echo "  ✗ falta el Chromium de HyperFrames en $CACHE_HYPERFRAMES/chrome (unos 210 MB; hace falta aunque tengas Google Chrome) → ejecuta «Instalar Maestria Clips.command» y acepta prepararlo, o en Terminal: npx --yes hyperframes@$HYPERFRAMES_VERSION browser ensure"; faltan=1; fi
+  else echo "  ✗ falta el Chromium de HyperFrames en $CACHE_HYPERFRAMES/chrome (unos 210 MB; hace falta aunque tengas Google Chrome) → ejecuta «Instalar Salvaje Central.command» y acepta prepararlo, o en Terminal: npx --yes hyperframes@$HYPERFRAMES_VERSION browser ensure"; faltan=1; fi
   if command -v whisper-cli >/dev/null 2>&1; then echo "  ✓ whisper-cli"; else echo "  ✗ falta whisper-cli (transcripción) → instálalo con: brew install whisper-cpp"; faltan=1; fi
   if hay_modelo_whisper; then echo "  ✓ modelo de Whisper"
   else echo "  ✗ falta el modelo de Whisper en $DATOS/modelos/ (o MCLIPS_WHISPER_MODELO) → ejecuta mac/instalar.sh sin opciones y acepta la descarga, o copia un ggml-*.bin ahí"; faltan=1; fi
@@ -178,7 +178,7 @@ comprobar_faltas() {
 }
 
 if (( COMPROBAR )); then
-  echo "Maestria Clips · comprobación (Mac)"
+  echo "Salvaje Central · comprobación (Mac)"
   echo "Carpeta: $RAIZ"
   comprobar_faltas && { echo; echo "Todo está en su sitio."; exit 0; }
   echo; echo "Falta algo (arriba, con cómo instalarlo). No se ha instalado ni descargado nada."
@@ -245,7 +245,7 @@ instalar_claude() {
   fi
 }
 
-echo "Maestria Clips · instalación (Mac)"
+echo "Salvaje Central · instalación (Mac)"
 (( SIMULAR )) && echo "SIMULACIÓN: no se instala, no se descarga y no se cambia nada."
 echo "Carpeta: $RAIZ"
 [ "$(uname)" = "Darwin" ] || { echo "Este instalador es para Mac."; exit 1; }
@@ -254,7 +254,7 @@ FALTAN=0
 
 # 1. Homebrew. Si falta, se pregunta y se lanza su instalador oficial en esta misma ventana (pide la contraseña del Mac:
 #    la escribe la persona y nunca pasa por este script). Si dice que no (o no hay nadie que responda), se deja la línea
-#    oficial en el portapapeles y se sale con 3: «Instalar Maestria Clips.command» abre otra ventana para pegarla.
+#    oficial en el portapapeles y se sale con 3: «Instalar Salvaje Central.command» abre otra ventana para pegarla.
 if ! buscar_brew && ! (( SIMULAR )) && preguntar_abrir "¿Instalo Homebrew ahora? Te pedirá la contraseña de tu Mac (no se ve al escribirla; es normal)."; then
   if /bin/bash -c "$(curl -fsSL "$URL_BREW")"; then rehash; else echo "    ! El instalador de Homebrew no terminó bien."; fi
 fi

@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Maestria Clips · servidor MCP de Blender para Claude Code (.mcp.json), SIN tener Blender abierto (2026-12-14).
+# Salvaje Central · servidor MCP de Blender para Claude Code (.mcp.json), SIN tener Blender abierto (2026-12-14).
 #   mac/blender-mcp.sh                 deja vivo Blender sin ventana (puerto 9876) y arranca `uvx mcp-for-blender` (2.4.0)
 #   mac/blender-mcp.sh --solo-arrancar solo deja vivo Blender sin ventana y sale (0 si contesta)
 # MCP habla por la salida estándar: aquí nada escribe en ella; el registro va a ~/Library/Logs/maestria-blender-mcp.log.

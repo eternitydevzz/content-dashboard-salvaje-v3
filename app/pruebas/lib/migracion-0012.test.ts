@@ -10,7 +10,7 @@ import { aplicarMigraciones } from "@/lib/migraciones";
 import { crearCuenta } from "@/lib/sesion";
 import { CARPETA_MIGRACIONES } from "../ayuda";
 
-const DATOS = "/Users/ana/Library/Application Support/Maestria Clips/datos";
+const DATOS = "/Users/ana/Library/Application Support/Salvaje Central/datos";
 
 function baseAntesDe0012(): { db: Database.Database; m: string; p: string } {
   const carpeta = fs.mkdtempSync(path.join(os.tmpdir(), "mclips-0012-"));
