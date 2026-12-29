@@ -48,7 +48,7 @@ export function KVisorImagen({ src, titulo, alCerrar }: { src: string; titulo: s
         </button>
       </div>
       <div className="flex min-h-0 flex-1 items-center justify-center" onClick={(e) => e.target === e.currentTarget && alCerrar()}>
-        <img src={src} alt={titulo} className="max-h-full max-w-full rounded-[12px] object-contain" />
+        <img src={src} alt={titulo} className="max-h-full max-w-full rounded-[var(--r-campo)] object-contain" />
       </div>
     </div>
   );

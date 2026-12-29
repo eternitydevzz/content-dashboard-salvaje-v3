@@ -94,7 +94,7 @@ export function ListaCarruseles({ carruseles }: { carruseles: CarruselPublico[] 
         return (
           <li key={c.id}>
             <Link href={rutaCarrusel(c.id)} className="tarj group" data-car-item={c.id}>
-              <span className="relative block aspect-[4/5] overflow-hidden rounded-[14px] border border-[var(--borde)] bg-[var(--panel-2)] transition-transform group-hover:-translate-y-0.5 motion-reduce:transition-none">
+              <span className="relative block aspect-[4/5] overflow-hidden rounded-[var(--r-fila)] border border-[var(--borde)] bg-[var(--panel-2)] transition-transform group-hover:-translate-y-0.5 motion-reduce:transition-none">
                 {img ? (
                   <img src={img} alt="" loading="lazy" className="h-full w-full object-cover" />
                 ) : (

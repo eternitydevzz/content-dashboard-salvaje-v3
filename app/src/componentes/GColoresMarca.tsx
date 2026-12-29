@@ -30,8 +30,8 @@ export interface Branding {
 const COLORES = ["accent", "good", "bad", "ink"] as const;
 /** Los del estilo de serie, para empezar a elegir. */
 const DE_SERIE: Branding = { accent: "#1F7AF5", good: "#16A34A", bad: "#E5322D", ink: "#111111", letra: "" };
-/** Los de Maestria (botón «Colores de Maestria»): el azul de su estilo y el marino de su logo. */
-export const MAESTRIA: Branding = { accent: "#1F7AF5", good: "#16A34A", bad: "#E5322D", ink: "#001F56", letra: "" };
+/** Los de Salvaje (botón «Colores de Salvaje»): el ámbar y el negro que ya tenía guardados la marca. */
+export const MAESTRIA: Branding = { accent: "#F5B544", good: "#16A34A", bad: "#E5322D", ink: "#111111", letra: "" };
 const ET = "et !mb-0";
 
 type Hueco = (typeof COLORES)[number];

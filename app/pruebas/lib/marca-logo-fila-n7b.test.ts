@@ -21,13 +21,13 @@ describe("FilaLogo", () => {
     expect(grupo).toContain("Usas tu logo.");
     expect(grupo).toContain("/api/marca/logo?r=");
     // F5: el botón lleva el icono de la maqueta (svg decorativo, aria-hidden); su texto no cambia.
-    expect(boton).toMatch(/^<svg[^>]*aria-hidden="true"[^>]*>.*<\/svg>Volver al de Maestria$/);
+    expect(boton).toMatch(/^<svg[^>]*aria-hidden="true"[^>]*>.*<\/svg>Volver al de Salvaje$/);
   });
 
   it("con el de Maestria: sin botón y la frase junto al logo", () => {
     const html = pintar(null);
-    expect(html).toContain("Usas el logo de Maestria.");
-    expect(html).toContain("/maestria-m.png");
+    expect(html).toContain("Usas el logo de Salvaje.");
+    expect(html).toContain("/marca/logo.png");
     expect(html).not.toContain("<button");
   });
 });

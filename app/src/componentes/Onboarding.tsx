@@ -350,10 +350,10 @@ export function PasosComoFunciona({ servicio }: { servicio: Servicio }) {
   return (
     <>
       <p className="mt-3">{t(guia.para)}</p>
-      {guia.aviso && <p role="note" className="mt-3 rounded-[14px] bg-[var(--aviso-suave)] px-[14px] py-3 font-medium text-[var(--aviso)]">{t(guia.aviso)}</p>}
+      {guia.aviso && <p role="note" className="mt-3 rounded-[var(--r-fila)] bg-[var(--aviso-suave)] px-[14px] py-3 font-medium text-[var(--aviso)]">{t(guia.aviso)}</p>}
       <ol className="mt-4 flex flex-col gap-3">
         {guia.pasos.map((paso, i) => (
-          <li key={paso} className="rounded-[14px] border border-[var(--borde)] p-3">
+          <li key={paso} className="rounded-[var(--r-fila)] border border-[var(--borde)] p-3">
             <b className="block text-[13px] text-[var(--enfasis)]">{t("onb.como_paso", { n: i + 1 })}</b>
             <span className="[overflow-wrap:anywhere]">{t(paso, { servicio: nombre, consola })}</span>
           </li>
@@ -564,7 +564,7 @@ export function VistaRequisitos({ requisitos, alRecargar }: { requisitos: Requis
   return (
     <div>
       {faltan ? (
-        <p role="status" className="mt-2 rounded-[14px] bg-[var(--aviso-suave)] px-[14px] py-3 font-medium text-[var(--aviso)]">
+        <p role="status" className="mt-2 rounded-[var(--r-fila)] bg-[var(--aviso-suave)] px-[14px] py-3 font-medium text-[var(--aviso)]">
           {faltan === 1 ? t("n1.req_falta_uno") : t("n1.req_faltan", { n: faltan })}
         </p>
       ) : (
@@ -593,7 +593,7 @@ export function VistaRequisitos({ requisitos, alRecargar }: { requisitos: Requis
       {prompt !== null && (
         <VentanaF2 titulo={t("n1.req_claude_titulo")} icono={Sparkles} alCerrar={() => setPrompt(null)}>
           <p className="sub">{t("n1.req_claude_sub")}</p>
-          <pre className="mt-2 max-h-[40vh] overflow-auto whitespace-pre-wrap rounded-[14px] border border-[var(--borde)] p-3 text-[13px] [overflow-wrap:anywhere]">{prompt}</pre>
+          <pre className="mt-2 max-h-[40vh] overflow-auto whitespace-pre-wrap rounded-[var(--r-fila)] border border-[var(--borde)] p-3 text-[13px] [overflow-wrap:anywhere]">{prompt}</pre>
           <button type="button" className="btn btn-primario mt-3" onClick={() => void copiar(prompt)}>{t("n1.req_claude_copiar")}</button>
           <p role="status" className="sub mt-2">{copiado ? t("n1.req_claude_copiado") : ""}</p>
         </VentanaF2>
@@ -761,9 +761,9 @@ export function EncabezadoBienvenida({ marca }: { marca: MarcaPublica | null }) 
   return (
     <div className="flex flex-col items-center text-center">
       {marca?.tiene_logo && !logoRoto ? (
-        <LogoPropio src="/api/marca/logo" className="h-16 w-16 !rounded-[18px]" onError={() => setLogoRoto(true)} />
+        <LogoPropio src="/api/marca/logo" className="h-16 w-16 !rounded-[var(--r-caja)]" onError={() => setLogoRoto(true)} />
       ) : (
-        <LogoMaestria className="h-16 w-16 !rounded-[18px]" />
+        <LogoMaestria className="h-16 w-16 !rounded-[var(--r-caja)]" />
       )}
       <h1 className="mt-4 min-w-0 break-words">{nombre ? t("n7.bienvenida_marca", { nombre }) : t("onb.titulo")}</h1>
     </div>

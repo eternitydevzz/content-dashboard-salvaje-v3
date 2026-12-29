@@ -1,4 +1,4 @@
-// Logo de la marca (contrato, regla 23; FR-006). Por defecto, el de Maestria (/maestria-m.png).
+// Logo de la marca (contrato, regla 23; FR-006). Por defecto, el de Salvaje (/marca/logo.png).
 // POST: sube PNG, JPEG o WebP (por bytes mágicos, ≤ 2 MB) a datos/marca/logo-<ulid>.limpio.<ext> (sin fondo blanco ni márgenes: PNG). GET (sin sesión, regla 39): la imagen. DELETE: vuelve al de Maestria.
 // Un logo subido antes de la limpieza se limpia en el primer GET o render (limpiarLogoAntiguo; el original se queda en datos/).
 import { ok, fallo, conSesion, ErrorApiLocal, exigirPeticionLocal, marcaActual } from "@/lib/api";
@@ -49,7 +49,7 @@ export async function GET(req: Request): Promise<Response> {
   const marca_id = marcaActual(db);
   if (marca_id) limpiarLogoAntiguo(db, marca_id);
   const logo = logoDeLaMarca(db);
-  if (!logo) return fallo("sin_logo", "La marca no tiene logo propio: se usa el de Maestria.", 404, {}, { mensaje_en: "The brand has no logo of its own: the Maestria one is used." });
+  if (!logo) return fallo("sin_logo", "La marca no tiene logo propio: se usa el de Salvaje.", 404, {}, { mensaje_en: "The brand has no logo of its own: the Salvaje one is used." });
   return new Response(new Uint8Array(logo.bytes), {
     status: 200,
     headers: { "content-type": logo.tipo, "content-length": String(logo.bytes.length), "cache-control": "no-store", "x-content-type-options": "nosniff" },

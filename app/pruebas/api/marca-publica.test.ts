@@ -53,16 +53,16 @@ describe("GET /api/marca/publica (sin sesión)", () => {
   it("con cuenta y con logo: tiene_logo true; si el archivo desaparece, false", async () => {
     const cookie = await crearCuenta();
     const m = await subirLogo(cookie);
-    expect(await (await publica.GET(peticion("GET", "/api/marca/publica"))).json()).toEqual({ nombre: "Maestria", tiene_logo: true, color: null, fondo: null });
+    expect(await (await publica.GET(peticion("GET", "/api/marca/publica"))).json()).toEqual({ nombre: "Salvaje", tiene_logo: true, color: null, fondo: null });
     fs.rmSync(path.join(datosDir, m.logo_ruta));
-    expect(await (await publica.GET(peticion("GET", "/api/marca/publica"))).json()).toEqual({ nombre: "Maestria", tiene_logo: false, color: null, fondo: null });
+    expect(await (await publica.GET(peticion("GET", "/api/marca/publica"))).json()).toEqual({ nombre: "Salvaje", tiene_logo: false, color: null, fondo: null });
   });
 
   it("5B.8: con colores de marca, el principal; sin sesión no sale ninguno más", async () => {
     const cookie = await crearCuenta();
     const colores = { accent: "#FF0066", good: "#00AA55", bad: "#CC0000", ink: "#101010" };
     expect((await branding.PUT(peticion("PUT", "/api/marca/branding", { cookie, cuerpo: { branding: colores } }))).status).toBe(200);
-    expect(await (await publica.GET(peticion("GET", "/api/marca/publica"))).json()).toEqual({ nombre: "Maestria", tiene_logo: false, color: "#FF0066", fondo: null });
+    expect(await (await publica.GET(peticion("GET", "/api/marca/publica"))).json()).toEqual({ nombre: "Salvaje", tiene_logo: false, color: "#FF0066", fondo: null });
   });
 
   it("no registra actividad", async () => {

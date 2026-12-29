@@ -1,4 +1,4 @@
-// 5B.1 · Las piezas de la marca Maestria viven en el repo (public/marca y marca.css) y no se carga nada de internet.
+// 5B.1 · Las piezas de la marca Salvaje viven en el repo (public/marca y marca.css) y no se carga nada de internet.
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
@@ -14,7 +14,7 @@ const FIRMAS: Record<string, (b: Buffer) => boolean> = {
 };
 
 describe("5B.1 · piezas de la marca", () => {
-  it.each(["logo.png", "bandera.webp", "login-fondo.webp", "dm-sans.woff2", "jetbrains-mono.woff2"])("%s existe y es de su formato", (nombre) => {
+  it.each(["logo.png", "bandera.webp", "login-fondo.webp", "dm-sans.woff2", "jetbrains-mono.woff2", "figtree-400.woff2", "figtree-500.woff2", "figtree-600.woff2", "figtree-700.woff2", "sora-600.woff2", "sora-700.woff2"])("%s existe y es de su formato", (nombre) => {
     const ruta = path.join(APP, "public/marca", nombre);
     expect(fs.existsSync(ruta)).toBe(true);
     expect(FIRMAS[nombre.split(".")[1]](fs.readFileSync(ruta))).toBe(true);
@@ -27,13 +27,13 @@ describe("5B.1 · piezas de la marca", () => {
 
   it("todo archivo que pide marca.css está en public/", () => {
     const rutas = [...leer("src/app/marca.css").matchAll(/url\(["']?(\/[^"')]+)/g)].map((m) => m[1]);
-    expect(rutas).toHaveLength(5);
+    expect(rutas).toHaveLength(11);
     for (const r of rutas) expect(fs.existsSync(path.join(APP, "public", r)), r).toBe(true);
   });
 
   it("trae las letras, las variables y las clases acordadas", () => {
     const css = leer("src/app/marca.css");
-    for (const letra of ["DM Sans", "JetBrains Mono"]) expect(css).toMatch(new RegExp(`@font-face \\{ font-family: "${letra}"`));
+    for (const letra of ["Figtree", "Sora", "JetBrains Mono"]) expect(css).toMatch(new RegExp(`@font-face \\{ font-family: "${letra}"`));
     for (const v of ["--logo", "--bandera", "--login", "--curva"]) expect(variables(css)).toContain(v);
     for (const c of ["fondo", "bandera", "carga"]) expect(css).toMatch(new RegExp(`^\\.${c} \\{`, "m"));
   });
@@ -54,15 +54,14 @@ describe("5B.1 · piezas de la marca", () => {
 describe("5B.2 · los colores y las letras de la marca en globals.css", () => {
   const css = leer("src/app/globals.css");
   const bloque = (s: string) => css.match(new RegExp(`(?:^|\\n)${s} \\{([^}]*)\\}`))![1];
-  const COMUNES = { "--primario": "#006ae9", "--primario-2": "#0070f8" };
   it.each([
-    [":root", { ...COMUNES, "--fondo": "#dbe6f8", "--solido": "#ffffff", "--texto": "#0b1a33", "--texto-2": "#33445f", "--texto-3": "#405069", "--ok": "#06613c", "--mal": "#a71c28", "--aviso": "#774d00", "--c1": "#0062d6", "--c2": "#6d3fd1", "--c3": "#b8286f", "--c4": "#a34a00", "--enfasis": "#004ba8" }],
-    ["\\.dark", { ...COMUNES, "--fondo": "#05080f", "--solido": "#0a1020", "--texto": "#eef2f8", "--texto-2": "#b9c5e0", "--texto-3": "#9aa8ca", "--c1": "#4da3ff", "--c2": "#b794ff", "--c3": "#ff8fc0", "--c4": "#ffa05c", "--ok": "#3ddc97", "--mal": "#ff8595", "--aviso": "#f5b942", "--enfasis": "#4da3ff" }],
+    [":root", { "--primario": "#14233f", "--primario-2": "#2b4a7a", "--fondo": "#f4ede1", "--solido": "#fffbf4", "--texto": "#081224", "--texto-2": "#33415a", "--texto-3": "#45526a", "--ok": "#0a5a3e", "--mal": "#9b1c1c", "--aviso": "#6f4600", "--c1": "#2b4a7a", "--c2": "#7a4a30", "--c3": "#9b2c5e", "--c4": "#0e6b4b", "--enfasis": "#274570" }],
+    ["\\.dark", { "--primario": "#ffffff", "--primario-2": "#eceff4", "--fondo": "#081224", "--solido": "#0f1d36", "--texto": "#f7f2e8", "--texto-2": "#cdd6e5", "--texto-3": "#afbcd1", "--ok": "#5ee0a5", "--mal": "#ff9a8c", "--aviso": "#f5b544", "--c1": "#e6cda6", "--c2": "#8cc4ff", "--c3": "#ff9fc4", "--c4": "#5ee0a5", "--enfasis": "#e6cda6" }],
   ])("%s trae cada valor", (selector, valores) => {
     for (const [v, color] of Object.entries(valores)) expect(bloque(selector)).toContain(`${v}: ${color};`);
   });
-  it("DM Sans para el texto y JetBrains Mono (--mono) para el código", () => {
-    expect(bloque(":root")).toMatch(/--sans: "DM Sans",/);
+  it("Figtree para el texto y JetBrains Mono (--mono) para el código", () => {
+    expect(bloque(":root")).toMatch(/--sans: "Figtree",/);
     expect(css).toContain("--font-mono: var(--mono);");
     expect(css).not.toMatch(/ui-monospace|Menlo/);
   });

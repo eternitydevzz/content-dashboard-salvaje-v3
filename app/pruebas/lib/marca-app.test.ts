@@ -30,7 +30,7 @@ beforeEach(() => {
 
 describe("marcaApp", () => {
   it("sin marca (o con el nombre de una cuenta nueva): la de Maestria", () => {
-    expect(marcaApp(null)).toEqual({ nombre: "Content Dashboard Maestria", logo: "/marca/logo.png", color: "#0070f8", propia: false, fondo: null });
+    expect(marcaApp(null)).toEqual({ nombre: "Salvaje Central", logo: "/marca/logo.png", color: "#14233f", propia: false, fondo: null });
     expect(marcaApp({ nombre: "Maestria", tiene_logo: false, color: null })).toEqual(MARCA_MAESTRIA);
     expect(marcaApp({ nombre: "Ana", tiene_logo: false, color: "rojo" }).color).toBe(MARCA_MAESTRIA.color);
   });
@@ -40,8 +40,8 @@ describe("marcaApp", () => {
     expect(marcaApp({ nombre: null, tiene_logo: true, color: null }).propia).toBe(true);
     expect(marcaApp({ nombre: null, tiene_logo: false, color: "#112233" }).propia).toBe(true);
   });
-  it("los azules de Maestria (también «Colores de Maestria» y el del onboarding) no son un color propio; el logo sigue contando", () => {
-    for (const color of ["#1F7AF5", "#1f7af5", "#0070F8"]) {
+  it("los colores de Salvaje (también «Colores de Salvaje» y el del onboarding) no son un color propio; el logo sigue contando", () => {
+    for (const color of ["#F5B544", "#f5b544", "#14233F"]) {
       expect(marcaApp({ nombre: "Ana", tiene_logo: false, color })).toMatchObject({ color: MARCA_MAESTRIA.color, propia: false });
       expect(marcaApp({ nombre: "Ana", tiene_logo: true, color }).propia).toBe(true);
     }
@@ -81,7 +81,7 @@ describe("contraste con cualquier color de cliente", () => {
     const marca = fs.readFileSync(path.resolve(__dirname, "../../src/app/marca.css"), "utf8");
     const tope = (inicio: string) => {
       const regla = marca.split("\n").find((l) => l.startsWith(inicio))!;
-      return Math.max(...[...regla.matchAll(/var\(--luz, #0070f8\) (\d+)%/g)].map((m) => Number(m[1]))) / 100;
+      return Math.max(...[...regla.matchAll(/var\(--luz, #2f4f85\) (\d+)%/g)].map((m) => Number(m[1]))) / 100;
     };
     const topes = [[":root", tope("html:not(.dark)[data-marca-propia] .fondo {")], ["\\.dark", tope("html[data-marca-propia] .fondo > i")]] as const;
     for (const [modo, k] of topes)
@@ -181,7 +181,7 @@ describe("la marca en la app", () => {
     expect(caja.querySelector(".fondo")).not.toBeNull();
     expect(caja.querySelector(".bandera")).toBeNull();
     // 5B.9: la firma es fija, también con marca propia completa: pie del menú y carga.
-    expect(FIRMA).toBe("by Maestria");
+    expect(FIRMA).toBe("by Salvaje");
     expect(caja.querySelector("aside > .firma:last-child")!.textContent).toBe(FIRMA);
     expect(caja.querySelector(".carga.entera .firma")!.textContent).toBe(FIRMA);
     expect(leerMarcaApp(localStorage)).toMatchObject({ nombre: "Estudio Ana", propia: true });
@@ -209,21 +209,21 @@ describe("la marca en la app", () => {
   it("sin marca: nombre y logo de Maestria, con bandera", async () => {
     publica = { nombre: "Maestria", tiene_logo: false, color: null };
     await montar();
-    expect(caja.querySelector("aside .marca")!.textContent).toContain("Content Dashboard Maestria");
+    expect(caja.querySelector("aside .marca")!.textContent).toContain("Salvaje Central");
     expect(caja.querySelector("aside .logo-maestria")).not.toBeNull();
-    expect(document.title).toBe("Inicio · Content Dashboard Maestria");
+    expect(document.title).toBe("Inicio · Salvaje Central");
     expect(caja.querySelector(".bandera")).not.toBeNull();
     expect(caja.querySelector("[data-volver-maestria]")).toBeNull();
   });
 
-  it("«Volver a la marca Maestria» pregunta antes; al confirmar quita logo y color, y vuelve la bandera", async () => {
+  it("«Volver a la marca Salvaje» pregunta antes; al confirmar quita logo y color, y vuelve la bandera", async () => {
     publica = { nombre: "Estudio Ana", tiene_logo: true, color: "#C02030" };
     await montar();
     const boton = (texto: string) => [...caja.querySelectorAll("button")].find((b) => b.textContent?.includes(texto))!;
-    await espera(() => !!boton("Volver a la marca Maestria"));
-    await act(async () => boton("Volver a la marca Maestria").click());
+    await espera(() => !!boton("Volver a la marca Salvaje"));
+    await act(async () => boton("Volver a la marca Salvaje").click());
     expect(pedidas.filter((p) => /^(PUT|DELETE)/.test(p))).toEqual([]);
-    await act(async () => boton("Sí, volver a Maestria").click());
+    await act(async () => boton("Sí, volver a Salvaje").click());
     await espera(() => !!caja.querySelector(".bandera"));
     expect(pedidas.filter((p) => /^(PUT|DELETE)/.test(p))).toEqual(["PUT /api/marca/branding", "DELETE /api/marca/logo"]);
     expect(caja.querySelector(".bandera")).not.toBeNull();
@@ -236,11 +236,11 @@ describe("la marca en la app", () => {
     publica = { nombre: "Estudio Ana", tiene_logo: true, color: "#C02030" };
     await montar({ letra: "Inter", handle: "@ana" });
     const boton = (texto: string) => [...caja.querySelectorAll("button")].find((b) => b.textContent?.includes(texto))!;
-    await espera(() => !!boton("Volver a la marca Maestria"));
-    await act(async () => boton("Volver a la marca Maestria").click());
-    await act(async () => boton("Sí, volver a Maestria").click());
+    await espera(() => !!boton("Volver a la marca Salvaje"));
+    await act(async () => boton("Volver a la marca Salvaje").click());
+    await act(async () => boton("Sí, volver a Salvaje").click());
     await espera(() => !!caja.querySelector(".bandera"));
-    expect(branding).toMatchObject({ accent: "#1F7AF5", letra: "Inter", handle: "@ana" });
+    expect(branding).toMatchObject({ accent: "#F5B544", letra: "Inter", handle: "@ana" });
     expect(caja.querySelector(".bandera")).not.toBeNull();
   });
 });
@@ -249,7 +249,7 @@ describe("el nombre de la app no está escrito a mano", () => {
   it("los textos llevan {app} y «Maestria Clips» solo queda en nombres de archivo", () => {
     for (const idioma of ["es", "en"] as const) {
       expect(TEXTOS[idioma]["app.nombre"]).toBe("{app}");
-      expect(traducir(idioma, "onb.titulo")).toContain("Content Dashboard Maestria");
+      expect(traducir(idioma, "onb.titulo")).toContain("Salvaje Central");
       expect(traducir(idioma, "onb.titulo", { app: "Estudio Ana" })).toContain("Estudio Ana");
       for (const [clave, texto] of Object.entries(TEXTOS[idioma])) expect(texto.replace(/(Instalar|Actualizar) Maestria Clips\.(command|cmd)/g, ""), clave).not.toContain("Maestria Clips");
     }
@@ -258,7 +258,8 @@ describe("el nombre de la app no está escrito a mano", () => {
 
 describe("nombrePuesto: el nombre que el cliente ha escrito de verdad", () => {
   it("el nombre con el que nace la cuenta («Maestria») no cuenta: el alta no lo deja ya escrito en el campo", () => {
-    expect(nombrePuesto("Maestria")).toBe("");
+    expect(nombrePuesto("Salvaje")).toBe("");
+    expect(nombrePuesto("Maestria")).toBe(""); // datos traídos de la app de Maestria
     expect(nombrePuesto("  Maestria ")).toBe("");
     expect(nombrePuesto(null)).toBe("");
     expect(nombrePuesto("Mi marca")).toBe("Mi marca");

@@ -156,7 +156,7 @@ export function KFichaCarrusel({
                   {o && (
                     <button
                       type="button"
-                      className="self-start overflow-hidden rounded-[10px] border border-[var(--borde)] sm:order-none"
+                      className="self-start overflow-hidden rounded-[var(--r-campo)] border border-[var(--borde)] sm:order-none"
                       onClick={() => alAmpliar(o.url, t("car.original_n", { n: o.n }))}
                       aria-label={t("car.original_n", { n: o.n })}
                       title={t("car.original_n", { n: o.n })}

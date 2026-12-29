@@ -76,7 +76,7 @@ describe("navegación principal", () => {
     expect(TEXTOS.es["nav.carruseles"]).toBe("Carruseles");
     expect(TEXTOS.en["nav.carruseles"]).toBe("Carousels");
     expect(enlaceActivo("/carruseles/01ABC", null)).toBe("/carruseles");
-    expect(tituloDocumento("/carruseles/01ABC", null, (k) => traducir("es", k))).toBe("Carruseles · Content Dashboard Maestria");
+    expect(tituloDocumento("/carruseles/01ABC", null, (k) => traducir("es", k))).toBe("Carruseles · Salvaje Central");
     // Solo el detalle de una ruta del menú: una subruta de Inicio («/») no marca Inicio.
     expect(enlaceActivo("/no-existe/1", null)).toBeNull();
   });
@@ -91,23 +91,23 @@ describe("navegación principal", () => {
 describe("título de la pestaña por pantalla (opción d, VoiceOver lo anuncia al cambiar)", () => {
   const es = (c: keyof typeof TEXTOS.es) => traducir("es", c);
   const en = (c: keyof typeof TEXTOS.en) => traducir("en", c);
-  it("cada pantalla del menú: «<pantalla> · Content Dashboard Maestria», en el idioma de la interfaz", () => {
-    expect(tituloDocumento("/", null, es)).toBe("Inicio · Content Dashboard Maestria");
-    expect(tituloDocumento("/publicar", null, es)).toBe("Publicar · Content Dashboard Maestria");
-    expect(tituloDocumento("/trials", null, es)).toBe("Trial Reels · Content Dashboard Maestria");
-    expect(tituloDocumento("/cuentas", null, en)).toBe(`${TEXTOS.en["nav.cuentas"]} · Content Dashboard Maestria`);
+  it("cada pantalla del menú: «<pantalla> · Salvaje Central», en el idioma de la interfaz", () => {
+    expect(tituloDocumento("/", null, es)).toBe("Inicio · Salvaje Central");
+    expect(tituloDocumento("/publicar", null, es)).toBe("Publicar · Salvaje Central");
+    expect(tituloDocumento("/trials", null, es)).toBe("Trial Reels · Salvaje Central");
+    expect(tituloDocumento("/cuentas", null, en)).toBe(`${TEXTOS.en["nav.cuentas"]} · Salvaje Central`);
     for (const n of NAVEGACION.filter((x) => !x.href.includes("#"))) {
       const [ruta, q] = n.href.split("?");
       const pestana = q ? new URLSearchParams(q).get("pestana") : null;
-      expect(tituloDocumento(ruta, pestana, es)).toBe(`${TEXTOS.es[n.clave]} · Content Dashboard Maestria`);
+      expect(tituloDocumento(ruta, pestana, es)).toBe(`${TEXTOS.es[n.clave]} · Salvaje Central`);
     }
   });
   it("Logs con la pestaña Errores, la bienvenida y una ruta desconocida", () => {
-    expect(tituloDocumento("/logs", "errores", es)).toBe(`${TEXTOS.es["f1.errores"]} · Content Dashboard Maestria`);
-    expect(tituloDocumento("/bienvenida", null, es)).toBe("Bienvenida · Content Dashboard Maestria");
-    expect(tituloDocumento("/no-existe", null, es)).toBe("Content Dashboard Maestria");
+    expect(tituloDocumento("/logs", "errores", es)).toBe(`${TEXTOS.es["f1.errores"]} · Salvaje Central`);
+    expect(tituloDocumento("/bienvenida", null, es)).toBe("Bienvenida · Salvaje Central");
+    expect(tituloDocumento("/no-existe", null, es)).toBe("Salvaje Central");
     // C3: con el menú de un rol que no tiene la pantalla, el título sale igual (de la lista completa).
-    expect(tituloDocumento("/sistema", null, es, [NAVEGACION[0]])).toBe("Claude CLI y MCP · Content Dashboard Maestria");
-    expect(tituloDocumento("/no-existe", null, es, [NAVEGACION[0]])).toBe("Content Dashboard Maestria");
+    expect(tituloDocumento("/sistema", null, es, [NAVEGACION[0]])).toBe("Claude CLI y MCP · Salvaje Central");
+    expect(tituloDocumento("/no-existe", null, es, [NAVEGACION[0]])).toBe("Salvaje Central");
   });
 });

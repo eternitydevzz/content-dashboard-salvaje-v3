@@ -50,7 +50,7 @@ export const es = {
   "d7.ajustes.programadores_sub": "claves, CLI y MCP",
   // Fondo propio (D.8)
   "d7.ajustes.fondo": "Fondo de la app",
-  "d7.ajustes.fondo_sub": "Pon tu imagen detrás de la app, donde ahora va el fondo de Maestria. Lleva un velo para que el texto se lea.",
+  "d7.ajustes.fondo_sub": "Pon tu imagen detrás de la app, donde ahora va el fondo de Salvaje. Lleva un velo para que el texto se lea.",
   "d7.ajustes.fondo_alt": "Tu fondo",
   "d7.ajustes.fondo_zona": "Arrastra tu imagen de fondo o pulsa para elegirla",
   "d7.ajustes.fondo_cambiar": "Cambiar la imagen de fondo",
@@ -119,7 +119,7 @@ export const en: typeof es = {
   "d7.ajustes.programadores": "For developers",
   "d7.ajustes.programadores_sub": "keys, CLI and MCP",
   "d7.ajustes.fondo": "App background",
-  "d7.ajustes.fondo_sub": "Put your image behind the app, where the Maestria background is now. A veil keeps the text readable.",
+  "d7.ajustes.fondo_sub": "Put your image behind the app, where the Salvaje background is now. A veil keeps the text readable.",
   "d7.ajustes.fondo_alt": "Your background",
   "d7.ajustes.fondo_zona": "Drag your background image or press to choose it",
   "d7.ajustes.fondo_cambiar": "Change the background image",

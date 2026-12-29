@@ -14,7 +14,7 @@ beforeEach(() => {
 const datos = { email: "ana@ejemplo.com", contrasena: "contrasena-larga" };
 
 describe("POST /api/sesion", () => {
-  it("la primera vez crea la cuenta, la marca «Maestria» y muestra una vez la clave de recuperación", async () => {
+  it("la primera vez crea la cuenta, la marca «Salvaje» y muestra una vez la clave de recuperación", async () => {
     const r = await sesion.POST(peticion("POST", "/api/sesion", { cuerpo: datos }));
     expect(r.status).toBe(201);
     const cuerpo = await r.json();
@@ -30,7 +30,7 @@ describe("POST /api/sesion", () => {
     expect(fila.hash_contrasena).not.toContain("contrasena-larga");
     expect(fila.hash_recuperacion).not.toContain(cuerpo.clave_recuperacion);
     const m = db.prepare("SELECT nombre FROM marca").get() as { nombre: string };
-    expect(m.nombre).toBe("Maestria");
+    expect(m.nombre).toBe("Salvaje");
   });
 
   it("después entra con la misma contraseña y no vuelve a dar clave de recuperación", async () => {

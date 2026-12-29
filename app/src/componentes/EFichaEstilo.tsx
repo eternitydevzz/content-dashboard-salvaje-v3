@@ -23,9 +23,9 @@ export function EFichaEstilo({ apariencia, className = "", soloMovil = false }: 
     cierre: a.cierre ? `${a.cierre.texto} ${palabra}`.trim() : "—",
   });
   return (
-    <div data-ficha role="img" aria-label={resumen} className={`mb-1 flex aspect-[16/10] max-h-40 w-full items-center gap-3 overflow-hidden rounded-[18px] border border-[var(--borde)] bg-[linear-gradient(170deg,var(--primario-2),var(--marino))] p-3 ${soloMovil ? "justify-center" : ""} ${className}`}>
+    <div data-ficha role="img" aria-label={resumen} className={`mb-1 flex aspect-[16/10] max-h-40 w-full items-center gap-3 overflow-hidden rounded-[var(--r-caja)] border border-[var(--borde)] bg-[linear-gradient(170deg,var(--primario-2),var(--marino))] p-3 ${soloMovil ? "justify-center" : ""} ${className}`}>
       {/* El móvil: la persona a pantalla completa, la escena arriba, los subtítulos y el cierre abajo. */}
-      <div className="relative aspect-[9/16] h-full shrink-0 overflow-hidden rounded-[10px] bg-[var(--marino)] shadow-[0_6px_16px_rgb(0_0_0/.25)] ring-1 ring-white/40">
+      <div className="relative aspect-[9/16] h-full shrink-0 overflow-hidden rounded-[var(--r-campo)] bg-[var(--marino)] shadow-[0_6px_16px_rgb(0_0_0/.25)] ring-1 ring-white/40">
         <UserRound className="absolute left-1/2 top-[38%] !h-[46%] !w-[80%] -translate-x-1/2 -translate-y-1/2 text-white/25" strokeWidth={1.4} />
         {escenas.length > 0 && (
           <div className="absolute inset-x-[10%] top-[7%] rounded-[4px] bg-white px-1 py-[3px] text-center text-[7px] font-bold leading-tight" style={{ color: acento }}>

@@ -101,7 +101,7 @@ describe("F0 · tokens de la maqueta v1 y tema por clase", () => {
       expect(claro, `claro: falta ${v}`).toMatch(new RegExp(`${v}:`));
       expect(oscuro, `oscuro: falta ${v}`).toMatch(new RegExp(`${v}:`));
     }
-    expect(claro).toMatch(/--marino:\s*#0d1b46/);
+    expect(claro).toMatch(/--marino:\s*#14233f/);
   });
 
   it("5B.3: las manchas van en .fondo (marca.css), 4 en claro y 4 luces en oscuro; el body queda solo con --fondo", () => {

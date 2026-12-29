@@ -46,7 +46,7 @@ describe("cargarEstadoCabecera", () => {
     expect(pedidas).toEqual(expect.arrayContaining(["/api/sesion", "/api/marca", "/api/errores?estado=pendientes"]));
   });
 
-  it("si la marca o los errores fallan: sin nombre (cae a «Content Dashboard Maestria») y 0 errores", async () => {
+  it("si la marca o los errores fallan: sin nombre (cae a «Salvaje Central») y 0 errores", async () => {
     fetchFalso({ "/api/sesion": { status: 200, cuerpo: { hay_cuenta: true, sesion_abierta: true, persona: { id: "P" } } } });
     expect(await cargarEstadoCabecera()).toEqual({ sesion: true, nombre: null, email: null, errores: 0 });
   });
@@ -65,9 +65,9 @@ describe("CabeceraVista", () => {
     );
   };
 
-  it("sin sesión: «Content Dashboard Maestria», el idioma y el tema; sin barra lateral, menús ni «Salir»", () => {
+  it("sin sesión: «Salvaje Central», el idioma y el tema; sin barra lateral, menús ni «Salir»", () => {
     const html = pintar({ sesion: false, nombre: null });
-    expect(html).toContain("Content Dashboard Maestria");
+    expect(html).toContain("Salvaje Central");
     expect(html).not.toContain("<nav");
     expect(html).not.toContain("<aside");
     expect(html).not.toContain("Salir");
@@ -101,21 +101,21 @@ describe("CabeceraVista", () => {
   });
 
   it("opción d: pinta el <title> de la pantalla (con y sin sesión), y el layout no fija otro que lo pise", async () => {
-    expect(pintar({ sesion: true, nombre: null }, "/publicar")).toContain("<title>Publicar · Content Dashboard Maestria</title>");
-    expect(pintar({ sesion: false, nombre: null }, "/bienvenida")).toContain("<title>Bienvenida · Content Dashboard Maestria</title>");
+    expect(pintar({ sesion: true, nombre: null }, "/publicar")).toContain("<title>Publicar · Salvaje Central</title>");
+    expect(pintar({ sesion: false, nombre: null }, "/bienvenida")).toContain("<title>Bienvenida · Salvaje Central</title>");
     const { metadata } = await import("@/app/layout");
-    expect(metadata.title, "con metadata.title, Next vuelve a poner «Content Dashboard Maestria» tras hidratar").toBeUndefined();
+    expect(metadata.title, "con metadata.title, Next vuelve a poner «Salvaje Central» tras hidratar").toBeUndefined();
   });
 
-  it("con sesión pero sin nombre: «Content Dashboard Maestria»", () => {
-    expect(pintar({ sesion: true, nombre: null })).toContain("Content Dashboard Maestria");
+  it("con sesión pero sin nombre: «Salvaje Central»", () => {
+    expect(pintar({ sesion: true, nombre: null })).toContain("Salvaje Central");
   });
 
   it("F1: la ruta activa lleva aria-current y su nombre sale en el título de la pestaña", () => {
     const html = pintar({ sesion: true, nombre: null }, "/estilos");
     expect(html).toMatch(/<a(?=[^>]*href="\/estilos")(?=[^>]*aria-current="page")/);
     expect(html.match(/aria-current="page"/g)).toHaveLength(1);
-    expect(html).toContain("<title>Estilos · Content Dashboard Maestria</title>");
+    expect(html).toContain("<title>Estilos · Salvaje Central</title>");
   });
 
   it("Front fácil: /versiones se llama «Editar» en la pestaña (en: «Edit»); D.7: sin entrada en el menú, marca «Vídeos»", () => {
@@ -124,10 +124,10 @@ describe("CabeceraVista", () => {
     expect(html).toMatch(/<a(?=[^>]*href="\/videos")(?=[^>]*aria-current="page")/);
     expect(html).toContain("<title>Editar · ");
     expect(html).not.toMatch(/>Versiones</);
-    expect(tituloDocumento("/versiones", null, (c) => traducir("es", c))).toBe("Editar · Content Dashboard Maestria");
+    expect(tituloDocumento("/versiones", null, (c) => traducir("es", c))).toBe("Editar · Salvaje Central");
     // 28-dic: Maestro no está en el menú, pero su pestaña dice dónde estás (también en modo local, sin rol).
-    expect(tituloDocumento("/maestro", null, (c) => traducir("es", c))).toBe("Maestro · Content Dashboard Maestria");
-    expect(tituloDocumento("/versiones", null, (c) => traducir("en", c))).toBe("Edit · Content Dashboard Maestria");
+    expect(tituloDocumento("/maestro", null, (c) => traducir("es", c))).toBe("Maestro · Salvaje Central");
+    expect(tituloDocumento("/versiones", null, (c) => traducir("en", c))).toBe("Edit · Salvaje Central");
   });
 
   it("Recorrido 20-dic: Publicar sin clips manda a Editar (no a «Vídeos y clips»)", () => {

@@ -94,7 +94,7 @@ describe("la entrada en modo central", () => {
     expect(central).not.toContain("Clave de recuperación");
     expect(central).not.toContain("Ubicación");
     expect(central).not.toContain("Se guarda solo en este equipo");
-    expect(central).toContain("tu cuenta de Maestria");
+    expect(central).toContain("tu cuenta de Salvaje");
     const local = pintar(createElement("div", null, createElement(IntroEntrada, { paso: "cuenta", central: false }), createElement(FormCuenta, { central: false, alEntrar: nada, alOlvidar: nada })));
     expect(local).toContain("Clave de recuperación");
     expect(local).toContain("Se guarda solo en este equipo");

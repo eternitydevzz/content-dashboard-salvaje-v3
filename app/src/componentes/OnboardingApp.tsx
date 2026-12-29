@@ -59,7 +59,7 @@ const PASO_NOMBRE = PASOS_APP.findIndex((p) => p.id === "nombre");
 const CON_BOTON_PROPIO: readonly IdPaso[] = ["cuenta", "clave", "conexiones", "ubicacion"];
 
 const COLORES: { v: string; t: ClaveTexto }[] = [
-  { v: "#1F7AF5", t: "onbc.color_azul" }, { v: "#F5B544", t: "onbc.color_ambar" }, { v: "#E5322D", t: "onbc.color_rojo" },
+  { v: "#F5B544", t: "onbc.color_ambar" }, { v: "#1F7AF5", t: "onbc.color_azul" }, { v: "#E5322D", t: "onbc.color_rojo" },
   { v: "#10B981", t: "onbc.color_verde" }, { v: "#7C3AED", t: "onbc.color_morado" }, { v: "otro", t: "onbc.color_otro" },
 ];
 // Los de motores/reelkit/kit/examples/spec.template.json, si la marca aún no tiene branding.
@@ -339,7 +339,7 @@ export function OnboardingApp({ haySesion, alClasica }: { haySesion: boolean; al
       <div className="cm-card ventana an">
         {paso === -1 && (
           <div className="text-center">
-            <LogoMaestria className="mx-auto mb-5 h-16 w-16 !rounded-[18px]" />
+            <LogoMaestria className="mx-auto mb-5 h-16 w-16 !rounded-[var(--r-caja)]" />
             {cabeza("onbc.portada_titulo")}
             <p className="cm-help mt-2">{t("onbc.portada_sub")}</p>
             <ul className="cm-bullets text-left">

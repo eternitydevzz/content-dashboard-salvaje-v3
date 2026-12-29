@@ -550,7 +550,7 @@ export function CMetricas() {
                     const nombre = g.publicacion_id ? ganchoPub(g.publicacion_id) : t("pub3.gan_sin_pub");
                     return (
                       <li key={`${g.huella_dhash}-${g.motivo}`}>
-                        <PosterReel versionId={version} className="h-[78px] w-[44px] rounded-[10px]" />
+                        <PosterReel versionId={version} className="h-[78px] w-[44px] rounded-[var(--r-campo)]" />
                         <div className="crece [overflow-wrap:anywhere]">
                           <b>{nombre}</b>
                           <p className="xs">{[g.vistas !== null && t("p.gan_vistas", { n: num(g.vistas) }), g.publicacion_id && nombre !== nombrePub(g.publicacion_id) && nombrePub(g.publicacion_id)].filter(Boolean).join(" · ")}</p>

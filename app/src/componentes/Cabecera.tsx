@@ -23,7 +23,7 @@ import { puede } from "@/lib/permisos";
 
 /** Aviso de Mi marca a la cabecera para que vuelva a pedir el logo al subirlo o quitarlo (regla 23) y el nombre al guardarlo (FR-006). */
 export const EVENTO_LOGO = "mclips:logo";
-const LOGO_MAESTRIA = "/maestria-m.png";
+const LOGO_MAESTRIA = "/marca/logo.png";
 /** Aviso del onboarding a la cabecera al entrar o recuperar el acceso: vuelve a leer la sesión y el nombre sin cambiar de pantalla. */
 export const EVENTO_SESION = "mclips:sesion";
 /** H21 (FR-038): aviso de Logs al marcar un error como arreglado, para que el número de la campana baje sin cambiar de pantalla. */
@@ -116,16 +116,16 @@ function LogoMarca({ ruta }: { ruta: string }) {
       vivo = false;
     };
   }, [ruta, aviso, ponerMarca]);
-  // El de Maestria (F0): la M blanca sobre el cuadro azul de la maqueta (clase logo-maestria en globals.css).
+  // El de Salvaje: su emblema sobre el fondo de la marca (clase logo-maestria en globals.css).
   if (marca.logo === MARCA_MAESTRIA.logo) return <LogoMaestria className="h-10 w-10" />;
   return <LogoPropio src={marca.logo} className="h-10 w-10" onError={() => ponerMarca({ ...marca, logo: MARCA_MAESTRIA.logo }, false)} />;
 }
 
-/** Logo por defecto de Maestria (F0): la M blanca sobre el cuadro azul degradado de docs/maqueta-v1.html (clase logo-maestria). */
+/** Logo por defecto: el de Salvaje sobre el fondo de la marca (clase logo-maestria). */
 export function LogoMaestria({ className = "", etiqueta }: { className?: string; etiqueta?: string }) {
   return (
     <span className={`logo-maestria ${className}`}>
-      <img src={LOGO_MAESTRIA} alt={etiqueta ?? ""} width={255} height={185} />
+      <img src={LOGO_MAESTRIA} alt={etiqueta ?? ""} width={384} height={384} />
     </span>
   );
 }

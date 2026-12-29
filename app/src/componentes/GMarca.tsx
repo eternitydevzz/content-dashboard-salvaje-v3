@@ -313,9 +313,9 @@ export function FilaLogo({ ruta, ocupado, alQuitar }: { ruta: string | null; ocu
       <div className="flex min-w-0 flex-1 basis-56 items-center gap-3">
         {/* La ruta va en la URL para que el navegador no reutilice el logo anterior. */}
         {ruta ? (
-          <LogoPropio src={`/api/marca/logo?r=${encodeURIComponent(ruta)}`} alt={t("g.mar_logo_alt")} className="h-16 w-16 !rounded-[18px]" />
+          <LogoPropio src={`/api/marca/logo?r=${encodeURIComponent(ruta)}`} alt={t("g.mar_logo_alt")} className="h-16 w-16 !rounded-[var(--r-caja)]" />
         ) : (
-          <LogoMaestria className="h-16 w-16 !rounded-[18px]" etiqueta={t("g.mar_logo_alt")} />
+          <LogoMaestria className="h-16 w-16 !rounded-[var(--r-caja)]" etiqueta={t("g.mar_logo_alt")} />
         )}
         <p className="min-w-0 flex-1">{t(ruta ? "g.mar_logo_propio" : "g.mar_logo_maestria")}</p>
       </div>
@@ -452,7 +452,7 @@ export function FondoPropio() {
       <div className="mt flex flex-col gap-3">
         {marca.fondo && (
           <div className="fila">
-            <img src={marca.fondo} alt={t("d7.ajustes.fondo_alt")} className="h-20 w-36 flex-none rounded-[14px] border border-[var(--borde)] object-cover" />
+            <img src={marca.fondo} alt={t("d7.ajustes.fondo_alt")} className="h-20 w-36 flex-none rounded-[var(--r-fila)] border border-[var(--borde)] object-cover" />
             <button type="button" className="btn btn-borde btn-peq" disabled={ocupado !== null} onClick={() => void mandar("quitar")}>
               <RotateCcw className="i14" aria-hidden="true" />
               {t(ocupado === "quitar" ? "d7.ajustes.fondo_quitando" : "d7.ajustes.fondo_quitar")}

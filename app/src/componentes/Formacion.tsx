@@ -53,12 +53,12 @@ export function formDeLeccion(l: Leccion): FormLeccion {
 /** ¿Puede este rol editar o borrar esta lección? Como la RLS (crea_lecciones): las de todos, solo el superadmin. */
 const tocable = (d: DatosFormacion, l: Leccion) => d.puede_crear && (l.cliente_id !== null || d.rol === "superadmin");
 
-const BOTON_LECCION = "flex w-full items-center gap-[9px] rounded-[10px] px-[10px] py-2 text-left text-[13.5px] text-[var(--texto-2)] hover:bg-[color-mix(in_srgb,var(--primario)_7%,transparent)]";
+const BOTON_LECCION = "flex w-full items-center gap-[9px] rounded-[var(--r-campo)] px-[10px] py-2 text-left text-[13.5px] text-[var(--texto-2)] hover:bg-[color-mix(in_srgb,var(--primario)_7%,transparent)]";
 const BOTON_LECCION_ON = "!bg-[var(--primario-suave)] !text-[var(--enfasis)] font-semibold";
 
 function Video({ leccion }: { leccion: Leccion }) {
   const { t } = useIdioma();
-  const marco = "my-[14px] aspect-video overflow-hidden rounded-[18px]";
+  const marco = "my-[14px] aspect-video overflow-hidden rounded-[var(--r-caja)]";
   if (leccion.video_embebido) {
     return (
       <div className={marco}>
@@ -76,7 +76,7 @@ function Video({ leccion }: { leccion: Leccion }) {
     );
   }
   return (
-    <div className={`${marco} grid place-items-center text-white`} style={{ background: "linear-gradient(135deg,#0d1b46,#006ae9)" }}>
+    <div className={`${marco} grid place-items-center text-white`} style={{ background: "linear-gradient(135deg,var(--marino),#2b4a7a)" }}>
       <div className="text-center">
         <CirclePlay aria-hidden="true" className="mx-auto" />
         {leccion.video_url ? (

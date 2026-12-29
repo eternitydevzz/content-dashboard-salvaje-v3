@@ -1,22 +1,22 @@
-// 5B.8 · La marca que enseña la app: la del cliente (nombre, logo y color de «Mi marca») o, sin ella, la de Maestria.
+// 5B.8 · La marca que enseña la app: la del cliente (nombre, logo y color de «Mi marca») o, sin ella, la de Salvaje.
 // Sin "use client" ni imports: la usan el servidor (layout.tsx, rutas), los textos ({app}) y las pantallas.
 export interface MarcaApp {
   nombre: string;
   logo: string;
   color: string;
-  /** El cliente ha puesto logo o color: se quita la bandera. Solo con el nombre, se queda el fondo de Maestria. */
+  /** El cliente ha puesto logo o color: se quita la bandera. Solo con el nombre, se queda el fondo de Salvaje. */
   propia: boolean;
-  /** D.8 · Dirección de su imagen de fondo, o null. Va aparte de `propia`: solo con el fondo, los colores y el logo siguen siendo los de Maestria. */
+  /** D.8 · Dirección de su imagen de fondo, o null. Va aparte de `propia`: solo con el fondo, los colores y el logo siguen siendo los de Salvaje. */
   fondo: string | null;
 }
 
-export const MARCA_MAESTRIA: MarcaApp = { nombre: "Content Dashboard Maestria", logo: "/marca/logo.png", color: "#0070f8", propia: false, fondo: null };
+export const MARCA_MAESTRIA: MarcaApp = { nombre: "Salvaje Central", logo: "/marca/logo.png", color: "#14233f", propia: false, fondo: null };
 /** 5B.9 · Firma fija, igual en los dos idiomas: ni es un texto de i18n ni la cambia la marca del cliente. */
-export const FIRMA = "by Maestria";
-/** El nombre con el que se crea la marca de una cuenta nueva (sesion): no lo ha puesto el cliente. */
-const NOMBRE_DE_SERIE = "Maestria";
-/** El de la app y el de sus vídeos («Colores de Maestria», el primero del onboarding): guardarlos no hace propia la marca. */
-const AZULES_MAESTRIA = ["#0070f8", "#1f7af5"];
+export const FIRMA = "by Salvaje";
+/** El nombre con el que se crea la marca de una cuenta nueva (sesion): no lo ha puesto el cliente. El de Salvaje, por los datos traídos de aquella app. */
+const NOMBRES_DE_SERIE = ["Salvaje", "Maestria"];
+/** El de la app y el de sus vídeos («Colores de Salvaje», el primero del onboarding): guardarlos no hace propia la marca. */
+const COLORES_DE_SERIE = ["#14233f", "#f5b544"];
 const HEX = /^#[0-9a-f]{6}$/i;
 /** Solo la ruta de esta app: nada de internet ni nada que rompa el url("…"). */
 const fondoValido = (f: unknown) => (typeof f === "string" && /^\/api\/marca\/fondo\?v=\w+$/.test(f) ? f : null);
@@ -24,11 +24,11 @@ const fondoValido = (f: unknown) => (typeof f === "string" && /^\/api\/marca\/fo
 /** Lo que el cliente ha escrito como nombre de su marca: el de serie de una cuenta nueva cuenta como vacío. */
 export function nombrePuesto(nombre: string | null | undefined): string {
   const n = nombre?.trim() ?? "";
-  return n === NOMBRE_DE_SERIE ? "" : n;
+  return NOMBRES_DE_SERIE.includes(n) ? "" : n;
 }
 
 export function marcaApp(p: { nombre: string | null; tiene_logo: boolean; color: string | null; fondo?: string | null } | null): MarcaApp {
-  const color = p?.color && HEX.test(p.color) && !AZULES_MAESTRIA.includes(p.color.toLowerCase()) ? p.color : null;
+  const color = p?.color && HEX.test(p.color) && !COLORES_DE_SERIE.includes(p.color.toLowerCase()) ? p.color : null;
   return {
     nombre: nombrePuesto(p?.nombre) || MARCA_MAESTRIA.nombre,
     logo: p?.tiene_logo ? "/api/marca/logo" : MARCA_MAESTRIA.logo,
@@ -51,9 +51,12 @@ export function textoSobre(color: string): "#ffffff" | "#000000" {
   return 1.05 / (l + 0.05) >= (l + 0.05) / 0.05 ? "#ffffff" : "#000000";
 }
 
-/** El color con la claridad del azul de Maestria, para las luces del fondo: ni un amarillo ni un negro estropean el texto de encima. */
+/** Luminancia a la que se llevan las luces del fondo: la que deja leer los grises en los dos temas. */
+const CLARIDAD_LUZ = 0.1836;
+
+/** El color con una claridad fija, para las luces del fondo: ni un amarillo ni un negro estropean el texto de encima. */
 export function luzDe(color: string): string {
-  const meta = luminancia(MARCA_MAESTRIA.color);
+  const meta = CLARIDAD_LUZ;
   const hacia = luminancia(color) > meta ? 0 : 255;
   const mezcla = (k: number) => "#" + canales(color).map((c) => Math.round(c + (hacia - c) * k).toString(16).padStart(2, "0")).join("");
   let [a, b] = [0, 1];
@@ -65,7 +68,7 @@ export function luzDe(color: string): string {
   return mezcla(b);
 }
 
-/** Variables que la marca pone en <html>. Las de Maestria ya están en globals.css: sin color propio no se toca ninguna de color. */
+/** Variables que la marca pone en <html>. Las de Salvaje ya están en globals.css: sin color propio no se toca ninguna de color. */
 export function variablesMarca(m: MarcaApp): Record<string, string> {
   return {
     ...(m.logo !== MARCA_MAESTRIA.logo ? { "--logo": `url("${m.logo}")` } : {}),
@@ -100,7 +103,7 @@ export function guardarMarcaApp(almacen: Pick<Storage, "setItem">, m: MarcaApp):
   }
 }
 
-/** La marca guardada en este navegador, o la de Maestria si no hay o no se entiende. */
+/** La marca guardada en este navegador, o la de Salvaje si no hay o no se entiende. */
 export function leerMarcaApp(almacen: Pick<Storage, "getItem"> | null | undefined): MarcaApp {
   try {
     const m = JSON.parse(almacen?.getItem(CLAVE_MARCA) ?? "null");

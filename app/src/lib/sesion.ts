@@ -59,7 +59,7 @@ export function hayCuenta(db: Database.Database): boolean {
   return !!db.prepare("SELECT 1 FROM persona WHERE eliminado_en IS NULL LIMIT 1").get();
 }
 
-/** Crea la persona y la marca por defecto «Maestria» (FR-006). Devuelve la clave de recuperación en claro solo aquí. */
+/** Crea la persona y la marca por defecto «Salvaje» (FR-006). Devuelve la clave de recuperación en claro solo aquí. */
 export function crearCuenta(
   db: Database.Database,
   email: string,
@@ -73,7 +73,7 @@ export function crearCuenta(
     db.prepare(
       `INSERT INTO persona (id, email, hash_contrasena, hash_recuperacion, creado_en, actualizado_en) VALUES (?, ?, ?, ?, ?, ?)`,
     ).run(personaId, normalizarEmail(email), hashear(contrasena), hashear(clave), ahora, ahora);
-    db.prepare(`INSERT INTO marca (id, nombre, creado_en, actualizado_en) VALUES (?, 'Maestria', ?, ?)`).run(marcaId, ahora, ahora);
+    db.prepare(`INSERT INTO marca (id, nombre, creado_en, actualizado_en) VALUES (?, 'Salvaje', ?, ?)`).run(marcaId, ahora, ahora);
   })();
   const persona = aPublica(db.prepare("SELECT * FROM persona WHERE id = ?").get(personaId) as Record<string, unknown>);
   return { persona, marca: { id: marcaId }, clave_recuperacion: clave };

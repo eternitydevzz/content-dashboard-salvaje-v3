@@ -99,7 +99,7 @@ export function PTeleprompter({ texto, alCerrar, alSubirBruto }: { texto: string
       </div>
       {/* Barra de mandos de vidrio, como la «ventana» de la maqueta pero sobre fondo oscuro (.mandos-tele: opaca con «reducir transparencia»). */}
       <div className="p-3">
-        <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-center gap-2 mandos-tele rounded-[22px] border border-white/15 p-3 shadow-2xl">
+        <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-center gap-2 mandos-tele rounded-[var(--r-caja)] border border-white/15 p-3 shadow-2xl">
           {reducir ? (
             <>
               <button className={BORDE} onClick={() => saltar(-1)}><ChevronsUp />{t("p.tel_retroceder")}</button>

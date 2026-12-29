@@ -36,7 +36,7 @@ export function ListaPaginas({ clipId, paginas, buscadoEn, huecos, eleccion, alE
         {paginas.map((p) => {
           const estado = estadoPagina(p);
           return (
-            <li key={p.id} className="flex min-w-0 flex-col gap-3 rounded-[18px] border border-[var(--borde)] bg-[var(--solido)] p-3">
+            <li key={p.id} className="flex min-w-0 flex-col gap-3 rounded-[var(--r-caja)] border border-[var(--borde)] bg-[var(--solido)] p-3">
               {p.captura ? (
                 <button type="button" onClick={() => alAmpliar(p)} aria-label={t("pag.ampliar", { nombre: p.nombre })} className="group relative block w-full flex-none overflow-hidden rounded-xl border border-[var(--borde)]">
                   <img src={urlCaptura(clipId, p.id, buscadoEn)} alt="" width={1920} height={1080} className="aspect-video h-auto w-full object-cover object-top" />

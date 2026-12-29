@@ -1,7 +1,6 @@
 // Opción d) del prompt 25 (2026-12-11): contraste AA (4,5:1 para texto normal) de los colores que axe-core y la medida por
-// píxeles dieron por malos. Lee globals.css (solo lectura). Los fondos de referencia son los medidos en la app:
-// Con --fondo #dbe6f8 (D.7) ese punto sube a #acc5e8; se sigue midiendo con el de antes, que es más exigente.
-// #a8c3e8 es el punto más oscuro del fondo claro con bandera (5B.3), calculado de marca.css y bandera.webp en 6 ventanas (sale en 375×812).
+// píxeles dieron por malos. Lee globals.css (solo lectura). Los fondos de referencia de Salvaje están medidos en Chrome sobre la
+// app, píxel a píxel y en 6 ventanas (de 500×812 a 1920×1080): #ddd4c9 es el punto más oscuro del fondo claro y #373a40, el más claro del oscuro.
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
@@ -49,7 +48,7 @@ function colorDe(selector: string, modo: string): RGB {
 const AA = 4.5;
 
 describe("contraste AA en claro", () => {
-  const FONDO_MAS_OSCURO = rgb("#a8c3e8");
+  const FONDO_MAS_OSCURO = rgb("#ddd4c9");
   it("--texto-3, --texto-2 y --enfasis sobre el fondo más oscuro calculado", () => {
     expect(contraste(rgb(token(CLARO, "--texto-3")), FONDO_MAS_OSCURO)).toBeGreaterThanOrEqual(AA);
     expect(contraste(rgb(token(CLARO, "--texto-2")), FONDO_MAS_OSCURO)).toBeGreaterThanOrEqual(AA);
@@ -95,19 +94,19 @@ describe.each([
   ["oscuro", OSCURO, alfa(OSCURO, "--panel", rgb(token(OSCURO, "--fondo")))],
 ] as const)("5B.2 · contraste AA de la marca en %s", (_modo, modo, panel) => {
   const de = (v: string) => rgb(token(modo, v));
-  it("--texto sobre --fondo y blanco sobre el relleno --primario", () => {
+  it("--texto sobre --fondo y la letra de los botones sobre el relleno --primario", () => {
     expect(contraste(de("--texto"), de("--fondo"))).toBeGreaterThanOrEqual(AA);
-    expect(contraste([255, 255, 255], de("--primario"))).toBeGreaterThanOrEqual(AA);
+    expect(contraste(de("--sobre-primario"), de("--primario"))).toBeGreaterThanOrEqual(AA);
   });
-  it("--enfasis (el azul de letra) sobre --fondo, --panel y --primario-suave", () => {
+  it("--enfasis (el color de letra de la marca) sobre --fondo, --panel y --primario-suave", () => {
     for (const fondo of [de("--fondo"), panel, de("--primario-suave")]) expect(contraste(de("--enfasis"), fondo)).toBeGreaterThanOrEqual(AA);
   });
 });
 
 describe.each([
-  // El fondo con más luz: en claro, el punto más oscuro; en oscuro, la mancha azul (62 %) de marca.css sobre --fondo.
-  ["claro", CLARO, rgb("#a8c3e8")],
-  ["oscuro", OSCURO, encima([0, 112, 248], 0.62, rgb(token(OSCURO, "--fondo")))],
+  // El peor punto medido de cada fondo.
+  ["claro", CLARO, rgb("#ddd4c9")],
+  ["oscuro", OSCURO, rgb("#373a40")],
 ] as const)("D.7 · colores y piezas de la maqueta en %s", (_modo, modo, fondo) => {
   const de = (v: string) => rgb(token(modo, v));
   const caja = alfa(modo, "--panel", fondo);
@@ -126,8 +125,8 @@ describe.each([
     const menu = de("--solido");
     for (const v of ["--texto-2", "--texto-3"]) mide(de(v), menu, v);
     mide(de("--texto"), alfa(modo, "--sobre", menu), "al pasar el ratón");
-    const [activo, letra] = modo === CLARO ? ["#0d1b46", "#ffffff"] : ["#ffffff", "#06142e"];
-    expect(modo).toContain(`--activo: ${activo === "#ffffff" ? "#fff" : activo}; --activo-tx: ${letra === "#ffffff" ? "#fff" : letra};`);
+    const [activo, letra] = modo === CLARO ? ["#14233f", "#ffffff"] : ["#ffffff", "#081224"];
+    expect(modo).toContain(`--activo: ${activo}; --activo-tx: ${letra};`);
     mide(rgb(letra), rgb(activo), "elegido");
   });
   it("la red social sobre el color de su cuenta (.redsoc)", () => {

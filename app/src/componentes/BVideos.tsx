@@ -26,7 +26,7 @@ const FILA = "border-t border-[var(--borde)] py-3.5 first:border-t-0 first:pt-0 
 /** F3 · Pestaña de la pieza «pestanas» hecha con un radio (`.pestanas` solo da estilo a <button>): el radio sigue
  *  siendo el control (flechas del teclado, lector de pantalla) y el foco se ve en la pestaña. */
 const PESTANA =
-  "relative inline-flex cursor-pointer items-center gap-1.5 rounded-[9px] px-[13px] py-[7px] text-[13px] font-semibold text-[var(--texto-2)] transition-all has-[:checked]:bg-[var(--solido)] has-[:checked]:text-[var(--texto)] has-[:checked]:shadow-[0_1px_3px_rgb(15_26_51/.12)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--enfasis)]";
+  "relative inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--r-campo)] px-[13px] py-[7px] text-[13px] font-semibold text-[var(--texto-2)] transition-all has-[:checked]:bg-[var(--solido)] has-[:checked]:text-[var(--texto)] has-[:checked]:shadow-[0_1px_3px_rgb(15_26_51/.12)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--enfasis)]";
 const ICONO_TIPO = { archivo: File, carpeta: Folder, enlace: Link2 } as const;
 
 interface Bruto { id: string; origen: "archivo" | "youtube" | "url" | "grabacion"; url: string | null; nombre: string | null; creado_en: string; ruta?: string | null; duracion_s: number | null; transcripcion_ruta: string | null; guion_id?: string | null; guion_tema?: string | null }

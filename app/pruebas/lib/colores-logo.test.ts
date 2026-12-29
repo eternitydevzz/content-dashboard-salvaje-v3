@@ -98,14 +98,14 @@ describe("coloresDeLogo", () => {
     expect(c.paleta.reduce((s, p) => s + p.peso, 0)).toBeCloseTo(1, 2);
   });
 
-  it("un logo ilegible: nada sugerido y paleta vacía (no se inventan los de Maestria)", async () => {
+  it("un logo ilegible: nada sugerido y paleta vacía (no se inventan los de la app)", async () => {
     expect(await coloresDeLogo("/no/existe.png")).toEqual({ sugerido: { accent: null, good: null, bad: null, ink: null }, paleta: [] });
   });
 });
 
-describe("coloresDeLogo con el logo de Maestria", () => {
+describe("coloresDeLogo con un logo real de dos colores", () => {
   it("marino para el texto y el azul del logo de principal, los dos píxeles reales", async () => {
-    const c = await coloresDeLogo(path.join(process.cwd(), "public", "maestria-logo.png"));
+    const c = await coloresDeLogo(path.join(process.cwd(), "pruebas", "muestras", "logo-dos-colores.png"));
     expect(c.paleta.map((p) => p.hex)).toEqual(["#001F56", "#004BCE"]);
     expect(c.sugerido).toEqual({ accent: "#004BCE", ink: "#001F56", good: null, bad: null });
   });

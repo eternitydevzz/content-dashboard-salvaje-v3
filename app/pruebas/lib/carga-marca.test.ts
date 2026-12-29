@@ -32,7 +32,7 @@ describe("5B.5 · pantalla de carga de la marca", () => {
     it(`app/loading.tsx pinta la carga a pantalla entera (${idioma})`, async () => {
       actual.idioma = idioma;
       const { default: Loading } = await import("@/app/loading");
-      expect(renderToStaticMarkup(createElement(Loading))).toBe(`<p class="carga entera" role="status"><span class="carga-nombre" data-de-marca="true">Estudio Ana</span>${texto}<span class="firma">by Maestria</span></p>`);
+      expect(renderToStaticMarkup(createElement(Loading))).toBe(`<p class="carga entera" role="status"><span class="carga-nombre" data-de-marca="true">Estudio Ana</span>${texto}<span class="firma">by Salvaje</span></p>`);
     });
   }
 

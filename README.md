@@ -1,9 +1,9 @@
-# Content Dashboard Maestria
+# Salvaje Central
 
 App para Mac que convierte tus vídeos en reels, carruseles y publicaciones. Funciona entera en tu equipo: tus vídeos,
 tus datos y tus claves no salen de él.
 
-En las pantallas y en las guías todavía aparece con su nombre anterior, «Maestria Clips».
+En las guías y en la carpeta, los archivos de instalación todavía llevan su nombre anterior, «Maestria Clips».
 
 ## Instalar y usar
 

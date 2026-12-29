@@ -223,7 +223,7 @@ function Fotos({ tipo, lista, alCambiar }: { tipo: "foto" | "estilo"; lista: { n
       <ul className="flex flex-wrap gap-2.5">
         {lista.map((f, i) => (
           <li key={f.nombre} className="relative">
-            <img src={f.url} alt={t(tipo === "foto" ? "car.marca.foto_alt" : "car.marca.estilo_alt", { n: i + 1 })} className="h-[110px] w-[88px] rounded-[12px] border border-[var(--borde)] object-cover" />
+            <img src={f.url} alt={t(tipo === "foto" ? "car.marca.foto_alt" : "car.marca.estilo_alt", { n: i + 1 })} className="h-[110px] w-[88px] rounded-[var(--r-campo)] border border-[var(--borde)] object-cover" />
             <button
               type="button"
               className="btn btn-borde btn-peq absolute bottom-1 right-1 !min-h-0 !px-1.5 !py-1"
@@ -238,7 +238,7 @@ function Fotos({ tipo, lista, alCambiar }: { tipo: "foto" | "estilo"; lista: { n
         ))}
         {hayHueco && (
           <li>
-            <label className={`flex h-[110px] w-[88px] cursor-pointer flex-col items-center justify-center gap-1 rounded-[12px] border border-dashed border-[var(--borde-fuerte)] text-center text-[12px] font-semibold text-[var(--texto-2)] ${ocupado ? "opacity-60" : ""}`}>
+            <label className={`flex h-[110px] w-[88px] cursor-pointer flex-col items-center justify-center gap-1 rounded-[var(--r-campo)] border border-dashed border-[var(--borde-fuerte)] text-center text-[12px] font-semibold text-[var(--texto-2)] ${ocupado ? "opacity-60" : ""}`}>
               <ImagePlus aria-hidden="true" />
               {ocupado === "subir" ? t("car.marca.subiendo") : t("car.marca.subir")}
               <input

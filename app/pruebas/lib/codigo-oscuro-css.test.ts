@@ -1,4 +1,4 @@
-// Repaso 22 · En oscuro, el bloque `.codigo` de Sistema (#0d1b46) casi no se distinguía de la tarjeta.
+// Repaso 22 · En oscuro, el bloque `.codigo` de Sistema (#101e37) casi no se distinguía de la tarjeta.
 // Lee globals.css (solo lectura) y mide: el modo claro no cambia y en oscuro el bloque se separa de la tarjeta.
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
@@ -36,26 +36,26 @@ const contraste = (a: [number, number, number], b: [number, number, number]) => 
   return (x + 0.05) / (y + 0.05);
 };
 
-// Tarjeta en oscuro: --panel rgb(12 19 40 / .8) sobre --fondo #05080f (sin contar los degradados) y,
-// con «reducir transparencia», el panel opaco #101a38.
-const fondo = [5, 8, 15];
-const tarjetaVidrio = [12, 19, 40].map((v, i) => Math.round(v * 0.8 + fondo[i] * 0.2)) as [number, number, number];
-const tarjetaOpaca = rgb("#101a38");
+// Tarjeta en oscuro: --panel rgb(9 20 39 / .8) sobre --fondo #040812 (sin contar los degradados) y,
+// con «reducir transparencia», el panel opaco #0f1b33.
+const fondo = [8, 18, 36];
+const tarjetaVidrio = [20, 35, 63].map((v, i) => Math.round(v * 0.78 + fondo[i] * 0.22)) as [number, number, number];
+const tarjetaOpaca = rgb("#0f1b33");
 
 describe("Repaso 22 · bloque .codigo de Sistema", () => {
-  it("el modo claro no cambia: fondo #0d1b46 y texto #d8e3ff", () => {
+  it("el modo claro no cambia: fondo #101e37 y texto #f0e1c9", () => {
     const claro = regla(".codigo");
     expect(claro).not.toBeNull();
-    expect(claro!.background).toBe("#0d1b46");
-    expect(claro!.color).toBe("#d8e3ff");
+    expect(claro!.background).toBe("#101e37");
+    expect(claro!.color).toBe("#f0e1c9");
   });
 
   it("en oscuro tiene regla propia, con fondo más oscuro que la tarjeta y un contorno visible", () => {
     const oscuro = regla(".dark .codigo");
     expect(oscuro, "falta .dark .codigo en globals.css").not.toBeNull();
     const bg = rgb(oscuro!.background);
-    // Antes: #0d1b46 era MÁS claro que la tarjeta de vidrio y casi igual que la opaca (contraste 1.05).
-    expect(contraste(rgb("#0d1b46"), tarjetaOpaca)).toBeLessThan(1.1);
+    // Antes: #101e37 era MÁS claro que la tarjeta de vidrio y casi igual que la opaca (contraste 1.05).
+    expect(contraste(rgb("#101e37"), tarjetaOpaca)).toBeLessThan(1.1);
     expect(luminancia(bg)).toBeLessThan(luminancia(tarjetaVidrio));
     expect(luminancia(bg)).toBeLessThan(luminancia(tarjetaOpaca));
     expect(contraste(bg, tarjetaOpaca)).toBeGreaterThanOrEqual(1.15);

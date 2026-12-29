@@ -194,7 +194,7 @@ export function PodioClippers({ top }: { top: { clave: string; nombre: string; v
           <li key={p.clave} className="min-w-0 max-w-24 flex-1" aria-label={t("v2.c1.top_aria", { p: i + 1, nombre: p.nombre, n: vistas })}>
             <div className="podio-col text-center text-xs" aria-hidden="true"><b className="block truncate text-[13px]">{p.nombre}</b><span className="sub block truncate">{t("v2.c1.top_vistas", { n: vistas })}</span>
               <div
-                className="mt-1.5 grid place-items-center rounded-[14px_14px_4px_4px] text-[22px] font-extrabold text-[var(--sobre-primario,#fff)]"
+                className="mt-1.5 grid place-items-center rounded-[var(--r-campo)_var(--r-campo)_2px_2px] text-[22px] font-extrabold text-[var(--sobre-primario,#fff)]"
                 style={{ height: ALTURA_PODIO[i], background: "var(--primario)" }}
               >
                 {i + 1}

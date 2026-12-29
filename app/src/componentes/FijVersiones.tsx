@@ -38,7 +38,7 @@ export function FijVersiones({
         <ul className="mt grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-4">
           {fijados.map((f) => (
             <li key={f.id} className="flex flex-col gap-1.5">
-              <img src={f.url} alt={f.frase} loading="lazy" className="aspect-[4/5] w-full rounded-[14px] bg-[var(--panel-2)] object-cover" />
+              <img src={f.url} alt={f.frase} loading="lazy" className="aspect-[4/5] w-full rounded-[var(--r-fila)] bg-[var(--panel-2)] object-cover" />
               <span className={`${CHIP[f.estado]} self-start`} title={f.error ?? undefined}>
                 {t(`v2.f8.estado.${f.estado}` as ClaveTexto)}
               </span>

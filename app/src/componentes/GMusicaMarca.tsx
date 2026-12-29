@@ -88,7 +88,7 @@ export function GMusicaMarca() {
       ) : (
         <ul className="mt-3 flex flex-col gap-3">
           {pistas.map((p) => (
-            <li key={p.id} className="flex flex-col gap-2 rounded-[14px] border border-[var(--borde)] bg-[var(--panel-2)] p-3">
+            <li key={p.id} className="flex flex-col gap-2 rounded-[var(--r-fila)] border border-[var(--borde)] bg-[var(--panel-2)] p-3">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="min-w-0 flex-1 font-semibold [overflow-wrap:anywhere]">{p.nombre}</span>
                 <span className="chip gris">{duracionPista(p.duracion_s)}</span>

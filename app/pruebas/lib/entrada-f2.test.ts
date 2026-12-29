@@ -19,13 +19,13 @@ describe("F2 · la entrada", () => {
     expect(h).toMatch(/class="ventana[^"]*"/);
   });
 
-  it("el título se ve (no es solo para lectores de pantalla) y el logo mide 64 px con radio 18 px", () => {
+  it("el título se ve (no es solo para lectores de pantalla) y el logo mide 64 px con el radio de las cajas", () => {
     const h = pintar(createElement(Onboarding));
     const titulo = h.match(/<h1 class="([^"]*)">([^<]*)<\/h1>/);
-    expect(titulo?.[2]).toBe("Bienvenida a Content Dashboard Maestria");
+    expect(titulo?.[2]).toBe("Bienvenida a Salvaje Central");
     expect(titulo?.[1]).not.toContain("sr-only");
     expect(titulo?.[1]).not.toMatch(/text-\[/); // el tamaño lo pone .entrada h1
-    expect(h).toMatch(/class="logo-maestria [^"]*h-16 w-16 !rounded-\[18px\]/);
+    expect(h).toMatch(/class="logo-maestria [^"]*h-16 w-16 !rounded-\[var\(--r-caja\)\]/);
   });
 
   it("«Entrar» es el botón primario a todo el ancho con la flecha", () => {
@@ -47,9 +47,9 @@ describe("F2 · capa «Bienvenida» al entrar", () => {
     expect(h).toContain("Preparando tu espacio…");
   });
 
-  it("sin marca: «Content Dashboard Maestria»; al salir lleva la clase saliendo", () => {
+  it("sin marca: «Salvaje Central»; al salir lleva la clase saliendo", () => {
     const h = pintar(createElement(CapaBienvenida, { marca: null, saliendo: true }));
-    expect(h).toContain("<b>Content Dashboard Maestria</b>");
+    expect(h).toContain("<b>Salvaje Central</b>");
     expect(h).toMatch(/<div class="capa-bienvenida saliendo"/);
   });
 });

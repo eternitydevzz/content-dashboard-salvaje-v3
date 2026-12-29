@@ -58,7 +58,7 @@ describe("Ajustes → Repetir onboarding", () => {
     await act(async () => boton()!.click());
     await esperar();
     expect(pedidas).toContain("/api/central/formacion/onboarding");
-    expect(ventana()?.textContent).toContain("Bienvenido a Content Dashboard Maestria");
+    expect(ventana()?.textContent).toContain("Bienvenido a Salvaje Central");
   });
 
   it("al cerrar la ventana se puede volver a abrir", async () => {

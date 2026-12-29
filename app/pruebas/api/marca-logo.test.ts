@@ -48,7 +48,7 @@ describe("POST /api/marca/logo", () => {
     const r = await logo.POST(subida(PNG));
     expect(r.status).toBe(201);
     const m = await r.json();
-    expect(m.nombre).toBe("Maestria");
+    expect(m.nombre).toBe("Salvaje");
     expect(m.logo_ruta).toMatch(/^marca\/logo-[0-9A-HJKMNP-TV-Z]{26}\.limpio\.png$/);
     expect(fs.readFileSync(path.join(datosDir, m.logo_ruta)).equals(PNG)).toBe(true);
     expect(logoRuta()).toBe(m.logo_ruta);
@@ -170,13 +170,13 @@ describe("GET /api/marca/logo", () => {
 });
 
 describe("DELETE /api/marca/logo", () => {
-  it("vuelve al de Maestria (logo_ruta null) sin borrar el archivo y queda en actividad", async () => {
+  it("vuelve al de Salvaje (logo_ruta null) sin borrar el archivo y queda en actividad", async () => {
     const m = await (await logo.POST(subida(PNG))).json();
     const r = await logo.DELETE(peticion("DELETE", "/api/marca/logo", { cookie }));
     expect(r.status).toBe(200);
     const d = await r.json();
     expect(d.logo_ruta).toBeNull();
-    expect(d.nombre).toBe("Maestria");
+    expect(d.nombre).toBe("Salvaje");
     expect(fs.existsSync(path.join(datosDir, m.logo_ruta))).toBe(true);
     expect(logoRuta()).toBeNull();
     expect(tiposActividad()).toContain("marca.quitar_logo");
@@ -198,7 +198,7 @@ describe("PUT /api/marca con logo_ruta", () => {
     expect(logoRuta()).toBeNull();
   });
 
-  it("acepta logo_ruta: null (vuelve al de Maestria)", async () => {
+  it("acepta logo_ruta: null (vuelve al de Salvaje)", async () => {
     await logo.POST(subida(PNG));
     const r = await marca.PUT(peticion("PUT", "/api/marca", { cookie, cuerpo: { logo_ruta: null } }));
     expect(r.status).toBe(200);

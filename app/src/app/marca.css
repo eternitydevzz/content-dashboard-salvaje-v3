@@ -1,12 +1,18 @@
-/* Marca Maestria: letras, tokens y piezas copiadas de academy-branding.html (26 dic 2026). Todo en local.
+/* Marca Salvaje (Salvaje Central): letras, tokens y fondo. La cara propia de esta app está en salvaje.css. Todo en local.
    La maqueta marca el claro con data-tema; aquí el oscuro es la clase `.dark` en <html> (lib/tema.ts).
    --ok, --mal, --sombra y --sans también existen en globals.css: aquí no se traen, para no pisarlos. */
 @font-face { font-family: "DM Sans"; font-weight: 300 700; font-display: swap; src: url(/marca/dm-sans.woff2) format("woff2"); }
+@font-face { font-family: "Figtree"; font-weight: 400; font-display: swap; src: url(/marca/figtree-400.woff2) format("woff2"); }
+@font-face { font-family: "Figtree"; font-weight: 500; font-display: swap; src: url(/marca/figtree-500.woff2) format("woff2"); }
+@font-face { font-family: "Figtree"; font-weight: 600; font-display: swap; src: url(/marca/figtree-600.woff2) format("woff2"); }
+@font-face { font-family: "Figtree"; font-weight: 700; font-display: swap; src: url(/marca/figtree-700.woff2) format("woff2"); }
+@font-face { font-family: "Sora"; font-weight: 600; font-display: swap; src: url(/marca/sora-600.woff2) format("woff2"); }
+@font-face { font-family: "Sora"; font-weight: 700; font-display: swap; src: url(/marca/sora-700.woff2) format("woff2"); }
 @font-face { font-family: "JetBrains Mono"; font-weight: 500 700; font-display: swap; src: url(/marca/jetbrains-mono.woff2) format("woff2"); }
 :root {
 --logo: url(/marca/logo.png); --bandera: url(/marca/bandera.webp); --login: url(/marca/login-fondo.webp);
 --curva: cubic-bezier(.22, 1, .36, 1); --mono: "JetBrains Mono", ui-monospace, monospace;
---ink: #0b1a33; --muted: #3d4f6b; --bandera-op: .6;
+--ink: #0e1a31; --muted: #344f78; --bandera-op: .6;
 }
 .dark { --ink: #eef2f8; --muted: rgb(238 242 248 / .66); --bandera-op: .72; }
 @property --giro { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
@@ -15,43 +21,43 @@
 @keyframes luz-c { to { transform: translate(6vw, 12vh) scale(.9); } }
 @keyframes luz-s { to { transform: rotate(-14deg) translate(-6vw, 4vh); } }
 @keyframes carga-giro { to { --giro: 360deg; } }
-@keyframes carga-pulso { 50% { box-shadow: 0 0 0 1px rgb(120 180 255 / .3), 0 0 90px 0 rgb(0 112 248 / .95); } }
+@keyframes carga-pulso { 50% { box-shadow: 0 0 0 1px rgb(198 173 138 / .3), 0 0 90px 0 rgb(128 117 106 / .95); } }
 @keyframes carga-brillo { from { background-position: 100% 0; } to { background-position: -140% 0; } }
 @keyframes carga-linea { from { background-position: -90% 0; } to { background-position: 190% 0; } }
-@keyframes late { 0% { box-shadow: 0 0 0 0 rgb(0 112 248 / .55); } 70%, 100% { box-shadow: 0 0 0 16px rgb(0 112 248 / 0); } }
+@keyframes late { 0% { box-shadow: 0 0 0 0 rgb(128 117 106 / .55); } 70%, 100% { box-shadow: 0 0 0 16px rgb(128 117 106 / 0); } }
 
 @layer components {
 /* Fondo: .fondo, hijo de <body>, con cuatro <i> (luces y sombra) y grano. La .bandera va a continuación, también en <body> (Fondo.tsx).
    En claro, las manchas van a la mitad y el velo de la bandera al 90 %, para que el texto llegue a 4,5:1 (contraste-css.test.ts). */
-.fondo { position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; background: radial-gradient(ellipse at 20% 30%, #0a1630 0%, #05080f 70%); }
+.fondo { position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; background: radial-gradient(ellipse at 20% 30%, #0b172b 0%, #040812 70%); }
 .fondo::after { content: ""; position: absolute; inset: -50%; opacity: .06; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 .fondo > i { position: absolute; border-radius: 50%; filter: blur(110px); will-change: transform; }
-.fondo > i:nth-child(1) { width: 55vw; height: 70vh; top: -18vh; right: -6vw; background: radial-gradient(circle, rgb(0 112 248 / .62), rgb(20 60 160 / .28) 60%, transparent 75%); animation: luz-a 26s ease-in-out infinite alternate; }
-.fondo > i:nth-child(2) { width: 50vw; height: 60vh; bottom: -25vh; left: -15vw; background: radial-gradient(circle, rgb(30 80 200 / .4), transparent 70%); animation: luz-b 32s ease-in-out infinite alternate; }
-.fondo > i:nth-child(3) { width: 30vw; height: 35vh; top: 10vh; left: 15vw; background: radial-gradient(circle, rgb(77 163 255 / .2), transparent 70%); animation: luz-c 22s ease-in-out infinite alternate; }
+.fondo > i:nth-child(1) { width: 55vw; height: 70vh; top: -18vh; right: -6vw; background: radial-gradient(circle, rgb(128 117 106 / .62), rgb(40 69 114 / .28) 60%, transparent 75%); animation: luz-a 26s ease-in-out infinite alternate; }
+.fondo > i:nth-child(2) { width: 50vw; height: 60vh; bottom: -25vh; left: -15vw; background: radial-gradient(circle, rgb(76 91 116 / .4), transparent 70%); animation: luz-b 32s ease-in-out infinite alternate; }
+.fondo > i:nth-child(3) { width: 30vw; height: 35vh; top: 10vh; left: 15vw; background: radial-gradient(circle, rgb(179 156 127 / .2), transparent 70%); animation: luz-c 22s ease-in-out infinite alternate; }
 .fondo > i:nth-child(4) { width: 38vw; height: 120vh; top: -10vh; left: 42vw; background: #000; opacity: .72; filter: blur(90px); transform: rotate(-24deg); animation: luz-s 30s ease-in-out infinite alternate; }
 .bandera { position: absolute; z-index: -1; top: 0; right: 0; width: 68vw; height: 78vh; max-height: 100%; pointer-events: none; opacity: var(--bandera-op); mix-blend-mode: soft-light; background: var(--bandera) right top / cover no-repeat; filter: grayscale(1) brightness(1.6) contrast(1.1);
   -webkit-mask-image: radial-gradient(ellipse at 80% 20%, #000 0%, transparent 72%); mask-image: radial-gradient(ellipse at 80% 20%, #000 0%, transparent 72%); }
-html:not(.dark) .fondo { background: radial-gradient(800px 640px at 10% 0%, rgb(0 112 248 / .275), transparent 62%), radial-gradient(760px 600px at 100% 12%, rgb(77 163 255 / .26), transparent 62%), radial-gradient(900px 700px at 55% 105%, rgb(0 112 248 / .21), transparent 60%), radial-gradient(500px 400px at 40% 45%, rgb(140 198 255 / .2), transparent 70%); }
+html:not(.dark) .fondo { background: radial-gradient(800px 640px at 10% 0%, rgb(128 117 106 / .275), transparent 62%), radial-gradient(760px 600px at 100% 12%, rgb(179 156 127 / .26), transparent 62%), radial-gradient(900px 700px at 55% 105%, rgb(128 117 106 / .21), transparent 60%), radial-gradient(500px 400px at 40% 45%, rgb(217 189 149 / .2), transparent 70%); }
 /* Con el cartel de Inicio a la vista, el águila ya va dentro de él. */
 body:has(.cartel) > .bandera { display: none; }
 html:not(.dark) .fondo > i, html:not(.dark) .fondo::after { display: none; }
-html:not(.dark) .bandera { left: 0; width: auto; height: 960px; mix-blend-mode: normal; filter: none; background: linear-gradient(rgb(200 218 246 / .9) 0 0), var(--bandera) 50% 20% / cover no-repeat; -webkit-mask-image: linear-gradient(#000 35%, transparent); mask-image: linear-gradient(#000 35%, transparent); }
+html:not(.dark) .bandera { left: 0; width: auto; height: 960px; mix-blend-mode: normal; filter: none; background: linear-gradient(rgb(244 237 225 / .93) 0 0), var(--bandera) 50% 20% / cover no-repeat; -webkit-mask-image: linear-gradient(#000 35%, transparent); mask-image: linear-gradient(#000 35%, transparent); }
 
 /* 5B.8 · Marca del cliente. --primario, --sobre-primario, --luz y --logo los pone lib/marca-app.ts en <html> (antes de pintar, SCRIPT_MARCA).
-   Con marca propia no hay bandera y las luces llevan --luz: su color con la claridad del azul de Maestria, para que el texto se lea igual. */
+   Con marca propia no hay bandera y las luces llevan --luz: su color con la claridad del azul de Salvaje, para que el texto se lea igual. */
 html[data-marca-propia] .bandera { display: none; }
-html.dark[data-marca-propia] .fondo { background: #05080f; }
-html[data-marca-propia] .fondo > i:nth-child(-n+3) { background: radial-gradient(circle, color-mix(in srgb, var(--luz, #0070f8) 30%, transparent), transparent 70%); }
-html:not(.dark)[data-marca-propia] .fondo { background: radial-gradient(800px 640px at 10% 0%, color-mix(in srgb, var(--luz, #0070f8) 16%, transparent), transparent 62%), radial-gradient(760px 600px at 100% 12%, color-mix(in srgb, var(--luz, #0070f8) 12%, transparent), transparent 62%), radial-gradient(900px 700px at 55% 105%, color-mix(in srgb, var(--luz, #0070f8) 14%, transparent), transparent 60%); }
+html.dark[data-marca-propia] .fondo { background: #040812; }
+html[data-marca-propia] .fondo > i:nth-child(-n+3) { background: radial-gradient(circle, color-mix(in srgb, var(--luz, #2f4f85) 30%, transparent), transparent 70%); }
+html:not(.dark)[data-marca-propia] .fondo { background: radial-gradient(800px 640px at 10% 0%, color-mix(in srgb, var(--luz, #2f4f85) 16%, transparent), transparent 62%), radial-gradient(760px 600px at 100% 12%, color-mix(in srgb, var(--luz, #2f4f85) 12%, transparent), transparent 62%), radial-gradient(900px 700px at 55% 105%, color-mix(in srgb, var(--luz, #2f4f85) 14%, transparent), transparent 60%); }
 html[data-marca-pendiente] [data-de-marca] { visibility: hidden; }
 
 /* Pantalla de carga: emblema con anillo que gira, texto con brillo y línea. «.entera» = primera carga. */
 .carga { display: grid; justify-items: center; align-content: center; gap: 22px; min-height: 300px; padding: 40px 20px; font: 500 11.5px var(--mono); letter-spacing: .28em; text-transform: uppercase; text-indent: .28em; color: transparent; background: linear-gradient(100deg, var(--muted) 38%, var(--ink) 50%, var(--muted) 62%) 0 0 / 240% 100%; -webkit-background-clip: text; background-clip: text; animation: carga-brillo 2.4s linear infinite; }
 .carga-nombre { font: 600 20px var(--sans); letter-spacing: -.02em; text-transform: none; text-indent: 0; }
 .carga.entera { position: fixed; inset: 0; z-index: 1; min-height: 0; pointer-events: none; }
-.carga::before { content: ""; width: 104px; height: 104px; border-radius: 50%; background: var(--logo) center / 40% no-repeat, radial-gradient(closest-side, #fff 0 55%, transparent 57%), radial-gradient(closest-side, #050d26 0 88%, transparent 90%), conic-gradient(from var(--giro), rgb(77 163 255 / 0) 0 50%, #0070f8 78%, #4da3ff 92%, #fff 100%); box-shadow: 0 0 0 1px rgb(120 180 255 / .16), 0 0 60px -6px rgb(0 112 248 / .7); animation: carga-giro 1.5s linear infinite, carga-pulso 2.4s ease-in-out infinite; }
-.carga::after { content: ""; width: 168px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, #4da3ff, #fff, #4da3ff, transparent) 0 0 / 45% 100% no-repeat, rgb(120 180 255 / .16); animation: carga-linea 1.5s cubic-bezier(.6, 0, .4, 1) infinite; }
+.carga::before { content: ""; width: 104px; height: 104px; border-radius: 50%; background: var(--logo) center / 40% no-repeat, radial-gradient(closest-side, #fff 0 55%, transparent 57%), radial-gradient(closest-side, #060e1e 0 88%, transparent 90%), conic-gradient(from var(--giro), rgb(179 156 127 / 0) 0 50%, #80756a 78%, #b39c7f 92%, #fff 100%); box-shadow: 0 0 0 1px rgb(198 173 138 / .16), 0 0 60px -6px rgb(128 117 106 / .7); animation: carga-giro 1.5s linear infinite, carga-pulso 2.4s ease-in-out infinite; }
+.carga::after { content: ""; width: 168px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, #b39c7f, #fff, #b39c7f, transparent) 0 0 / 45% 100% no-repeat, rgb(198 173 138 / .16); animation: carga-linea 1.5s cubic-bezier(.6, 0, .4, 1) infinite; }
 
 /* Movimiento (5B.6): curva --curva, entre .2 y .7 s. .d1… van junto a .entra (globals.css) y escalonan las cajas; .late, en un solo
    botón por pantalla. globals.css ya para todo con «reducir movimiento»; aquí se para lo de esta hoja, para que no dependa de la otra. */
