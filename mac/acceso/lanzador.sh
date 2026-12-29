@@ -85,7 +85,7 @@ if responde || es_nuestro; then
   if (( SIMULAR )); then echo "    [simulación] ya está encendida: enseñaría el cuadro «Abrir», «Apagar» y «Cancelar»"; exit 0; fi
   BOTON="$(osascript -e 'on run argv' -e 'activate' \
     -e 'button returned of (display dialog (item 2 of argv) with title (item 1 of argv) buttons {"Cancelar", "Apagar", "Abrir"} default button "Abrir" cancel button "Cancelar")' \
-    -e 'end run' "$NOMBRE" "$NOMBRE ya está encendida." 2>/dev/null)"
+    -e 'end run' "$NOMBRE" "$NOMBRE ya está encendida. «Apagar» corta lo que esté haciendo (por ejemplo, un vídeo a medias)." 2>/dev/null)"
   case "$BOTON" in
     Abrir) open "$URL" ;;
     Apagar)
