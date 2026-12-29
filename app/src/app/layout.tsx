@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./marca.css";
 import "./onboarding-app.css";
+import "./salvaje.css";
 import { ProveedorIdioma } from "@/componentes/Idioma";
 import { AvisoSinRed } from "@/componentes/Conexion";
 import { Cabecera } from "@/componentes/Cabecera";

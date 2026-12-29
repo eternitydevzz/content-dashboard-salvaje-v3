@@ -1,0 +1,134 @@
+/* Salvaje Central · «El cuartel». Azul medianoche alrededor y, dentro, una hoja grande y redonda con las piezas en mosaico; Sora en títulos
+   y cifras, Figtree en el texto y botones blancos (los del panel de Salvaje en Facebook). Va la última y en la capa components: cambia la
+   forma de las piezas de globals.css, no lo que hacen. Los colores están en globals.css. */
+:root { --radius-md: 10px; --radius-lg: 14px; --radius-xl: 18px; --radius-2xl: 24px; --display: "Sora", "Figtree", sans-serif; --hoja: #f4ede1; --marco: #0b1730; }
+.dark { --hoja: #0c1830; --marco: #050b18; }
+@layer components {
+/* letra */
+body { font-size: 15.5px; }
+.tit h1, .h1, .saludo .titulo, .principal:not(:has(> .saludo)) #contenido h1.sr-only, .cartel h2, .entrada h1, .cm-title, .maestro-texto h1, .ventana h2, .caja h2, .cal-cab h2, .en-cab h2, .en-mision h3 { font-family: var(--display); font-weight: 600; letter-spacing: -.035em; }
+.tit h1, .h1, .saludo .titulo, .principal:not(:has(> .saludo)) #contenido h1.sr-only { font-size: clamp(28px, 2.7vw, 38px); line-height: 1.12; }
+.caja h2 { font-size: 18px; }
+.cifra, .kpi b, .en-cifras b { font-family: var(--display); font-weight: 600; letter-spacing: -.05em; }
+.redondo .num, .aro, .pub time, .dia-n, .camino .pto, .v2-dur, .clip .dur, .buscar kbd, .pasos-fila > * > span:first-child, .etq, .mp-cab small, .en-cifras small, .maestro-sug small { font-family: var(--sans); letter-spacing: 0; text-transform: none; }
+.etq { font-size: 14px; font-weight: 600; }
+.etq::before { display: none; }
+
+/* marco azul y hoja: todo lo de la pantalla vive dentro de la hoja. Con imagen de fondo propia, la hoja se quita para que se vea */
+body:has(.lateral) { background: var(--marco); }
+body:has(.lateral) > .fondo, html:not([data-fondo-propio]) body:has(.lateral) > .bandera { display: none; }
+.app:not(.app-sin-sesion) .principal { max-width: none; min-width: 0; padding: 0 max(28px, calc((100% - 1400px) / 2)) 28px; border-radius: 36px; background: var(--hoja); }
+html[data-fondo-propio] body:has(.lateral), html[data-fondo-propio] .app:not(.app-sin-sesion) .principal { background: none; }
+.cabecera { margin: 0 -8px; padding: 18px 8px 10px; }
+.cabecera::before { inset: 0 8px -10px; border-radius: 14px 14px 0 0; -webkit-backdrop-filter: none; backdrop-filter: none; -webkit-mask-image: none; mask-image: none; background: linear-gradient(var(--hoja) 78%, transparent); }
+html[data-fondo-propio] .cabecera::before { background: linear-gradient(var(--fondo) 60%, transparent); }
+.buscar { flex: 0 1 300px; margin-left: auto; }
+.buscar + .redondo { margin-left: 0; }
+@media (min-width: 1100px) {
+.saludo { position: relative; z-index: 31; margin-top: -76px; min-height: 64px; width: fit-content; max-width: calc(100% - 480px); }
+.saludo .fecha { margin-top: 2px; }
+}
+
+/* sin menú (contraseña nueva) no hay hoja: el casco, apenas insinuado, para que el texto se lea */
+.dark .bandera { mix-blend-mode: normal; filter: none; opacity: .12; }
+.fondo > i { opacity: .5; }
+
+/* menú: el flotante de siempre, intocable (decisión de Cristian, 29-dic): aquí solo sus colores; azul medianoche, igual en claro y en oscuro.
+   Conserva su letra y sus esquinas aunque el resto de la app lleve otras. */
+.lateral { --texto: #f7f2e8; --texto-2: #cdd6e5; --texto-3: #afbcd1; --enfasis: #e6cda6; --borde: rgb(200 215 240 / .16); --borde-fuerte: rgb(200 215 240 / .34); --panel-2: rgb(200 215 240 / .08); --sobre: rgb(200 215 240 / .14); --solido: #14233f; --primario-suave: #2a3a58; --activo: #ffffff; --activo-tx: #081224; --sans: "DM Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; --r-campo: 12px; --radius-lg: 8px; font-family: var(--sans); font-size: 15px; color: var(--texto); background: linear-gradient(#1a2c4d, #0f1d36); }
+.logo-maestria { background: radial-gradient(circle at 50% 30%, #2b4a7a, #081224 78%); box-shadow: inset 0 0 0 1px rgb(200 215 240 / .24); }
+.logo-maestria > img { width: 86%; }
+
+/* piezas del mosaico: sin raya, solo tono */
+.contenido, .rejilla, .dos, .tres, .cuatro, .pila { gap: 18px; }
+.caja, .tarjeta { padding: 24px 26px; border-color: transparent; }
+html:not(.dark) .caja, html:not(.dark) .tarjeta { background: var(--solido); }
+.caja.plana { background: none; padding-inline: 0; }
+.mas { border-color: transparent; }
+.mas > summary { padding-inline: 24px; min-height: 58px; }
+.lista > li { border-top: 0; padding: 10px 14px; margin-top: 6px; border-radius: 20px; background: var(--panel-2); }
+.btn-primario { box-shadow: none; }
+.btn-primario:hover:not(:disabled) { box-shadow: 0 0 0 4px color-mix(in srgb, var(--primario) 24%, transparent); }
+.btn { padding-inline: 22px; }
+
+/* cifras: la primera ficha va al revés que las demás */
+.kpi { min-height: 156px; display: flex; flex-direction: column; }
+.kpi b { font-size: 38px; margin: auto 0 8px; }
+:is(.g4, .g3, .cuatro, .tres) > .kpi:first-child { --texto-2: #cdd6e5; --texto-3: #afbcd1; --ok: #5ee0a5; --mal: #ff9a8c; --enfasis: #e6cda6; --primario-suave: #2a3a58; background: #14233f; color: #fff; }
+.dark :is(.g4, .g3, .cuatro, .tres) > .kpi:first-child { --texto-2: #33415a; --texto-3: #45526a; --ok: #0a5a3e; --mal: #9b1c1c; --enfasis: #274570; --primario-suave: #dfe5ef; background: #f7f2e8; color: #081224; }
+
+/* tablas: cada fila, una pastilla suelta */
+.tabla { border-collapse: separate; border-spacing: 0 6px; }
+.tabla th { border: 0; padding: 0 16px 4px; }
+.tabla td { border: 0; padding: 12px 16px; background: var(--panel-2); }
+.tabla td:first-child { border-radius: 20px 0 0 20px; }
+.tabla td:last-child { border-radius: 0 20px 20px 0; }
+
+/* inicio en mosaico: el cartel, alto, y a su lado el camino en vertical */
+.cartel { min-height: 470px; align-content: space-between; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 34px 36px 0; border: 0; border-radius: 34px; background: linear-gradient(90deg, #14233f 30%, transparent 78%), var(--bandera) right center / cover, #081224; }
+.cartel h2 { font-size: clamp(26px, 2.5vw, 36px); line-height: 1.14; max-width: 20ch; }
+.cartel p { margin: 10px 0 18px; color: #cdd6e5; }
+.cartel .btn-primario { background: #fff; color: #081224; }
+.abanico { justify-content: flex-start; height: 186px; }
+.abanico .clip { width: 128px; box-shadow: 0 18px 40px -14px #000; }
+@media (min-width: 1180px) {
+#contenido:has(> .cartel) { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr); grid-auto-flow: dense; align-items: stretch; }
+#contenido:has(> .cartel) > * { grid-column: 1 / -1; }
+#contenido:has(> .cartel):has(> .caja .camino) > .cartel { grid-column: 1; }
+#contenido:has(> .cartel) > .caja:has(.camino) { grid-column: 2; }
+.caja .camino { grid-template-columns: 1fr; gap: 6px; }
+.caja .camino a { grid-template-columns: 46px auto 1fr; justify-items: start; align-items: center; gap: 0 14px; min-height: 60px; padding: 6px 18px 6px 8px; text-align: left; }
+.caja .camino a > :last-child { justify-self: end; }
+}
+.camino a { border-radius: 999px; background: var(--panel-2); }
+.camino a::before { display: none; }
+.camino .pto { margin: 0; border: 0; }
+.camino .toca { background: var(--primario); color: var(--sobre-primario); }
+.camino .toca:hover { background: var(--primario-2); }
+.camino .toca .pto { background: var(--sobre-primario); color: var(--primario); box-shadow: none; }
+.camino .toca .xs { color: inherit; }
+.barras i { border-radius: 999px; }
+html:not(.dark) .camino .pto { background: var(--hoja); }
+
+/* calendario de fichas sueltas y clips muy redondos */
+.mes { gap: 9px; }
+.dia { border-radius: 22px; padding: 9px; border-color: transparent; }
+html:not(.dark) .dia { background: var(--solido); }
+.dia.fuera, html:not(.dark) .dia.fuera { background: none; border-color: var(--borde); }
+.dia.hoy { border-color: var(--enfasis); }
+.pub { border-left: 1px solid var(--borde); border-top: 4px solid var(--c); border-radius: 14px; }
+.clip { border-radius: 24px; }
+.rejilla-clips { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 24px 18px; }
+.v2-galeria { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 18px; }
+.clip .ar { left: 10px; top: 10px; }
+.clip .dur { right: 10px; bottom: 10px; }
+
+/* entrada: el casco de fondo, entero y centrado, y el formulario delante */
+.entrada::before { background: radial-gradient(60vw 60vh at 50% 40%, transparent, rgb(8 18 36 / .7)), var(--login) center 30% / cover, #081224; }
+.entrada > .ventana { border-radius: 40px; padding: 34px 34px; }
+.app:has(.entrada) .barra-entrada { --texto-2: #f7f2e8; --texto-3: #f7f2e8; }
+
+/* carga: emblema sobre azul con el aro de marfil */
+.carga::before { background: var(--logo) center / 56% no-repeat, radial-gradient(closest-side, #14233f 0 86%, transparent 88%), conic-gradient(from var(--giro), transparent 0 45%, #2f4f85 70%, #e6cda6 94%, #fff 100%); }
+
+/* movimiento: las piezas brotan desde un poco más pequeñas */
+.entra { animation-name: brota; animation-duration: .5s; }
+
+@media (max-width: 1099px) { .buscar { margin-left: 0; } .buscar + .redondo { margin-left: auto; } }
+@media (max-width: 899px) { .buscar { flex: none; margin-left: auto; } .buscar + .redondo { margin-left: 0; } }
+@media (max-width: 1000px) { .cartel { min-height: 0; padding: 30px 26px; background: linear-gradient(90deg, #14233f 20%, rgb(20 35 63 / .55)), var(--bandera) 45% 30% / cover, #081224; } }
+@media (max-width: 860px) {
+.app:not(.app-sin-sesion) { padding: 6px; }
+.app:not(.app-sin-sesion) .principal { padding: 0 14px 20px; border-radius: 28px; }
+.caja, .tarjeta { padding: 18px; }
+.kpi { min-height: 0; }
+.kpi b { margin: 10px 0 6px; }
+.camino { gap: 6px; }
+.camino a { padding: 6px 18px 6px 8px; }
+.tabla { border-spacing: 0; }
+.tabla tr { padding: 14px 16px; margin-bottom: 8px; border: 0; border-radius: 22px; background: var(--panel-2); }
+.tabla td, .tabla tbody tr:hover td { padding: 0; background: none; }
+.entrada > .ventana { padding: 26px 20px; border-radius: 32px; }
+}
+}
+@keyframes brota { from { opacity: 0; transform: scale(.965); } to { opacity: 1; transform: none; } }
