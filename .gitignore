@@ -30,3 +30,6 @@ central/node_modules/
 
 # Copia local de estilos-incluidos/, que ya va en git
 estilos lifestyle/
+
+# Acceso directo de Windows (lo crea windows/crear-acceso.ps1; lleva dentro la ruta de cada PC)
+/*.lnk

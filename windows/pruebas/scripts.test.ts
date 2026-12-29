@@ -13,7 +13,7 @@ import { describe, expect, it } from 'vitest';
 const WINDOWS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REPO = path.resolve(WINDOWS, '..');
 const leer = (f: string) => readFileSync(path.join(WINDOWS, f), 'utf8');
-const SCRIPTS = ['comun.ps1', 'instalar.ps1', 'lanzar.ps1', 'actualizar.ps1'];
+const SCRIPTS = ['comun.ps1', 'instalar.ps1', 'lanzar.ps1', 'actualizar.ps1', 'crear-acceso.ps1'];
 const PRINCIPALES = ['instalar.ps1', 'lanzar.ps1', 'actualizar.ps1'];
 const CMD: Record<string, string> = {
   'Instalar Maestria Clips.cmd': 'instalar.ps1',
@@ -330,7 +330,7 @@ describe('empaquetado', () => {
   it('todos los archivos de windows/ (salvo las pruebas) están en la lista conocida', () => {
     const archivos = readdirSync(WINDOWS).filter((f) => f !== 'pruebas').sort();
     expect(archivos).toEqual(['.gitattributes', 'Abrir Maestria Clips.cmd', 'Actualizar Maestria Clips.cmd', 'Instalar Maestria Clips.cmd',
-      'LEEME.md', 'actualizar.ps1', 'comun.ps1', 'copia-base.cjs', 'instalar.ps1', 'lanzar.ps1']);
+      'LEEME.md', 'actualizar.ps1', 'comun.ps1', 'copia-base.cjs', 'crear-acceso.ps1', 'instalar.ps1', 'lanzar.ps1']);
   });
 });
 
