@@ -61,3 +61,15 @@ El resto de pruebas:
 | `cli/` | `npm test` |
 
 No lances `vitest` desde la raíz del proyecto.
+
+## Dos marcas: Maestria y Salvaje
+
+Esta app tiene una gemela con la otra marca (Maestria), en `marca.json` está dónde. El código es el mismo; solo cambia el branding (logo, colores, nombre, iconos).
+
+- **Llevar tus cambios a la gemela:** `node sincronizar-marca.mjs`. Lleva los commits nuevos de esta carpeta sin tocar el branding de la otra. Antes, para ver qué llevaría: `node sincronizar-marca.mjs --simular`.
+- **Que lo haga solo tras cada commit:** `node sincronizar-marca.mjs --instalar` (una vez por equipo). Para dejarlo: `--quitar`.
+- **Un cambio que NO debe viajar:** escribe `[solo-esta-marca]` en el mensaje del commit, o haz el commit con `MARCA_NO_SINCRONIZAR=1`.
+- **Qué es branding** (nunca viaja): la lista `nunca` de `marca.json`.
+- **Si un cambio choca** con algo distinto en la gemela, la herramienta para, deja la gemela como estaba y dice qué archivo choca: ese cambio se lleva a mano.
+- Nunca hace `push`: la gemela queda con los commits en local, para revisarlos y subirlos.
+- Necesita las dos carpetas en el mismo equipo, una junto a la otra, como dice `marca.json`.

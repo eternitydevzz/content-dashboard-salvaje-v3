@@ -1,0 +1,24 @@
+{
+  "marca": "salvaje",
+  "version": "v3",
+  "gemela": {
+    "carpeta": "../../content-dashboard-maestria/v3",
+    "repo": "https://github.com/eternitydevzz/content-dashboard-maestria-v3.git"
+  },
+  "nunca": [
+    "app/public/marca/*",
+    "app/public/maestria-logo.png",
+    "app/public/maestria-m.png",
+    "app/src/app/icon.png",
+    "app/src/app/favicon.ico",
+    "app/src/app/identidad.css",
+    "app/src/app/salvaje.css",
+    "app/src/app/marca.css",
+    "app/pruebas/muestras/*",
+    "app/pruebas/lib/identidad-css.test.ts",
+    "*.app/*",
+    "mac/acceso/puerto",
+    "marca.json",
+    ".marca-sincronizada"
+  ]
+}

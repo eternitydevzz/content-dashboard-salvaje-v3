@@ -22,3 +22,9 @@
 - Nada que gaste créditos (ScrapeCreators, Higgsfield, HeyGen…) ni que publique sin el sí del dueño.
 - B-roll: solo material con derechos: brutos y vídeos publicados de la propia persona, stock con licencia libre y
   capturas de páginas oficiales. Nunca vídeos de otros creadores.
+
+## Dos marcas (Maestria ↔ Salvaje)
+- Cada app tiene una gemela con la otra marca (`marca.json`). Un cambio de código en una se lleva a la otra con `node sincronizar-marca.mjs` (primero `--simular`), **salvo que el dueño diga que no**; entonces el commit lleva `[solo-esta-marca]` en el mensaje.
+- El branding nunca viaja: es la lista `nunca` de `marca.json` (logo, iconos, `identidad.css`/`salvaje.css`, `marca.css`, el icono `.app`, el puerto). Si creas un archivo que es solo de marca, añádelo a esa lista en las dos carpetas.
+- La herramienta no hace push. Si un commit choca, para y lo dice: se lleva a mano y se apunta en `.marca-sincronizada` de la gemela.
+- La barra lateral con su animación no se toca en ninguna marca ni versión (bloque «5B.4 · Menú flotante» de `globals.css`); solo colores, logo y nombre.
