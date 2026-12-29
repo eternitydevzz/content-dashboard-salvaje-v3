@@ -567,7 +567,7 @@ export function CabeceraVista({
           <main id="contenido" className="contenido" tabIndex={-1}>
             {bloqueo !== "esperar" && (
               <p role="alert" className="aviso-caja info">
-                {t(bloqueo === "rol" ? "v2.sin_pantalla" : "v2.e3.solo_central")} <Link href="/">{t("v2.sin_pantalla_inicio")}</Link>
+                {bloqueo === "rol" ? <>{t("v2.sin_pantalla")} <Link href="/">{t("v2.sin_pantalla_inicio")}</Link></> : <>{t("v2.e3.conecta_servidor")} <Link href="/ajustes">{t("v2.e3.conecta_ir")}</Link></>}
               </p>
             )}
           </main>

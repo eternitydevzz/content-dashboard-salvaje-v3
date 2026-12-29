@@ -2,6 +2,11 @@
 // (lo comprueba pruebas/lib/navegacion.test.ts). Fuera de v1 no hay entrada aunque la maqueta la tenga (roles, clientes, pagos…).
 import {
   BadgeCheck,
+  Building2,
+  GraduationCap,
+  Scissors,
+  Users,
+  Wallet,
   CalendarDays,
   ChartLine,
   Clapperboard,
@@ -26,7 +31,7 @@ import {
 import type { ClaveTexto } from "@/i18n/textos";
 
 export type EnlaceNav = { href: string; clave: ClaveTexto; icono: LucideIcon };
-export type IdGrupoNav = "ideas" | "crear" | "publicar";
+export type IdGrupoNav = "ideas" | "crear" | "publicar" | "equipo";
 export type GrupoNav = { clave: ClaveTexto; enlaces: EnlaceNav[] };
 
 export const INICIO: EnlaceNav = { href: "/", clave: "nav.bienvenida", icono: LayoutDashboard };
@@ -68,6 +73,18 @@ export const GRUPOS_NAVEGACION: (GrupoNav & { id: IdGrupoNav })[] = [
     enlaces: [
       { href: "/publicar", clave: "nav.publicar", icono: Send },
       { href: "/trials", clave: "f1.trial_reels", icono: FlaskConical },
+    ],
+  },
+  {
+    // V3 · menú único (decisión de Cristian, 29-dic): «Equipo» sale siempre; sin servidor, sus pantallas invitan a conectarlo.
+    id: "equipo",
+    clave: "nav.grupo_equipo",
+    enlaces: [
+      { href: "/clientes", clave: "v2.nav.clientes", icono: Building2 },
+      { href: "/equipo", clave: "nav.personas", icono: Users },
+      { href: "/clippers", clave: "v2.nav.clippers", icono: Scissors },
+      { href: "/pagos", clave: "v2.nav.pagos", icono: Wallet },
+      { href: "/formacion", clave: "v2.nav.formacion", icono: GraduationCap },
     ],
   },
 ];

@@ -56,3 +56,20 @@ describe("OnboardingApp · logo sin guardar", () => {
     });
   }
 });
+
+describe("OnboardingApp · V3, alta única", () => {
+  it("sin sesión, la portada pregunta «Trabajo solo» o «Tengo equipo»; «Tengo equipo» lleva a la entrada de equipo", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => json({})));
+    const alClasica = vi.fn();
+    caja = document.createElement("div");
+    document.body.appendChild(caja);
+    raiz = createRoot(caja);
+    await act(async () => raiz.render(createElement(ProveedorIdioma, null, createElement(OnboardingApp, { haySesion: false, alClasica }))));
+    await pausa();
+    const botones = [...caja.querySelectorAll("button")].map((b) => b.textContent?.trim());
+    expect(botones).toContain("Trabajo solo");
+    expect(botones).not.toContain(traducir("es", "onbc.empezar"));
+    await pulsar("onbc.equipo");
+    expect(alClasica).toHaveBeenCalledTimes(1);
+  });
+});

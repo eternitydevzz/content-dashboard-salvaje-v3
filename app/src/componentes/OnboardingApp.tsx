@@ -347,15 +347,18 @@ export function OnboardingApp({ haySesion, alClasica }: { haySesion: boolean; al
               <li><Plug aria-hidden="true" />{t("onbc.portada_conexiones")}</li>
               <li><AtSign aria-hidden="true" />{t("onbc.portada_redes")}</li>
             </ul>
-            {seguir("onbc.empezar", () => void siguiente())}
-            <p className="sub mt-3">{t("onbc.empezar_pista")}</p>
+            {/* V3 · alta única (decisión de Cristian, 29-dic): sin sesión, la portada pregunta «solo» o «equipo». */}
+            {seguir(haySesion ? "onbc.empezar" : "onbc.solo", () => void siguiente())}
             {haySesion ? (
-              <Link href="/" className="btn btn-borde mt-3 w-full">{t("onb.ir_inicio")}</Link>
+              <>
+                <p className="sub mt-3">{t("onbc.empezar_pista")}</p>
+                <Link href="/" className="btn btn-borde mt-3 w-full">{t("onb.ir_inicio")}</Link>
+              </>
             ) : (
-              <p className="sub mt-3">
-                {t("v2.f2.unirme_pregunta")}{" "}
-                <button type="button" className="font-semibold text-[var(--enfasis)] underline underline-offset-2" onClick={alClasica}>{t("v2.f2.unirme_ir")}</button>
-              </p>
+              <>
+                <button type="button" className="btn btn-borde mt-3 !min-h-[50px] w-full" onClick={alClasica}>{t("onbc.equipo")}</button>
+                <p className="sub mt-3">{t("onbc.equipo_pista")}</p>
+              </>
             )}
           </div>
         )}

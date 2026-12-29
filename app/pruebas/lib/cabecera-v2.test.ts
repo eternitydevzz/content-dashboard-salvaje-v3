@@ -100,12 +100,12 @@ describe("barra lateral por rol", () => {
     for (const r of ["/", "/publicar", "/videos", "/bienvenida"]) expect(sinEstado(r), r).toContain("<p>C</p>");
   });
 
-  it("L17: en modo local, las pantallas que solo existen con el central no se montan y llevan a Inicio", () => {
+  it("L17 + V3: en modo local, las pantallas de equipo no se montan: invitan a conectar el servidor y llevan a Ajustes", () => {
     for (const r of ["/clientes", "/clippers", "/equipo", "/formacion", "/pagos"]) {
       const html = pintar(base, r);
       expect(html, r).not.toContain("<p>C</p>");
-      expect(html).toContain("Solo con servidor central");
-      expect(html.slice(html.indexOf("</nav>"))).toContain('href="/"');
+      expect(html).toContain("Conecta tu servidor de equipo");
+      expect(html.slice(html.indexOf("</nav>"))).toContain('href="/ajustes"');
     }
     for (const r of ["/logs", "/trials", "/fijados", "/versiones"]) expect(pintar(base, r), r).toContain("<p>C</p>");
   });

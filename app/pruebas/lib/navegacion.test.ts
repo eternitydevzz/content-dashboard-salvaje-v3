@@ -40,8 +40,9 @@ describe("navegación principal", () => {
       ["ideas", "/competencia", "/guiones"],
       ["crear", "/videos", "/estilos", "/carruseles", "/fijados", "/jugo"],
       ["publicar", "/publicar", "/trials"],
+      ["equipo", "/clientes", "/equipo", "/clippers", "/pagos", "/formacion"], // V3 · menú único
     ]);
-    expect(ENLACES_MENU.map((e) => TEXTOS.es[e.clave])).toEqual(["Inicio", "Calendario", "Métricas", "Competencia", "Guiones", "Vídeos", "Estilos", "Carruseles", "Fijados", "Jugo", "Publicar", "Trial Reels", "Ajustes"]);
+    expect(ENLACES_MENU.map((e) => TEXTOS.es[e.clave])).toEqual(["Inicio", "Calendario", "Métricas", "Competencia", "Guiones", "Vídeos", "Estilos", "Carruseles", "Fijados", "Jugo", "Publicar", "Trial Reels", "Clientes", "Personas", "Clippers", "Pagos", "Formación", "Ajustes"]);
     for (const g of GRUPOS_NAVEGACION) {
       expect(TEXTOS.es[g.clave], `es.${g.clave}`).toBeTruthy();
       expect(TEXTOS.en[g.clave], `en.${g.clave}`).toBeTruthy();

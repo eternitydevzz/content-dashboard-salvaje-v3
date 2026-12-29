@@ -1,6 +1,9 @@
 // Textos del onboarding de la app (primera vez en local, claves «onbc.*»), en los dos idiomas.
 export const es = {
   "onbc.portada_titulo": "Bienvenido a tu fábrica de clips",
+  "onbc.solo": "Trabajo solo",
+  "onbc.equipo": "Tengo equipo",
+  "onbc.equipo_pista": "«Tengo equipo» es para entrar con la invitación de tu equipo. Si el equipo lo montas tú, empieza con «Trabajo solo» y conecta el servidor en Ajustes.",
   "onbc.portada_sub": "Unas preguntas cortas y lo dejas todo listo para tus primeros clips.",
   "onbc.portada_marca": "Tu marca: nombre, color, a quién le hablas y logo",
   "onbc.portada_conexiones": "Tus conexiones: Claude y las herramientas que uses",
@@ -54,6 +57,9 @@ export const es = {
 
 export const en: typeof es = {
   "onbc.portada_titulo": "Welcome to your clip factory",
+  "onbc.solo": "I work alone",
+  "onbc.equipo": "I have a team",
+  "onbc.equipo_pista": "“I have a team” is for joining with your team's invitation. If you are setting up the team, start with “I work alone” and connect the server in Settings.",
   "onbc.portada_sub": "A few short questions and you're ready for your first clips.",
   "onbc.portada_marca": "Your brand: name, color, who you talk to and logo",
   "onbc.portada_conexiones": "Your connections: Claude and the tools you use",
