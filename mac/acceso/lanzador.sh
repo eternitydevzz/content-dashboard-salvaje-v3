@@ -51,7 +51,7 @@ es_nuestro() {
   [[ "$SERVIDOR" == <-> && -n "$nacio" && "$(nacimiento "$SERVIDOR")" == "$nacio" ]]
 }
 arbol() { local h; echo "$1"; for h in $(pgrep -P "$1"); do arbol "$h"; done; }
-# Apaga un proceso y todos sus hijos; a los 10 s, a la fuerza.
+# Apaga un proceso y todos sus hijos (npm → next start); a los 10 s, a la fuerza.
 apagar() {
   local procesos=($(arbol "$1"))
   kill -TERM $procesos 2>/dev/null
