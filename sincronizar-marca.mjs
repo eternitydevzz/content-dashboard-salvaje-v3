@@ -93,8 +93,8 @@ export function sincronizar({ origen = AQUI, simular = false, silencio = false }
     }
     hechos.push(v);
   }
-  rehacerIcono(origen, destino, hechos);
   apuntar(destino, cabeza, config.marca);
+  rehacerIcono(origen, destino, hechos);
   return { estado: "hecho", hechos, saltados, destino };
 }
 
@@ -107,7 +107,7 @@ function rehacerIcono(origen, destino, hechos) {
     return;
   }
   spawnSync("/bin/zsh", ["mac/crear-acceso.sh"], { cwd: destino, encoding: "utf8" });
-  git(destino, "add", "--", "*.app");
+  git(destino, "add", "--", "*.app/*");
   if (git(destino, "status", "--porcelain")) git(destino, "commit", "--quiet", "-m", `chore: icono de doble clic rehecho tras sincronizar ${MARCA_NO}`);
 }
 

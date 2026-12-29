@@ -102,6 +102,23 @@ describe('sincronizar-marca', () => {
     expect(lee(b, 'codigo.ts')).toBe('uno\nDOS de salvaje\ntres\n');
   });
 
+  it.runIf(process.platform === 'darwin')('si cambia el lanzador, rehace el icono de la gemela y lo guarda (el icono es branding y no viaja)', () => {
+    escribe(b, 'mac/crear-acceso.sh', 'mkdir -p "Salvaje.app/Contents/MacOS" && cp mac/acceso/lanzador.sh "Salvaje.app/Contents/MacOS/lanzador"\n');
+    escribe(b, 'mac/acceso/lanzador.sh', 'viejo\n');
+    commit(b, 'acceso [solo-esta-marca]', 'mac/crear-acceso.sh', 'mac/acceso/lanzador.sh');
+    escribe(a, 'mac/acceso/lanzador.sh', 'viejo\n');
+    commit(a, 'acceso [solo-esta-marca]', 'mac/acceso/lanzador.sh');
+    escribe(a, 'mac/acceso/lanzador.sh', 'nuevo\n');
+    escribe(a, 'Maestria.app/Contents/MacOS/lanzador', 'nuevo\n');
+    commit(a, 'fix: lanzador nuevo', 'mac/acceso/lanzador.sh', 'Maestria.app/Contents/MacOS/lanzador');
+    escribe(a, 'marca.json', JSON.stringify({ marca: 'maestria', gemela: { carpeta: '../salvaje' }, nunca: ['marca/*', 'marca.json', '*.app/*'] }));
+    commit(a, 'marca [solo-esta-marca]', 'marca.json');
+    expect(sincronizar({ origen: a, silencio: true }).estado).toBe('hecho');
+    expect(lee(b, 'Salvaje.app/Contents/MacOS/lanzador')).toBe('nuevo\n');
+    expect(existsSync(path.join(b, 'Maestria.app'))).toBe(false);
+    expect(git(b, 'status', '--porcelain')).toBe('');
+  });
+
   it('--simular no toca nada; con la gemela sucia o sin gemela, tampoco', () => {
     escribe(a, 'codigo.ts', 'uno\ndos\ntres\ncuatro\n');
     commit(a, 'feat: cuatro', 'codigo.ts');
