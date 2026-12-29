@@ -9,6 +9,23 @@ En las guías y en la carpeta, los archivos de instalación todavía llevan su n
 
 Sigue [docs/INSTALAR.md](docs/INSTALAR.md). No hace falta saber programar: casi todo se hace con doble clic.
 
+## Abrir con doble clic
+
+Una vez instalada, abre **Salvaje Central**, el icono con el logo que está en esta misma carpeta. Arranca la app sin ventana
+de Terminal y la abre en el navegador; la primera vez tarda unos minutos. Puedes arrastrarlo al Dock, pero no lo saques
+de la carpeta.
+
+Si la app ya está en marcha, el icono pregunta qué hacer:
+
+- **Abrir**: la abre en el navegador.
+- **Apagar**: la apaga, con lo que esté haciendo en ese momento. Solo si se arrancó con este icono.
+- **Cancelar**: no hace nada.
+
+Si algo falla, el motivo está en `~/Library/Logs/salvaje-central.log`. Para rehacer el icono: `mac/crear-acceso.sh`.
+
+En Windows, `windows/crear-acceso.ps1` crea el acceso directo en esta carpeta (sin probar en un PC real). Ahí el icono
+solo abre la app: para apagarla, cierra «Node.js» en el Administrador de tareas.
+
 **Para usar la app no necesitas nada de lo que viene a continuación.** Las pruebas solo hacen falta si vas a cambiar
 el código.
 
