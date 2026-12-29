@@ -1,42 +1,40 @@
-﻿# Maestria Clips · acceso directo en Windows 10/11: crea en la raíz el icono de doble clic de la app.
+﻿# Crea (o rehace) el acceso directo <NOMBRE>.lnk en la raíz del proyecto (equivale a mac/crear-acceso.sh).
 # Sin probar en un PC real (decisión del dueño).
-#   windows\crear-acceso.ps1           crea (o rehace) el acceso directo .lnk en la raíz del proyecto
+#   windows\crear-acceso.ps1           crea el acceso directo
 #   windows\crear-acceso.ps1 -Simular  solo enseña lo que haría
-# Equivale a mac/crear-acceso.sh. El acceso directo lanza windows\lanzar.ps1 con la ventana oculta y con el puerto de
-# mac\acceso\puerto. Lleva dentro la ruta de esta carpeta: si la mueves, vuelve a ejecutar este script.
+# Abre windows\lanzar.ps1 sin ventana, con el puerto de mac\acceso\puerto. Un .lnk guarda rutas completas: si mueves
+# la carpeta, vuelve a ejecutar este script. Nunca pide ni guarda claves, contraseñas ni tokens.
 [CmdletBinding()]
 param([switch]$Simular)
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
-$NOMBRE = 'Salvaje Central'
 . (Join-Path $PSScriptRoot 'comun.ps1')
+$NOMBRE = 'Salvaje Central'
 
-$enlace = Join-Path $Script:Raiz "$NOMBRE.lnk"
-$lanzar = Join-Path $PSScriptRoot 'lanzar.ps1'
-$puerto = Join-Path $Script:Raiz 'mac\acceso\puerto'
-$icono = Join-Path $Script:Raiz 'app\src\app\favicon.ico'
-foreach ($f in @($lanzar, $puerto, $icono)) {
-  if (-not (Test-Path -LiteralPath $f -PathType Leaf)) { Write-Host "No encuentro $f"; exit 1 }
+$Acceso = Join-Path $Script:Raiz "$NOMBRE.lnk"
+$Lanzar = Join-Path $PSScriptRoot 'lanzar.ps1'
+$ArchivoPuerto = Join-Path $Script:Raiz 'mac\acceso\puerto'
+$Icono = Join-Path $Script:Raiz 'app\src\app\favicon.ico'
+foreach ($f in @($Lanzar, $ArchivoPuerto, $Icono)) {
+  if (-not (Test-Path -LiteralPath $f -PathType Leaf)) { Write-Host "Falta $f."; exit 1 }
 }
 
-# El puerto se lee al abrir (no se copia aquí). Una comilla simple en la ruta se escribe doble.
-$orden = "`$env:MCLIPS_PUERTO = (Get-Content -LiteralPath '$($puerto.Replace("'", "''"))' -TotalCount 1).Trim(); & '$($lanzar.Replace("'", "''"))'"
-$programa = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
-$argumentos = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -Command `"$orden`""
+# El puerto se lee al abrir, no ahora. En una ruta entre comillas simples, el apóstrofo se escribe doble.
+$orden = '$env:MCLIPS_PUERTO = (Get-Content -LiteralPath ''{0}'' -TotalCount 1).Trim(); & ''{1}''' -f $ArchivoPuerto.Replace("'", "''"), $Lanzar.Replace("'", "''")
+$argumentos = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -Command "{0}"' -f $orden
 
 if ($Simular) {
   Write-Host 'SIMULACIÓN: no se crea nada.'
-  Write-Host "    [simulación] crearía: $enlace"
-  Write-Host "    [simulación] lanzaría: $programa $argumentos"
-  Write-Host "    [simulación] icono: $icono"
+  Write-Host "    [simulación] haría: crear $Acceso"
+  Write-Host "    [simulación] abriría: powershell.exe $argumentos"
   exit 0
 }
 
-$acceso = (New-Object -ComObject WScript.Shell).CreateShortcut($enlace)
-$acceso.TargetPath = $programa
-$acceso.Arguments = $argumentos
-$acceso.WorkingDirectory = $Script:Raiz
-$acceso.IconLocation = "$icono,0"
-$acceso.WindowStyle = 7
-$acceso.Save()
-Write-Host "Listo: $enlace"
+$enlace = (New-Object -ComObject WScript.Shell).CreateShortcut($Acceso)
+$enlace.TargetPath = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+$enlace.Arguments = $argumentos
+$enlace.WorkingDirectory = $Script:Raiz
+$enlace.IconLocation = "$Icono,0"
+$enlace.WindowStyle = 7
+$enlace.Save()
+Write-Host "Listo: $Acceso"
