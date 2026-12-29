@@ -17,7 +17,8 @@ const RASTRO = "Sincronizado-desde:";
 const PUNTERO = ".marca-sincronizada";
 const GANCHO = "# sincronizar-marca";
 
-const git = (carpeta, ...args) => execFileSync("git", ["-C", carpeta, ...args], { encoding: "utf8", maxBuffer: 256 * 1024 * 1024 }).trimEnd();
+// Los commits que hace esta herramienta no vuelven a lanzarla (MARCA_NO_SINCRONIZAR): sin eso, dos gemelas con el aviso puesto se contestarían sin fin.
+const git = (carpeta, ...args) => execFileSync("git", ["-C", carpeta, ...args], { encoding: "utf8", maxBuffer: 256 * 1024 * 1024, env: { ...process.env, MARCA_NO_SINCRONIZAR: "1" } }).trimEnd();
 const intenta = (carpeta, args, entrada) => spawnSync("git", ["-C", carpeta, ...args], { encoding: "utf8", input: entrada, maxBuffer: 256 * 1024 * 1024 });
 const di = (texto) => console.log(texto);
 
@@ -72,7 +73,8 @@ export function sincronizar({ origen = AQUI, simular = false, silencio = false }
   for (const s of saltados) dice(`  no viaja  ${s.commit.slice(0, 7)} ${s.titulo} (${s.motivo})`);
   for (const v of viajan) dice(`  ${simular ? "viajaría" : "viaja   "}  ${v.commit.slice(0, 7)} ${v.titulo}`);
   if (simular) return { estado: "simulado", viajan, saltados, destino };
-  if (!viajan.length && !lista.length) return { estado: "al_dia", viajan, saltados, destino };
+  // Sin nada que llevar no se apunta nada: un apunte es un commit, y cada commit nuevo pediría otro apunte en la gemela.
+  if (!viajan.length) return { estado: "al_dia", viajan, saltados, destino };
 
   if (git(destino, "status", "--porcelain")) return { estado: "gemela_sucia", mensaje: `La gemela (${destino}) tiene cambios sin commit. Guárdalos o descártalos y vuelve a lanzarlo. No se ha tocado nada.` };
   // La gemela necesita los objetos de esta carpeta para poder mezclar a tres bandas.

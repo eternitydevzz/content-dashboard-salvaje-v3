@@ -68,7 +68,7 @@ describe('sincronizar-marca', () => {
     escribe(a, 'marca/logo.txt', 'otro logo\n');
     commit(a, 'style: logo', 'marca/logo.txt');
     const r = sincronizar({ origen: a, silencio: true });
-    expect(r.estado).toBe('hecho');
+    expect(r.estado).toBe('al_dia');
     expect(lee(b, 'codigo.ts')).toBe('uno\ndos\ntres\n');
     expect(lee(b, 'marca/logo.txt')).toBe('logo de salvaje\n');
     expect(git(b, 'log', '--format=%s')).not.toContain('style: logo');
@@ -86,6 +86,11 @@ describe('sincronizar-marca', () => {
     expect(lee(a, 'nuevo.ts')).toBe('de salvaje\n');
     expect(lee(a, 'codigo.ts')).toBe('uno\ndos\ntres\ncuatro\n');
     expect(sincronizar({ origen: a, simular: true, silencio: true }).viajan).toEqual([]);
+    // Y no se contestan sin fin: sin nada que llevar, ninguna de las dos hace un commit más.
+    const cabezas = [git(a, 'rev-parse', 'HEAD'), git(b, 'rev-parse', 'HEAD')];
+    expect(sincronizar({ origen: a, silencio: true }).estado).toBe('al_dia');
+    expect(sincronizar({ origen: b, silencio: true }).estado).toBe('al_dia');
+    expect([git(a, 'rev-parse', 'HEAD'), git(b, 'rev-parse', 'HEAD')]).toEqual(cabezas);
   });
 
   it('si un commit choca, la gemela se queda como estaba y se dice qué archivo choca', () => {
