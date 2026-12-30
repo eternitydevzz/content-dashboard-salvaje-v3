@@ -15,6 +15,13 @@ describe("comandoMcpLocal", () => {
     expect(c).not.toContain("mclips_");
   });
 
+  it("abierta con el icono en su propio puerto, lleva el puerto y un nombre propio; en el de siempre, no cambia", () => {
+    expect(comandoMcpLocal("mclips_abc", false, "4327")).toMatch(/^claude mcp add --scope user maestria-clips-4327 -e MCLIPS_CLAVE=mclips_abc -e MCLIPS_PUERTO=4327 -- node "/);
+    expect(comandoMcpLocal("mclips_abc", false, "4317")).toBe(comandoMcpLocal("mclips_abc"));
+    expect(comandoMcpLocal("mclips_abc", false, "")).toBe(comandoMcpLocal("mclips_abc"));
+    expect(comandoMcpLocal("mclips_abc", false, "4327; rm -rf x")).toBe(comandoMcpLocal("mclips_abc"));
+  });
+
   it("con la clave recién creada, la lleva puesta", () => {
     expect(comandoMcpLocal("mclips_abc")).toContain("-e MCLIPS_CLAVE=mclips_abc -- node");
   });

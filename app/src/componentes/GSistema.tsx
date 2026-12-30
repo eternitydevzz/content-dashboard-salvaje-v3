@@ -3,7 +3,7 @@
 // «Actualizar» (hoy 501: se enseña la instrucción del doble clic en «Actualizar Salvaje Central.command», sin fingir que funciona, FR-005) y las claves de
 // mclips y del MCP (GET/POST/DELETE /api/claves-cli, FR-035). La clave completa solo vive en el estado de React mientras se
 // enseña una vez: nunca se guarda en el navegador ni se escribe en la consola.
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { llamar } from "@/lib/llamar";
 import { cuerpoClaveCli, estadoClaveCli, formatoBytes, resultadoActualizar, resumenLimpieza, cuerpoConfirmarLimpieza, type VistaLimpieza } from "@/lib/configuracion-ui";
 import { ChevronDown, Copy, Download, Eraser, KeyRound, Plus, Trash2 } from "lucide-react";
@@ -240,17 +240,24 @@ export function MoverDatos({ windows, origen }: { windows: boolean; origen: stri
 
 /** §6.10: el `claude mcp add` del MCP local (docs/INSTALAR.md). La clave solo si se acaba de crear; si no, un hueco. La
  *  carpeta de la app no la sabe la pantalla: va de ejemplo y la ayuda dice cómo ponerla. */
-export function comandoMcpLocal(clave?: string, windows = false): string {
+/** Con el icono de doble clic cada app abre en su puerto (mac/acceso/puerto): fuera del de siempre, el comando lleva el
+ *  puerto (si no, el MCP busca la app en el 4317 y no la encuentra) y un nombre propio (para no pisar la conexión de otra app). */
+const PUERTO_DE_SIEMPRE = "4317";
+export function comandoMcpLocal(clave?: string, windows = false, puerto = ""): string {
+  const propio = /^[0-9]+$/.test(puerto) && puerto !== PUERTO_DE_SIEMPRE;
   const ruta = windows ? "C:\\Users\\tu-usuario\\Salvaje Central\\cli\\mcp.ts" : "/Users/tu-usuario/Salvaje Central/cli/mcp.ts";
-  return `claude mcp add --scope user maestria-clips -e MCLIPS_CLAVE=${clave ?? "PEGA_AQUI_TU_CLAVE"} -- node "${ruta}"`;
+  return `claude mcp add --scope user maestria-clips${propio ? `-${puerto}` : ""} -e MCLIPS_CLAVE=${clave ?? "PEGA_AQUI_TU_CLAVE"}${propio ? ` -e MCLIPS_PUERTO=${puerto}` : ""} -- node "${ruta}"`;
 }
 
 export function ComandoMcp({ clave, windows }: { clave?: string; windows: boolean }) {
   const { t } = useIdioma();
+  // El puerto solo se sabe en el navegador (en el servidor no hay window).
+  const [puerto, setPuerto] = useState("");
+  useEffect(() => setPuerto(window.location.port), []);
   return (
     <div className="flex flex-col gap-1.5">
       <b className="text-[13px]">{t("g.cla_mcp_titulo")}</b>
-      <code className="codigo block whitespace-pre-wrap [overflow-wrap:anywhere]">{comandoMcpLocal(clave, windows)}</code>
+      <code className="codigo block whitespace-pre-wrap [overflow-wrap:anywhere]">{comandoMcpLocal(clave, windows, puerto)}</code>
       <p className="sub">{t(`${clave ? "g.cla_mcp_ayuda_nueva" : "g.cla_mcp_ayuda"}${windows ? "_win" : ""}`)}</p>
     </div>
   );

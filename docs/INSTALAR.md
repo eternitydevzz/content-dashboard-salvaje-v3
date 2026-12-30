@@ -131,6 +131,8 @@ Abre Terminal y escribe este comando, cambiando dos cosas:
 claude mcp add --scope user maestria-clips -e MCLIPS_CLAVE=PEGA_AQUI_TU_CLAVE -- node "/Users/tu-usuario/Salvaje Central/cli/mcp.ts"
 ```
 
+Si abres la app con el icono de doble clic, copia el comando que te enseña la propia app: lleva además el puerto de esta app (`-e MCLIPS_PUERTO=…`) y un nombre propio (`maestria-clips-` y el puerto), para que Claude Code la encuentre y no se pise con otra app que tengas instalada. En ese caso, usa ese nombre también en `claude mcp remove`.
+
 `--scope user` hace que Salvaje Central esté disponible en Claude Code desde cualquier carpeta.
 
 ### Paso 3: comprueba que funciona
